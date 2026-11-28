@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"git.subcult.tv/subculture-collective/subarchy/internal/dispatch"
 	"git.subcult.tv/subculture-collective/subarchy/internal/update"
@@ -61,6 +62,7 @@ func newApp(t *testing.T, r update.Runner, scripts ...string) (*app, *bytes.Buff
 		migrations: func() (update.Migrations, error) { return m, nil },
 		euid:       1000,
 		stateDir:   func() (string, error) { return state, nil },
+		sleep:      func(context.Context, time.Duration) error { return nil },
 	}, out, errOut
 }
 

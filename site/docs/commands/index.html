@@ -52,7 +52,7 @@
 <h2 id="system">System and updates</h2>
 <div class="scroll"><table class="commands"><caption>System and updates commands</caption><thead><tr><th scope="col">Command</th><th scope="col">Does</th></tr></thead><tbody>
 <tr><th scope="row"><code>subcult update</code> <span class="args">[--yes] [--no-snapshot] [--dry-run]</span></th><td>Update the system: snapshot, packages, migrations, cleanup <span class="tag">sudo</span></td></tr>
-<tr><th scope="row"><code>subcult update check</code> <span class="args">[--quiet]</span></th><td>Count available package updates without installing them</td></tr>
+<tr><th scope="row"><code>subcult update check</code> <span class="args">[--quiet] [--state]</span></th><td>Count available package updates without installing them, retrying a failed fetch</td></tr>
 <tr><th scope="row"><code>subcult update migrate</code> <span class="args">[--pending | --mark-all]</span></th><td>Run pending migrations, or list them with --pending</td></tr>
 <tr><th scope="row"><code>subcult channel</code></th><td>Show the update channel: stable (an Arch snapshot) or edge (the mirrors)</td></tr>
 <tr><th scope="row"><code>subcult channel set</code> <span class="args">stable | edge</span></th><td>Switch the update channel <span class="tag">sudo</span></td></tr>

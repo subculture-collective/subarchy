@@ -147,6 +147,15 @@ delays stable updates rather than breaking them.
   channel's mirrorlist with core and extra, as the section above says. A
   migration sets the current channel again on earlier installs. See
   [[0006-gpu-drivers|ADR 0006]].
+- 2026-11-28: the daily check retries a failed `checkupdates` fetch
+  (exit 1) twice, after 5 s and 15 s, and logs each failed attempt to the
+  journal (#343). If every attempt fails, `subcult update check --state`
+  keeps the last count, writes `~/.local/state/subcult/update-stale`
+  (time of the first failure and reason) and exits 3, which the unit
+  accepts; the next good check removes the marker. Checks that keep failing
+  for three days exit 1, so the unit shows as failed. The bar does not read
+  the marker yet. The refresh after `subcult update` tries once, since a
+  person is waiting.
 - 2026-11-28: the live ISO's own root is built from the snapshot too.
   `iso/profile/pacman.conf` named Arch's current mirror, so the live
   system booted a newer kernel than the installed one (7.3.5-zen1-1 against

@@ -8,5 +8,8 @@ ConditionUser=!@system
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/subcult-update check --quiet --state
-# 2 means no updates.
-SuccessExitStatus=2
+# 2 means no updates. 3 means the fetch failed on every retry: the last count
+# stays, marked stale in ~/.local/state/subcult/update-stale, and the journal
+# holds each failed attempt. A registry outage is not a broken system; checks
+# that keep failing for three days exit 1, so the unit shows as failed.
+SuccessExitStatus=2 3

@@ -28,9 +28,10 @@ paper and remembers the choice.
 Every fact on these pages comes from the repository. Change the page when
 the source changes.
 
-The docs describe Subarchy as released: a downloaded ISO installed on a
-real machine, with the behaviour the accepted decision records set out. They
-do not track what is still unfinished. The landing page's "Where it stands"
+The docs describe what exists: the behaviour the accepted decision records
+set out, as far as it is built. A feature that is not built, and the image
+while none is published, are marked as such on the page that would describe
+them (since 2026-11-28, #280). The landing page's "Where it stands"
 table and the [roadmap](../docs/roadmap.md) say what is checked today; how
 to build the ISO before there is a download is on the Developers page.
 

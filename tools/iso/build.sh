@@ -90,11 +90,22 @@ done
 # takes it, and the boot test checks `uname -r` against it. A private database
 # leaves the host's alone. -Syy: a database kept from an earlier build may be
 # newer than the snapshot's, and pacman would not fetch an older one. pacman
-# -Si translates its field names, hence LC_ALL=C.
+# -Si translates its field names, hence LC_ALL=C. Arch does not sign its
+# databases, so the archive has no core.db.sig: DatabaseOptional.
 snapshot_db="$root/build/snapshot-db"
 mkdir -p "$snapshot_db"
-printf '[options]\nArchitecture = auto\nDisableDownloadTimeout\n\n[core]\nServer = %s\n\n[extra]\nServer = %s\n' \
-  "$arch_server" "$arch_server" >"$root/build/snapshot-pacman.conf"
+cat >"$root/build/snapshot-pacman.conf" <<EOF
+[options]
+Architecture = auto
+SigLevel = Required DatabaseOptional
+DisableDownloadTimeout
+
+[core]
+Server = $arch_server
+
+[extra]
+Server = $arch_server
+EOF
 { sudo pacman --config "$root/build/snapshot-pacman.conf" --dbpath "$snapshot_db" -Syy; } >"$root/build/snapshot-sync.log" 2>&1 ||
   { tail -20 "$root/build/snapshot-sync.log" >&2; echo "build.sh: syncing the snapshot databases failed" >&2; exit 1; }
 sudo chown -R "$(id -u):$(id -g)" "$snapshot_db"

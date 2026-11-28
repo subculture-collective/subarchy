@@ -10,7 +10,7 @@ QT6BIN ?= /usr/lib/qt6/bin
 QT6QML ?= /usr/lib/qt6/qml
 .DEFAULT_GOAL := verify
 
-.PHONY: verify fmt-check vet test build smoke shellcheck docs-check package iso iso-test install-test install-test-offline install-test-online install-test-net hypr-check shell-test shell-lint shell-index-check shell-native-test site-commands
+.PHONY: verify fmt-check vet test build smoke shellcheck docs-check package iso iso-test install-test install-test-offline install-test-online install-test-net hypr-check shell-test shell-lint shell-index-check shell-native-test site-commands hw-fix-table
 
 # Quickshell shell (shell and look design). Pure JavaScript models are tested
 # with Qt 6's qmltestrunner; QML files are linted. Needs qt6-declarative and,
@@ -86,6 +86,7 @@ build:
 smoke: build
 	tools/test/dispatcher-smoke.sh $(BUILD)/subcult
 	tools/test/core-version-test.sh
+	tools/test/prepare-release-test.sh
 	tools/test/power-auto-test.sh
 	tools/test/secureboot-test.sh
 	tools/test/migration-luks-tries-test.sh
@@ -123,8 +124,12 @@ site-commands: build
 	PATH="$(abspath $(BUILD)):$(CURDIR)/bin:$$PATH" $(BUILD)/subcult commands --json | python3 tools/site/build.py --commands -
 	python3 tools/site/build.py
 
+hw-fix-table:
+	python3 tools/test/hw-fix-table-test.py --write
+
 docs-check:
 	python3 tools/obsidian/check-vault.py
+	python3 tools/test/hw-fix-table-test.py
 	python3 tools/test/go-app-notices-test.py
 	python3 tools/test/notice-matrix-test.py
 	python3 tools/test/origin-headers-test.py

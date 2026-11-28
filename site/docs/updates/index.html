@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Updates and recovery · Subarchy docs</title>
-<meta name="description" content="How subcult update works, the stable and edge channels, undoing a bad update from a snapshot, factory reset, and what happens when the shell or lock screen crashes.">
+<meta name="description" content="How subcult update works, the stable and edge channels, undoing a bad update from a snapshot, and what happens when the shell or lock screen crashes.">
 <link rel="canonical" href="https://subarchy.subcult.tv/docs/updates/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Updates and recovery · Subarchy docs">
-<meta property="og:description" content="How subcult update works, the stable and edge channels, undoing a bad update from a snapshot, factory reset, and what happens when the shell or lock screen crashes.">
+<meta property="og:description" content="How subcult update works, the stable and edge channels, undoing a bad update from a snapshot, and what happens when the shell or lock screen crashes.">
 <meta property="og:url" content="https://subarchy.subcult.tv/docs/updates/">
 <meta property="og:image" content="https://subarchy.subcult.tv/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -77,11 +77,7 @@
 </ol>
 
 <h2 id="factory-reset">Factory reset</h2>
-<p>The installer keeps a read-only <strong>factory snapshot</strong> of the fresh system, outside the snapshot rotation. <strong>Factory reset</strong>, in the menu, swaps it in as the system on the next boot and starts first-boot setup again.</p>
-<div class="scroll"><table><caption class="sr">Factory reset modes</caption><tbody>
-<tr><th scope="row">Keep my files</th><td>The system goes back to new; your user and home folder stay</td></tr>
-<tr><th scope="row">Remove everything</th><td>The user and home folder go too, for handing the machine on</td></tr>
-</tbody></table></div>
+<p><strong>Not built yet.</strong> There is no factory reset command or menu entry. The installer does keep a read-only snapshot of the fresh system, outside the snapshot rotation, so a reset can be added later. Today the way back is a boot entry from the snapshot list above.</p>
 
 <h2 id="lock">If the shell or lock screen crashes</h2>
 <blockquote><p>The lock screen is a separate program from the shell. <em>A shell crash cannot unlock the session.</em></p></blockquote>

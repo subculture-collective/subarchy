@@ -71,6 +71,17 @@ func TestRun(t *testing.T) {
 	}
 }
 
+func TestFixesMarkdown(t *testing.T) {
+	var out, errOut bytes.Buffer
+	if code := run([]string{"fixes", "--all", "--markdown"}, &out, &errOut); code != 0 {
+		t.Fatalf("exit %d: %s", code, errOut.String())
+	}
+	got := out.String()
+	if !strings.HasPrefix(got, "| Fix |") || !strings.Contains(got, "| `intel-wifi7-eht` |") || !strings.Contains(got, "| Untested |") || !strings.Contains(got, "| Tested |") {
+		t.Errorf("table:\n%s", got)
+	}
+}
+
 func TestPackagesAll(t *testing.T) {
 	var out, errOut bytes.Buffer
 	if code := run([]string{"packages", "--all"}, &out, &errOut); code != 0 {

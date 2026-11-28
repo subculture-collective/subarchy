@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 59
 created: 2026-11-07
-updated: 2026-11-07
+updated: 2026-11-28
 tags: [decision, adr, ai, security]
 aliases: [ADR 0059, Computer use, Desktop MCP]
 ---
@@ -79,5 +79,14 @@ Browser control is covered by the Chromium extensions in
 - Packages: `ydotool`, `grim`, `wtype`, `wl-clipboard`, `at-spi2-core` (all
   in Arch's repositories). Apps need accessibility enabled for the AT-SPI
   tree to be useful.
+
+## Progress
+
+- 2026-11-28: the server is not built. The owner deferred it for one
+  quarter (#272): before building it, recheck what Claude and Codex ship
+  for desktop control on Linux. The Context above is from 2026-11-07 and
+  was not rechecked for this note. The #272 brief proposed dropping the
+  server, with a superseding note here, if a vendor tool covers it by
+  then.
 
 Related: [[decision-map|Decision map]] · [[0047-ai-agents|ADR 0047]] · [[0042-browser|ADR 0042]] · [[0054-lightweight-battery-first|ADR 0054]]

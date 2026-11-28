@@ -3,7 +3,7 @@ title: "Review"
 type: index
 status: active
 created: 2026-11-06
-updated: 2026-11-20
+updated: 2026-11-28
 tags: [index, review]
 aliases: [Review checklist]
 ---
@@ -20,7 +20,7 @@ review can be a yes/no pass.
 | [[open-questions\|Open questions]] | Name, licence, hosting, hardware targets, ISO |
 | [[app-list\|App list]] | Which apps ship, which are offered, default per role (owner writes) |
 | [[rice-port-review\|Rice port review]] | Which SUBCULT rice features to port, rethink or skip |
-| [[pending-decisions\|Pending decisions]] | Every open owner decision once, with its issue and a default (2026-11-20) |
+| [[pending-decisions\|Pending decisions]] | The owner's rulings of 2026-11-28, one line per issue, and what is still open |
 | [[next-decisions\|Next decisions]] | Frozen 2026-11-07: the decisions open then, kept as history |
 | [[first-install\|First install on sputnik]] | Runbook for the first real install, and what is and is not tested |
 | [[nvidia-rtd3-source-qualification\|NVIDIA RTD3 source qualification]] | Reproduce #1512's source applicability check and qualify a candidate before the remaining Zen battery test |
@@ -33,7 +33,8 @@ review can be a yes/no pass.
 
 ## How to review
 
-1. Start with [[pending-decisions]]: it lists everything still open.
+1. Start with [[pending-decisions]]: its "Still open" section lists what
+   is left after the 2026-11-28 rulings.
 2. Each document states a default. Change what you disagree with and leave
    the rest.
 3. When a review document is done, set its `review` property to `done`. It

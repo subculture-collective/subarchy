@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 35
 created: 2026-11-06
-updated: 2026-11-06
+updated: 2026-11-28
 tags: [decision, adr, shell]
 aliases: [ADR 0035, D2, Plugin API]
 ---
@@ -40,5 +40,13 @@ Decision map item D2. Accepted 2026-11-06.
   its source and licence.
 - [[triage|The triage]] becomes the porting list. Its "default" and
   "optional" rows need a port estimate.
+
+## Progress
+
+- 2026-11-28: the full plugin API, v1 (plugins loaded from user folders, a
+  permission model, a service kind), is deferred (#272). Widgets keep
+  shipping in the package under plugin API v0
+  ([[0068-shell-plugin-api-v0|ADR 0068]]), and changes to them go through
+  pull requests.
 
 Related: [[decision-map|Decision map]] · [[0034-shell-toolkit|ADR 0034]] · [[triage|Triage]]

@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 67
 created: 2026-11-07
-updated: 2026-11-07
+updated: 2026-11-28
 tags: [decision, adr, delivery, docs]
 aliases: [ADR 0067, Manual]
 ---
@@ -42,5 +42,23 @@ repository".
 
 The manual and the agent skill come from one source, so a CI check fails when
 a command in `subcult commands --json` has no manual entry.
+
+## Progress
+
+- 2026-11-28: the owner decided what the manual is (#257). The Decision
+  above is kept except where this note says otherwise.
+  - **Source (a1).** The site's documentation pages are the manual:
+    `site/docs/`, built by `tools/site/build.py` from `tools/site/pages/`,
+    with the command tables from `subcult commands --json` and the keys
+    from `default/hypr/bindings.lua`. There is no separate Markdown source
+    under `docs/manual/`.
+  - **On the device (b1).** The same pages ship in the core package as the
+    offline copy, opened by `subcult help` and a Learn menu entry, after
+    the 0.0.0 tag. Until then the site is the manual. The work is #277.
+  - **Cheat sheet (c3).** A searchable launcher source on Super+K, plus the
+    manual's Keys page, both generated from `bindings.lua`. The work is
+    #292.
+  - **Agent skill (d2).** Generated from the same source later, once #277
+    has the build in place.
 
 Related: [[decision-map|Decision map]] · [[0046-distribution-cli|ADR 0046]] · [[0047-ai-agents|ADR 0047]]

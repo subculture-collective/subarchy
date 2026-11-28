@@ -8,11 +8,14 @@ pkgname=displaylink
 pkgver=6.4
 _releasedate=2026-10
 _pkgfullver=6.4.0-22
-pkgrel=1
+pkgrel=2
 pkgdesc="Linux driver for DisplayLink devices"
 arch=('i686' 'x86_64' 'arm' 'armv6h' 'armv7h' 'aarch64')
 url="https://www.synaptics.com/products/displaylink-graphics"
 license=('custom' 'GPL2' 'LGPL2.1')
+# The EULA (section 1.4) allows distributing the software only without
+# modification: no stripping, so no split debug package either (#261 b1).
+options=('!strip' '!debug')
 depends=('evdi<1.16'
          'libusb')
 makedepends=('grep' 'gawk' 'wget')

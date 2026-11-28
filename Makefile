@@ -10,7 +10,7 @@ QT6BIN ?= /usr/lib/qt6/bin
 QT6QML ?= /usr/lib/qt6/qml
 .DEFAULT_GOAL := verify
 
-.PHONY: verify fmt-check vet test build smoke shellcheck docs-check package iso iso-test install-test install-test-offline install-test-net hypr-check shell-test shell-lint shell-index-check shell-native-test site-commands
+.PHONY: verify fmt-check vet test build smoke shellcheck docs-check package iso iso-test install-test install-test-offline install-test-online install-test-net hypr-check shell-test shell-lint shell-index-check shell-native-test site-commands
 
 # Quickshell shell (shell and look design). Pure JavaScript models are tested
 # with Qt 6's qmltestrunner; QML files are linted. Needs qt6-declarative and,
@@ -174,6 +174,11 @@ install-test:
 # install must come from the repository on the image alone (ADR 0049).
 install-test-offline:
 	python3 tools/iso/install-test.py --guided --offline "$(call newest_iso,full)"
+
+# The full image's own setup with a network (#337): Arch's packages must come
+# from the archive at the snapshot date, not the image's repository.
+install-test-online:
+	python3 tools/iso/install-test.py --guided "$(call newest_iso,full)"
 
 # The network-install image's own setup, online (#329).
 install-test-net:

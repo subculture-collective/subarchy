@@ -125,6 +125,8 @@ site-commands: build
 docs-check:
 	python3 tools/obsidian/check-vault.py
 	python3 tools/test/go-app-notices-test.py
+	python3 tools/test/notice-matrix-test.py
+	python3 tools/test/origin-headers-test.py
 	python3 tools/test/test_package_publish.py
 	python3 tools/test/test_outdated_pins.py
 	python3 tools/test/test_iso_package_pins.py

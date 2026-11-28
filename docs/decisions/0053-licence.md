@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 53
 created: 2026-11-06
-updated: 2026-11-15
+updated: 2026-11-28
 tags: [decision, adr, legal]
 aliases: [ADR 0053, R5, Licence, GPL]
 ---
@@ -88,5 +88,17 @@ public.
   that was not a dependency. A packaging-function regression checks both
   packages independently. The final image and other application packages
   still need the release audit.
+- 2026-11-28: the owner ruled on the licence gate (#261): the DisplayLink and
+  NVIDIA 580xx packages stay in the registry on the vendors' terms, since
+  both vendors' licences allow redistributing the unmodified software with the
+  licence text and the packages install it that way; Anthropic's terms for
+  `claude-code` stand as accepted above. The gate passes for the tag after the
+  notice matrix, an installed-system notice readback and these rulings.
+  `packaging/notice-matrix.tsv` is the matrix: 27 packages, 20 with notices
+  and 7 recorded gaps, none accepted. `tools/iso/install-test.py` reads the
+  notices back on an installed guest; its first result is not yet recorded.
+  The origin-header sweep is `LICENSES/origin-files.tsv`, checked by
+  `tools/test/origin-headers-test.py`. See [[release-licence-notices]]. This
+  is not legal advice; the owner carries the risk.
 
 Related: [[decision-map|Decision map]] · [[0052-name-identity|ADR 0052]]

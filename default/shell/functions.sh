@@ -1,4 +1,6 @@
 # shellcheck shell=bash
+# Full Omarchy MIT notice: LICENSES/Omarchy-MIT.txt; installed at
+# /usr/share/licenses/subarchy/Omarchy-MIT.txt.
 # Subarchy's shell functions (ADR 0041), sourced by zsh and bash: only
 # syntax both accept.
 

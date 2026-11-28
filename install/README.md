@@ -223,8 +223,9 @@ the new system through `arch-chroot`.
 The scanner reads shell scripts, systemd units, udev rules, desktop
 entries, QML and JavaScript, Hyprland Lua, Python and Go, each in the forms
 the script's docstring lists. It does not read heredoc bodies, commands
-named by a variable, double-quoted values such as `MANPAGER`, services or
-D-Bus activation. It does not check that the table names the right
+named by a variable, double-quoted values such as `MANPAGER`, command
+lines in other configuration files (SDDM's `CompositorCommand=`), services
+or D-Bus activation. It does not check that the table names the right
 package; `pacman -F /usr/bin/<command>` does. A package installed only as
 another package's dependency counts as missing until a list names it: on
 2026-11-28 that was true of xdg-utils and fontconfig, which every install

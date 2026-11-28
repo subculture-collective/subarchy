@@ -70,7 +70,8 @@ case $x in
 esac
 f() { inner; }
 function g { :; }
-f; g
+function h { fninner; }
+f; g; h
 ((n++))
 if ((n > 2)); then :; fi
 for ((i = 0; i < 3; i++)); do :; done
@@ -83,7 +84,7 @@ echo hi > target 2>&1
 "$cmd" arg
 ${cmd} arg
 """
-        self.assertEqual(shell(text), ["cat", "svc", "other", "inner"])
+        self.assertEqual(shell(text), ["cat", "svc", "other", "inner", "fninner"])
 
 
 class OtherLanguages(unittest.TestCase):

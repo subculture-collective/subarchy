@@ -50,6 +50,8 @@ What the scanner reads, and what it misses:
   listed under [unscanned].
 - Services, libraries and D-Bus activation are not read: a package needed
   only for those goes under [required].
+- Command lines in other configuration files (SDDM's `CompositorCommand=`
+  in default/sddm/) are not read.
 
 The check does not prove that a table entry names the right package; that
 is reviewed by hand. A package installed only because another one depends
@@ -442,6 +444,12 @@ class Scan:
         if words[0].text == "function":
             if len(words) > 1:
                 self.defined.add(words[1].text)
+            # `function g { foo; }` on one line: the body's first command
+            # follows the name (and an optional `()`) in the same list.
+            rest = words[2:]
+            while rest and rest[0].text in ("(", ")", "()"):
+                rest = rest[1:]
+            self.command(rest, live)
             return
         if words[0].text in ("for", "select", "case"):
             return

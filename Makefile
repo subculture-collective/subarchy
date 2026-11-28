@@ -102,6 +102,7 @@ smoke: build
 	tools/test/tailscale-helper-test.sh
 	tools/test/taildrop-test.sh
 	tools/test/capture-test.sh
+	tools/test/dictation-test.sh
 	tools/test/docker-tui-test.sh
 	tools/test/installer-check-test.sh
 	tools/test/gpu-test.sh
@@ -136,6 +137,7 @@ docs-check:
 	python3 tools/portal/test_file_chooser.py
 	python3 tools/test/palette-test.py
 	python3 tools/test/apps-preinstalled-test.py
+	$(GO) test -count=1 -run Mimeapps ./internal/apps
 	python3 tools/ci/check-package-coverage.py
 	python3 tools/test/test_package_coverage.py
 	python3 tools/theme/gen-palette.py --check

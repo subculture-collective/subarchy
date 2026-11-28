@@ -42,6 +42,11 @@ sub.bind("CTRL + PRINT", "Screenshot of the display", "subcult capture screensho
 sub.bind("ALT + PRINT", "Start or stop screen recording", "subcult capture recording")
 sub.bind("ALT + SHIFT + PRINT", "Start or stop screen recording with audio", "subcult capture recording --audio")
 
+-- Dictation (ADR 0056): the first press starts voxtype's user service, which
+-- is not enabled at login, then each press starts or stops dictation. With no
+-- speech model downloaded it shows how to get one.
+sub.bind("ALT + SPACE", "Start or stop dictation", "subcult dictation toggle")
+
 sub.bind("SUPER + mouse:272", "Move window", hl.dsp.window.drag(), { mouse = true })
 sub.bind("SUPER + mouse:273", "Resize window", hl.dsp.window.resize(), { mouse = true })
 

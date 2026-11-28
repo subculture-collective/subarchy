@@ -110,6 +110,16 @@ offers a mode that keeps `@home` and the user. Needs the installer changes in
   screenshot` and `subcult capture recording`. Not ported: Omarchy's
   frozen screen while picking (needs `hyprpicker`, not installed), the
   recording's first-frame trim and loudness pass, and the webcam overlay.
+- 2026-11-28: dictation on Alt+Space (#353). `subcult dictation toggle`
+  starts voxtype's user service (`voxtype.service`) if it is not running,
+  waits for `voxtype status` to say idle, then runs `voxtype record toggle`,
+  so the daemon and its model use no memory until the first press. With no
+  model in `~/.local/share/voxtype/models` it shows a notification that says
+  to run `voxtype setup model`. That folder, and `status` printing "idle",
+  are not stated in the pinned upstream README; they match a machine that has
+  used voxtype, and the command falls back to the notice or a failure
+  message if they differ. Voxtype's own hotkey (ScrollLock, needs the
+  `input` group) stays as shipped.
 
 ## Consequences
 

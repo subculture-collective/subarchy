@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# subcult:summary=Start or stop dictation, starting voxtype's daemon on first use
+# subcult:examples=subcult dictation toggle
+# subcult:silent=true
+#
+# Alt+Space (ADR 0056). voxtype's user service is not enabled at login: the
+# speech model's memory is a standing cost, so the first press starts the
+# service and the key then toggles dictation (`voxtype record toggle`).
+# The service is voxtype.service, from the voxtype-bin package. The package
+# ships no model (ADR 0053); with none downloaded the key says how to get
+# one instead of starting a daemon that cannot transcribe.
+#
+# Unconfirmed against the pinned upstream (1.2.1): the model folder. The
+# upstream README names neither it nor a way to list models; the folder
+# below is where `voxtype setup model` puts them on a machine that has used
+# it. Any entry there but a cache marker counts as a model; if the folder
+# moves, the key shows the notice and the user can still run voxtype
+# themselves. Likewise `voxtype status` is read only as "idle" once the
+# daemon is up; if it never says so, the key reports that instead of
+# sending SIGUSR1 to a daemon that may not handle it yet.
+set -euo pipefail
+
+models=${XDG_DATA_HOME:-$HOME/.local/share}/voxtype/models
+
+has_model() {
+  local f
+  for f in "$models"/*; do
+    [[ -e $f && ${f##*/} != CACHEDIR.TAG ]] && return 0
+  done
+  return 1
+}
+
+if ! has_model; then
+  notify-send -a Dictation -u normal "Dictation needs a speech model" \
+    "Run voxtype setup model in a terminal, pick one, then press Alt+Space again."
+  exit 0
+fi
+
+if ! systemctl --user is-active --quiet voxtype.service; then
+  systemctl --user start voxtype.service
+  ready=
+  for ((i = 0; i < 20; i++)); do
+    if [[ $(voxtype status 2>/dev/null || true) == *idle* ]]; then
+      ready=1
+      break
+    fi
+    sleep 0.5
+  done
+  if [[ -z $ready ]]; then
+    notify-send -a Dictation -u critical "Dictation did not start" \
+      "Check systemctl --user status voxtype, then press Alt+Space again."
+    exit 1
+  fi
+fi
+
+exec voxtype record toggle

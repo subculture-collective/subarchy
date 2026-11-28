@@ -1,0 +1,15 @@
+# Desktop file IDs each package installs under /usr/share/applications,
+# recorded for the Mimeapps test: every handler in default/mimeapps.list must
+# be one of them, from a package the app's catalogue entry names. Recorded
+# from the packages' usual contents on Arch (and, for AUR apps, their
+# upstream releases) on 2026-11-28; the test does not read a package
+# database. Add a line when a new default needs a handler.
+[packages]
+dolphin = ["org.kde.dolphin.desktop"]
+ark = ["org.kde.ark.desktop"]
+okular = ["org.kde.okular.desktop"]
+swayimg = ["swayimg.desktop"]
+vlc = ["vlc.desktop"]
+neovim = ["nvim.desktop"]
+zen-browser-bin = ["zen.desktop"]
+proton-mail-bin = ["proton-mail.desktop"]

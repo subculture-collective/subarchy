@@ -124,6 +124,7 @@ util-linux = [
   "setpriv", "umount", "unshare", "wipefs",
 ]
 uwsm = ["uwsm", "uwsm-app"]
+voxtype-bin = ["voxtype"]
 wireplumber = ["wpctl"]
 wl-clipboard = ["wl-copy", "wl-paste"]
 wtype = ["wtype"]

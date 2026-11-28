@@ -4,11 +4,14 @@
 # passes every check of the VM install test.
 #
 # Runs on Kvant from the user timer in tools/ci/systemd/. Needs Docker with
-# /dev/kvm and a `gh` login that may push branches and open pull requests on
-# GitHub. On success it pushes a branch and opens a pull request, which merges
-# itself once the required checks pass. On failure it opens an issue (or
-# comments on the open one) with the end of the log, and stable stays where it
-# is.
+# /dev/kvm, a `gh` login that may push branches and open pull requests on
+# GitHub, and a `tea` login that may start Gitea workflows. First it starts
+# the week's promotion to stable on Gitea (below). On success it pushes a
+# branch and opens a pull request, which merges itself once the required
+# checks pass; stable receives the new date with the next week's promotion,
+# when that commit's build has passed its own test and sat on edge. On
+# failure it opens an issue (or comments on the open one) with the end of the
+# log, and the snapshot stays where it is.
 #
 #   SUBARCHY_SNAPSHOT_WORK  working directory (default ~/.cache/subarchy-snapshot)
 #   SUBARCHY_SNAPSHOT_DATE  try this day (YYYY/MM/DD) instead of yesterday
@@ -22,6 +25,22 @@ log=$work/last-run.log
 mkdir -p "$work"
 exec 9>"$work/lock"
 flock -n 9 || { echo "advance-snapshot: another run holds $work/lock"; exit 0; }
+
+# The weekly promotion to stable (#350), whatever this run does with the
+# snapshot: promote.yml on Gitea, which holds the package token, copies the
+# newest build that passed its ISO and install test and has been on edge for
+# six days. Needs a `tea` login (subcult-agent) that may start workflows.
+# tea api exits 0 on an HTTP error, so read the status line that -i writes
+# to standard error; the headers go nowhere else.
+if [[ ${SUBARCHY_SNAPSHOT_DRY:-0} != 1 ]]; then
+  answer=$(tea api --login subcult-agent -i -d '{"ref":"main"}' \
+    "/repos/$repo/actions/workflows/promote.yml/dispatches" 2>&1 >/dev/null | head -n1 || true)
+  if [[ $answer =~ ^HTTP/[0-9.]+\ 2[0-9][0-9] ]]; then
+    echo "advance-snapshot: started the stable promotion (promote.yml) on Gitea"
+  else
+    echo "advance-snapshot: could not start promote.yml on Gitea (${answer:-no answer}); start it by hand (docs/package-publishing.md)" >&2
+  fi
+fi
 
 if [[ -d $src/.git ]]; then
   git -C "$src" fetch -q --prune origin
@@ -93,13 +112,15 @@ if ((status == 0)); then
       "" \
       "Before opening this, \`tools/ci/advance-snapshot.sh\` on Kvant built the ISO against that day of the Arch Linux Archive and ran the guided offline VM install test: $checks checks passed (run started $started)." \
       "" \
+      "Once merged, stable receives this date with the weekly promotion a week later, after this commit's build has passed its own ISO and install test on main (#350)." \
+      "" \
       "Opened by the weekly snapshot timer.")"
   exit 0
 fi
 
 title="Stable snapshot $candidate failed the install test"
 body="$(printf '%s\n' \
-  "\`tools/ci/advance-snapshot.sh\` tried to move the stable channel from \`$current\` to \`$candidate\`; the ISO build or VM install test failed (exit $status, run started $started). Stable stays at \`$current\`." \
+  "\`tools/ci/advance-snapshot.sh\` tried to move the stable channel from \`$current\` to \`$candidate\`; the ISO build or VM install test failed (exit $status, run started $started). The snapshot stays at \`$current\`." \
   "" \
   "Last lines of the log (full log on Kvant: \`$log\`):" \
   "" \

@@ -11,7 +11,8 @@
 # full-online: the same guided install from the full image with the guest's
 # network on (#337). It must take Arch's packages from the archive at the
 # snapshot date, not the image's repository, and the installed system must
-# show no "local is newer" warnings against the stable channel.
+# show no "local is newer" warnings for Arch's packages against the stable
+# channel. Subarchy's own are this commit's, ahead of stable until promoted.
 #
 # Usage: install-test.sh [full|full-online|net]   (default full)
 set -euo pipefail

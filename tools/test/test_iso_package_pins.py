@@ -51,7 +51,7 @@ class PackagePins(unittest.TestCase):
             stubs = r'''set -euo pipefail
 root=$1
 repo="$root/build/repo"
-registry=https://git.subcult.tv/api/packages/subculture-collective/arch/stable
+registry=https://git.subcult.tv/api/packages/subculture-collective/arch/edge
 runuser() { shift 3; "$@"; }
 makepkg() { cat .SRCINFO; }
 stub_calls=0
@@ -77,7 +77,7 @@ sleep() { printf '%s\n' "$@" >>"$root/delays"; }
             self.assertEqual((root / "registry-pacman.conf").read_text(),
                              f"[options]\nArchitecture = auto\nDBPath = /tmp/registry-db\nCacheDir = {cache}\n\n"
                              "[subarchy]\nSigLevel = Required\n"
-                             "Server = https://git.subcult.tv/api/packages/subculture-collective/arch/stable/$arch\n")
+                             "Server = https://git.subcult.tv/api/packages/subculture-collective/arch/edge/$arch\n")
             return result, self.calls[-1][4:]
 
     def test_pult_cannot_fall_back_to_the_older_published_release(self):

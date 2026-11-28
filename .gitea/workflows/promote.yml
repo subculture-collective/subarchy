@@ -1,0 +1,76 @@
+name: promote
+
+# Copies a tested edge build to the stable channel (ADR 0026, #350). Main
+# publishes to edge only (packages.yml). tools/ci/advance-snapshot.sh starts
+# this workflow at each weekly snapshot run. Without an input it promotes the
+# newest main commit whose iso-net job passed and whose build has been on edge
+# for six days, if its core is newer than stable's; otherwise it does nothing.
+# Started by hand with a tag or commit in `commit`, it promotes that commit's
+# build at once, still only if its iso-net job passed
+# (docs/package-publishing.md). Each step gets only the token it needs, and
+# the step that runs the promoted commit's PKGBUILDs gets none.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Tag or commit to promote now (empty: the newest build that passed and sat on edge for six days)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: subarchy-kvm
+    timeout-minutes: 60
+    steps:
+      - name: Install promotion tools
+        run: pacman -Syu --noconfirm --needed git nodejs python
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pick the tested build
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN }}
+          COMMIT: ${{ github.event.inputs.commit }}
+        run: |
+          git config --global --add safe.directory "$PWD"
+          python3 tools/ci/promote-stable.py pick "$COMMIT" >/tmp/promote-commit
+      - name: List the package files of its main build
+        run: |
+          if [ -s /tmp/promote-commit ]; then
+            tools/ci/package-files.sh "$(cat /tmp/promote-commit)" >/tmp/promote-files
+          fi
+      - name: Copy them from edge to stable
+        env:
+          SUBARCHY_PACKAGE_TOKEN: ${{ secrets.SUBARCHY_PACKAGE_TOKEN }}
+        run: |
+          [ -s /tmp/promote-commit ] || exit 0
+          # Edge's signatures are checked against the registry key from this
+          # checkout, as build-iso.sh does.
+          keyring=packaging/subarchy-keyring
+          install -Dm644 "$keyring/registry.key" /usr/share/pacman/keyrings/subarchy.gpg
+          install -Dm644 "$keyring/subarchy-trusted" /usr/share/pacman/keyrings/subarchy-trusted
+          install -Dm644 "$keyring/subarchy-revoked" /usr/share/pacman/keyrings/subarchy-revoked
+          pacman-key --init
+          pacman-key --populate archlinux subarchy
+          mkdir -p build/promote
+          python3 tools/ci/promote-stable.py copy "$(cat /tmp/promote-commit)" build/promote \
+            </tmp/promote-files >/tmp/promote-targets
+      - name: Check stable as a stable system sees it
+        run: |
+          [ -s /tmp/promote-commit ] || exit 0
+          # Every package by exact version from stable's signed database,
+          # signatures required.
+          mkdir -p /tmp/stable-db /tmp/stable-cache
+          printf '[options]\nArchitecture = auto\nDBPath = /tmp/stable-db\nCacheDir = /tmp/stable-cache\n\n[subarchy]\nSigLevel = Required\nServer = https://git.subcult.tv/api/packages/subculture-collective/arch/stable/$arch\n' >/tmp/pacman-stable.conf
+          mapfile -t targets </tmp/promote-targets
+          pacman --config /tmp/pacman-stable.conf -Syddw --noconfirm "${targets[@]}"

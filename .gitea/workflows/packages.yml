@@ -1,9 +1,11 @@
 name: packages
 
-# A push to main builds and publishes. A version tag (v0.0.0) builds the
-# release from the tag and publishes nothing: the publish job and
+# A push to main builds and publishes to edge only. A version tag (v0.0.0)
+# builds the release from the tag and publishes nothing: the publish job and
 # publish-packages.py accept only main. On main, the iso-net job then
 # builds and installs the network-install ISO from what was just published.
+# Stable receives a build later, from promote.yml, and only once this run's
+# iso-net job passed on it (#350).
 on:
   push:
     branches: [main]
@@ -66,29 +68,28 @@ jobs:
         with:
           name: packages
           path: build/packages/
-      - name: Publish to the signed stable and edge registries
+      - name: Publish to the signed edge registry
         env:
           SUBARCHY_PACKAGE_TOKEN: ${{ secrets.SUBARCHY_PACKAGE_TOKEN }}
         run: python3 tools/ci/publish-packages.py
-      - name: Verify signed databases and packages in this fresh container
+      - name: Verify the signed edge database and packages in this fresh container
         run: |
           pacman -U --noconfirm build/packages/subarchy-keyring-*.pkg.tar.zst
           pacman-key --init
           pacman-key --populate archlinux subarchy
-          for channel in stable edge; do
-            cp /etc/pacman.conf "/tmp/pacman-$channel.conf"
-            printf '\n[subarchy]\nSigLevel = Required\nServer = https://git.subcult.tv/api/packages/subculture-collective/arch/%s/$arch\n' "$channel" >>"/tmp/pacman-$channel.conf"
-            mapfile -t packages < build/packages/package-names.txt
-            pacman --config "/tmp/pacman-$channel.conf" -Syddw --noconfirm "${packages[@]}"
-          done
+          cp /etc/pacman.conf /tmp/pacman-edge.conf
+          printf '\n[subarchy]\nSigLevel = Required\nServer = https://git.subcult.tv/api/packages/subculture-collective/arch/edge/$arch\n' >>/tmp/pacman-edge.conf
+          mapfile -t packages < build/packages/package-names.txt
+          pacman --config /tmp/pacman-edge.conf -Syddw --noconfirm "${packages[@]}"
           # Arch's container image ships an /etc/os-release no package owns;
           # an install made by the installer has none before subarchy lands.
-          pacman --config /tmp/pacman-stable.conf -S --noconfirm --overwrite /etc/os-release subarchy
+          pacman --config /tmp/pacman-edge.conf -S --noconfirm --overwrite /etc/os-release subarchy
           subcult --version
 
-  # The network-install ISO for this commit, after its packages are in
-  # stable: build-iso.sh downloads every pin at its exact source version, so
-  # an ISO built before the publish fails on a new pin (#264). Running it
+  # The network-install ISO for this commit, after its packages are on
+  # edge: build-iso.sh downloads every pin at its exact source version, so
+  # an ISO built before the publish fails on a new pin (#264). Its success
+  # is what promote-stable.py reads as this commit's test (#350). Running it
   # here, in the same run and concurrency group, also stops ISO jobs from
   # taking the single slot between build and publish (2026-11-20). Keep these
   # steps the same as iso.yml's `net` job, which runs on tags and by hand;

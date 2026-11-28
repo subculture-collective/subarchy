@@ -42,7 +42,8 @@ installs it with the guest's network on, on the same tags and manual runs
 only. It checks that the installer used the Arch Linux Archive at the
 snapshot date and not the image's repository, and that an upgrade plan
 (`pacman -Sup` after a throwaway sync against the stable channel) on the new
-system reports no "local is newer" warnings. It builds the image again
+system reports no "local is newer" warnings for Arch's packages (#350:
+Subarchy's own are that commit's, ahead of stable until promoted). It builds the image again
 because passing it from the `full` job needs an artifact upload that held the
 runner for 45 minutes. Its time is not yet measured: expect about as long as
 the `full` job (47 to 53 minutes), so a tag run with the three jobs holds the slot for
@@ -119,6 +120,12 @@ skipped. A merge burst still skips the commits in between, in one group
 instead of two. A run started by hand can still take the slot between
 jobs. Not yet observed on a main run as of 2026-11-20.
 
+Since #350 (2026-11-28) `publish` uploads to edge only, and `build-iso.sh`
+takes the pins from edge. A passing `iso-net` job is what qualifies that
+commit's build for stable; a commit skipped in a burst never qualifies.
+`promote.yml` is not started by a push, so a main push still starts only
+this one run on the label.
+
 ## Host limits and incidents
 
 The runner, the weekly snapshot timer and the GitHub-to-Gitea mirror all run
@@ -157,6 +164,12 @@ to one hour of random delay, `Persistent=true`). It runs
 yesterday's Arch snapshot and, if that passes, opens a pull request that
 merges itself. See
 [[package-publishing#Advancing the stable snapshot|the snapshot procedure]].
+Since #350 it first starts `promote.yml` on Gitea through `tea`
+([[package-publishing#Promotion to stable|promotion]]). That job uses this
+runner's single slot once a week. Its time is not measured yet: it downloads
+every file of the promoted build from edge (`nvidia-580xx-utils` alone is
+about 360 MB) and uploads only what stable lacks. A promotion started by
+hand takes the slot the same way.
 
 **Paused since 2026-11-20 07:49 UTC.** The owner decided on #258 to keep
 main on the qualified candidate `9e32591` (core `0.0.0-638`) until the first
@@ -165,8 +178,9 @@ release is tagged. It was disabled with
 on #258 was `is-enabled` disabled and `is-active` inactive. The service unit
 and its files are unchanged. While it is paused the stable channel stays on
 Arch snapshot `2026/11/15`, and no Arch security or package updates reach
-stable through this path. To resume after the tag (or earlier, if the owner
-chooses to re-qualify a new head):
+stable through this path. Since #350 nothing else reaches stable on its own
+either: no promotion starts while the timer is off. To resume after the tag
+(or earlier, if the owner chooses to re-qualify a new head):
 
 ```bash
 systemctl --user enable --now subarchy-snapshot.timer
@@ -205,7 +219,9 @@ current runner was set up the same way on Kvant.
    `sudo docker compose stop` and remove its registration only when the
    new one is online.
 6. **Snapshot timer.** On the host that runs it, install a `gh` login that
-   can push branches and open pull requests on the GitHub repository, run
+   can push branches and open pull requests on the GitHub repository and a
+   `tea` login named `subcult-agent` that can start workflows on the Gitea
+   repository (for the weekly promotion), run
    `loginctl enable-linger <user>` so the user timer runs without a login,
    make a `batch.slice` if you want the snapshot container kept off
    interactive work, and install the units as in

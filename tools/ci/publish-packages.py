@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Upload immutable packages from a main CI run; Gitea signs what it serves."""
+"""Upload immutable packages from a main CI run to edge; Gitea signs what it serves.
+
+Main publishes to edge only (#350). Stable receives a build only through
+tools/ci/promote-stable.py, after that build passed its ISO and install test.
+"""
 
 import http.client
 import io
@@ -13,7 +17,7 @@ import urllib.request
 
 
 REGISTRY = "https://git.subcult.tv/api/packages/subculture-collective/arch"
-CHANNELS = ("stable", "edge")
+CHANNELS = ("edge",)
 ATTEMPTS = 3
 
 
@@ -38,6 +42,11 @@ def published(channel):
     resolves against. A lookup by file name is not enough: the registry
     answers a request for nvidia-580xx-utils-... with
     lib32-nvidia-580xx-utils-..., whose name ends the same way."""
+    return set(database(channel))
+
+
+def database(channel):
+    """Each entry of a channel's database with the text of its desc file."""
     # The query keeps a stale copy out of the CDN's answer.
     for attempt in range(ATTEMPTS):
         request = urllib.request.Request(
@@ -52,14 +61,15 @@ def published(channel):
         except urllib.error.HTTPError as error:
             error.close()
             if error.code == 404:
-                return set()  # no database before the channel's first upload
+                return {}  # no database before the channel's first upload
             if not transient(error):
                 raise RuntimeError(f"registry lookup returned HTTP {error.code}") from None
         except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException):
             pass
         retry(f"registry lookup for {channel}", attempt)
-    with tarfile.open(fileobj=io.BytesIO(data)) as database:
-        return {name.removesuffix("/desc") for name in database.getnames() if name.endswith("/desc")}
+    with tarfile.open(fileobj=io.BytesIO(data)) as db:
+        return {member.name.removesuffix("/desc"): db.extractfile(member).read().decode()
+                for member in db.getmembers() if member.isfile() and member.name.endswith("/desc")}
 
 
 def served(channel, package):

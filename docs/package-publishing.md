@@ -3,7 +3,7 @@ title: "Package publishing"
 type: guide
 status: active
 created: 2026-11-08
-updated: 2026-11-20
+updated: 2026-11-28
 tags: [guide, ci, packages]
 ---
 
@@ -19,8 +19,11 @@ credential. Artifacts expire after three days.
 Pull requests are on GitHub, where `.github/workflows/mirror-ci.yml`
 builds and checks only the core package. The keyring, pinned and AUR
 rebuilds run here on Gitea `main` ([[0051-hosting-ci|ADR 0051]]). Only a
-push to `main` enables the separate publishing job, which uploads artifacts from that same run to
-both `stable` and `edge`:
+push to `main` enables the separate publishing job, which uploads artifacts
+from that same run to `edge`. Stable receives a build only later, by
+promotion, once that build has passed its ISO build and install test
+([[#Promotion to stable]]). Until 2026-11-28 (#350) every main run published
+to both channels. The registry serves each channel at:
 
 ```text
 https://git.subcult.tv/api/packages/subculture-collective/arch/{channel}
@@ -58,8 +61,9 @@ The build job then reads the version back from the built package
 
 A tag push runs only the build job. It publishes nothing: the publish job
 and `publish-packages.py` accept only a push to `main`, so the tag does not
-change what either channel receives. Whether stable gets the release
-package is #260's decision. The iso workflow's `build-iso.sh` builds the
+change what either channel receives. The release package itself is never
+published; stable gets main's build of the tagged commit by promotion
+([[#Promotion to stable]], #260). The iso workflow's `build-iso.sh` builds the
 release core when it runs on the tag, so a release ISO needs the iso workflow
 started on the tag.
 
@@ -70,7 +74,7 @@ workflow on a tag ref, are unverified.
 Other PKGBUILDs retain their reviewed versions. Bump `pkgver` or `pkgrel`
 when changing their content. Published versions are immutable: the uploader
 leaves an existing version alone, and the builder can reuse a pinned version
-already present in both channels. It always rebuilds the core and keyring.
+already present on edge. It always rebuilds the core and keyring.
 Both read "present" from the channel's signed database, the list pacman
 resolves against. A request for a package file by name does not prove it:
 the registry answered one for `nvidia-580xx-utils-…` with
@@ -122,15 +126,20 @@ version of them needs the upload below before its PKGBUILD changes. The uploader
 uploads in name order, so until such a file is in the registry the files
 after it, the core included, are not published either. Until CI has a
 route for such files, build that PKGBUILD in a clean Arch container
-(`packaging/aur/build.sh` does) and upload the file through an SSH forward
-to Gitea's origin on Almaz, so the token does not cross the network in
-clear text:
+(`packaging/aur/build.sh` does) and upload the file to `edge` through an SSH
+forward to Gitea's origin on Almaz, so the token does not cross the network
+in clear text. Do not upload it to `stable` ahead of time: stable would list
+it at once, before any build with it passed the install test. When a
+promotion reaches a commit with that version, it stops before uploading
+anything and names the file; then download edge's copy (and check it against
+its `.sig`) and upload that same file to `stable` the same way, and start
+the promotion again:
 
 ```bash
 ip=$(ssh almaz "docker inspect gitea --format '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}'" | awk '{print $1}')
 ssh -f -N -L 127.0.0.1:43833:"$ip":3000 almaz
-# PUT the file to http://127.0.0.1:43833/api/packages/subculture-collective/arch/<channel>
-# with "Authorization: token …" and "Host: git.subcult.tv", once per channel.
+# PUT the file to http://127.0.0.1:43833/api/packages/subculture-collective/arch/edge
+# (or /stable, at promotion) with "Authorization: token …" and "Host: git.subcult.tv".
 ssh -O cancel -L 127.0.0.1:43833:"$ip":3000 almaz
 ```
 
@@ -155,10 +164,11 @@ See [Gitea's Arch registry documentation](https://docs.gitea.com/usage/packages/
 for its upload and client interface.
 
 After publishing, a fresh job container installs the built keyring,
-populates pacman's trust store, and synchronizes both channel databases
+populates pacman's trust store, and synchronizes the edge database
 with `SigLevel = Required`. It downloads every declared package through
 pacman, then installs `subarchy` with its dependencies. Database and package
-signature failures fail this job.
+signature failures fail this job. A promotion checks stable the same way
+([[#Promotion to stable]]).
 
 On installed systems, `subcult channel set stable` or `edge` registers
 `[subarchy]` with `SigLevel = Required` if the section is missing. Its server
@@ -168,12 +178,118 @@ are left intact; those must include that file and require signatures.
 The ISO's local unsigned bootstrap repository is separate. CI registry
 verification does not qualify a physical installation or an offline ISO.
 
+## Promotion to stable
+
+Decided on #260 (2026-11-28: a3 and b1), built in #350. Stable receives an
+edge build only through `.gitea/workflows/promote.yml`, which runs
+`tools/ci/promote-stable.py`. It promotes the newest main commit that meets
+all three conditions:
+
+1. The `iso-net` job of that commit's main push run of `packages.yml`
+   passed. That job builds the network-install ISO from the commit and
+   installs it in a VM with the commit's own packages.
+2. The same run's `publish` job finished at least six days ago, so the
+   build has been on edge that long.
+3. Its core is newer than the core stable lists. The core's `pkgrel` is the
+   commit count, so this compares commits.
+
+The first two come from Gitea's Actions run and job records, read through
+the API with the job's own token (`permissions: actions: read`). A token
+that can write to the repository can set a commit status, but not a job's
+result, so these records are the evidence. A commit skipped in a merge
+burst has no run (see [[ci-runner#One runner, one slot]]) and never
+qualifies.
+
+Six days rather than a week: the snapshot timer fires each Monday with up
+to an hour of random delay, and the build that landed with last week's
+advance was published some hours after last week's timer fired. With a
+seven-day limit it would often fall short, and stable would get each new
+snapshot date two weeks late instead of one. Every promoted build has been
+on edge for at least six days.
+
+**What it copies.** The commit's package set: every file its PKGBUILDs
+make, with the core at that commit's main version.
+`tools/ci/package-files.sh` lists them by running that commit's own
+`set-core-version.sh` and `makepkg --packagelist`, in a step that has no
+token. For each file the promotion downloads edge's copy and its detached
+signature and checks the signature against the registry key in
+`packaging/subarchy-keyring`. It then uploads to stable what stable does
+not have, the core last. The registry signs stable's copy on upload; the
+bytes are edge's. Afterwards stable's database must list every file at that
+version with the SHA-256 of edge's copy, and a last step downloads each one
+from stable through pacman with `SigLevel = Required`, as a stable system
+would.
+
+**When it refuses.** It stops before the first upload if a file is missing
+on edge, a signature does not verify, edge's or stable's database gives
+another SHA-256 for the same version, stable lists a newer version of a
+package, or stable lacks a file over 100 MB ([[#Two registry limits]]).
+Stable's files cannot be replaced or removed, so everything is checked
+first: a stop halfway would leave stable with part of a set. One exception:
+`makepkg --packagelist` names a debug package for every recipe that allows
+one, but makepkg builds it only from debug symbols, so the keyring and the
+script packages never had one. A debug package that edge does not have is
+left out. If an upload fails, stable's core and snapshot date stay on the
+previous build, because the core goes last. Running the promotion again is
+safe: it skips files stable already has once their hash matches, and
+uploads the rest. A run that finds nothing to promote changes nothing and
+passes.
+
+**When it runs.** The weekly snapshot run (below) starts it on Gitea first,
+before it tries a new date, so it also runs in a week with no new date or a
+failed test. The snapshot timer is paused until the first tag
+([[ci-runner#Weekly snapshot timer]]), so until then nothing reaches stable
+unless the owner starts a promotion.
+
+**By hand.** To promote a given tag or commit now, for example the first
+release, start `promote` from the repository's Actions page on Gitea with
+the tag or commit in `commit`, or run:
+
+```bash
+tea api --login subcult-agent -i -d '{"ref":"main","inputs":{"commit":"v0.0.0"}}' \
+  /repos/subculture-collective/subarchy/actions/workflows/promote.yml/dispatches
+```
+
+`-i` prints the status line, `HTTP/2.0 204 No Content` on success; without
+it `tea api` prints nothing and exits 0 even on an error. The six days do
+not apply to a named commit, but its `iso-net` job must have passed, it must
+be on main, and stable must not have a newer build. Naming the build stable
+already has checks it again and finishes a promotion that stopped. With an
+empty `commit` the run picks a build as the weekly one does. Start it on
+`main`; the job refuses any other ref.
+
+A tag's own build (`pkgrel` ending in `.1`) is never published, so the
+first release puts main's build of the tagged commit on stable: core
+`0.0.0-<count>`, whose `subcult --version` reads
+`0.0.0+dev.<count>.g<commit>`. The net image installs from stable, so
+promote the tagged commit before the release images are published.
+
+**What installed systems see.** Both channels held the same files when main
+stopped publishing to stable, so nothing changes for installed systems until
+the first promotion. Between promotions stable's database does not change:
+a stable system keeps the last promoted set, `subcult update` and the daily
+check find nothing new from Subarchy, and the Arch snapshot date stays the
+one that set's core ships. Each promotion moves all of it together. Edge
+systems get every main commit, as before. A system switched from edge to
+stable keeps its newer packages until stable passes them, and pacman warns
+that they are newer meanwhile.
+
+**Not yet run** (2026-11-28): no promotion has run on Gitea, and no main run
+has published to edge alone. Untested there: whether the job token with
+`actions: read` may list Actions runs on this instance, and the start from
+the snapshot timer. `package-files.sh` was run in a local `archlinux`
+container against commit `1f59510`; that run found the debug package
+behaviour above.
+
 ## Advancing the stable snapshot
 
 The stable channel takes Arch packages from one day of the Arch Linux
 Archive, the date in `default/pacman/snapshot` ([[0026-update-model|ADR 0026]]).
 Every Monday around 06:00 UTC, the user timer `subarchy-snapshot.timer` on
-Kvant runs `tools/ci/advance-snapshot.sh`. The script tries yesterday's
+Kvant runs `tools/ci/advance-snapshot.sh`. The script first starts the
+week's promotion on Gitea ([[#Promotion to stable]]) through a `tea` login
+(`subcult-agent`) that may start workflows; if that fails it says so in the
+log and goes on. Then it tries yesterday's
 date: in a privileged Arch container with KVM, capped at four CPUs and 8 GB
 inside `batch.slice`, it builds the ISO against that day and runs the
 guided offline VM install test. This is the same pair of scripts the iso
@@ -182,10 +298,12 @@ workflow runs.
 - If it passes, the script pushes `chore/snapshot-YYYY-MM-DD` to GitHub and
   opens a pull request. That pull request merges itself once the required
   checks pass. The next main build then publishes packages built against
-  the new day.
+  the new day to edge, and stable receives them with the next week's
+  promotion. So stable's Arch packages are 8 days old just after a
+  promotion and 15 days old just before the next.
 - If it fails, the script opens an issue titled "Stable snapshot … failed
   the install test" with the end of the log, or comments on the open one,
-  and stable stays where it was. The full log is
+  and the snapshot stays where it was. The full log is
   `~/.cache/subarchy-snapshot/last-run.log` on Kvant.
 
 The units live in `tools/ci/systemd/`. The service refreshes its own clone
@@ -198,7 +316,7 @@ systemctl --user daemon-reload && systemctl --user enable --now subarchy-snapsho
 # remove: systemctl --user disable --now subarchy-snapshot.timer, then delete both files
 ```
 
-To try a given day without pushing anything, run
+To try a given day without pushing or starting anything, run
 `SUBARCHY_SNAPSHOT_DATE=2026/11/11 SUBARCHY_SNAPSHOT_DRY=1 tools/ci/advance-snapshot.sh`.
 The edge channel needs none of this: it follows Arch's mirrors directly.
 
@@ -210,7 +328,9 @@ holds a dedicated token for `subcult-agent`, named
 `subarchy-packages-20261108`, scoped only to `write:package`. This Gitea
 scope covers package registries accessible to that identity; it cannot be
 restricted to one package name. It grants no repository or admin API scope.
-Only the main publishing step receives it.
+Only the main publishing step and the promotion's copy step receive it. The
+promotion reads Actions runs with the job's own token instead
+(`GITEA_TOKEN`, `actions: read`), in a step without the package token.
 
 Created 2026-11-08; rotate by 2027-02-06. Create a new package-only token,
 feed it to `tea actions secrets create --login subcult-agent --stdin

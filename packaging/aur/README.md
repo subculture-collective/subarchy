@@ -39,9 +39,11 @@ from Arch's `extra` and is not rebuilt here.
 `proton-pass-bin` (145 MB) and `claude-code` (154 MB) are over the 100 MB
 the registry's public route accepts, like `nvidia-580xx-utils`. A
 PKGBUILD here is built and published by CI and fetched by the ISO build,
-so such a package is added only once its file is in both channels through
-the origin ([package publishing](../../docs/package-publishing.md)), and
-each new version is uploaded the same way before its PKGBUILD changes.
+so such a package is added only once its file is on edge through the
+origin ([package publishing](../../docs/package-publishing.md)), and each
+new version is uploaded the same way before its PKGBUILD changes. Stable
+gets the file the same way when a promotion reaches that version: the
+promotion stops and names it (#350).
 `proton-pass-bin` keeps Proton's Electron: on Arch's Electron, Proton Pass
 takes its development path: developer tools on, no rewrite of the cookie
 and CORS headers its `file://` pages need for Proton's API, and the

@@ -4,9 +4,12 @@
 # does on a workstation, then boots it in QEMU.
 #
 # The core package is built here from the checkout. The pinned rebuilds are
-# not rebuilt: pacman takes them from the signed stable registry, which the
-# packages workflow fills. The install set comes from Subarchy's Arch snapshot, so
-# the image installs what the stable channel serves (ADR 0026).
+# not rebuilt: pacman takes them from the signed edge registry, where the
+# packages workflow publishes every main commit. Not stable: stable receives
+# a build only after this test passed on it and it sat on edge (#350), so a
+# commit that bumps a pin would never find it there. The install set comes
+# from Subarchy's Arch snapshot, the Arch side of the stable channel
+# (ADR 0026), so once promoted, stable serves what this image tested.
 #
 # Usage: build-iso.sh [full|net]   (default full; #329)
 set -euo pipefail
@@ -15,7 +18,7 @@ edition=${1:-full}
 [[ $edition == full || $edition == net ]] || { echo "build-iso: unknown image $edition (full or net)" >&2; exit 1; }
 
 root=$(git rev-parse --show-toplevel)
-registry=https://git.subcult.tv/api/packages/subculture-collective/arch/stable
+registry=https://git.subcult.tv/api/packages/subculture-collective/arch/edge
 # A VM without KVM would pass the boot test slowly or time out; say why.
 [[ -r /dev/kvm && -w /dev/kvm ]] || { echo "build-iso: /dev/kvm is not usable" >&2; exit 1; }
 

@@ -91,7 +91,9 @@ or VM job ([ADR 0051](../docs/decisions/0051-hosting-ci.md)). Every branch is
 mirrored to Gitea, so a change to the image or the test harness can run
 before it merges: start the workflow by hand on that branch.
 `tools/ci/build-iso.sh full|net` builds the core package from the
-checkout, takes the pinned rebuilds from the signed stable registry and,
+checkout, takes the pinned rebuilds from the signed edge registry (where
+every main commit's are; stable gets a build only after this test passed on
+it, [package publishing](../docs/package-publishing.md)) and,
 for `full`, the install set from Subarchy's Arch snapshot, then runs
 `make iso` for that one image, prints its size and SHA-256 (and writes the
 sum beside it as `<image>.sha256`), and runs the boot test.
@@ -101,7 +103,9 @@ VM disk and runs every check of `tools/iso/install-test.py` (#68). For
 image's own setup command, installer and repository. For `full-online` it
 is the same image installed with the network on: the installer must use the
 Arch Linux Archive at the snapshot date, and an upgrade plan against the
-stable channel on the new system must show no "local is newer" warning. For
+stable channel on the new system must show no "local is newer" warning for
+Arch's packages. Subarchy's own are that commit's, ahead of stable until it
+is promoted, so warnings for them are not counted. For
 `net` it is the
 guided install online: Arch packages from the snapshot archive, and
 Subarchy's own from the checkout's `build/repo` (`--repo`), so the

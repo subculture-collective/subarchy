@@ -571,6 +571,14 @@ class OnlineFullInstall(unittest.TestCase):
         self.assertTrue(install_test.no_local_newer(""))
         self.assertTrue(install_test.no_local_newer("firefox 140.0-1 -> 140.0.1-1\n"))
 
+    def test_newer_subarchy_packages_do_not_count(self):
+        # The image's own packages are ahead of stable until promotion (#350).
+        own = ("warning: subarchy: local (0.0.0-660) is newer than subarchy (0.0.0-641)\n"
+               "warning: yay: local (13.1.0-4) is newer than subarchy (13.1.0-3)\n")
+        self.assertTrue(install_test.no_local_newer(own))
+        arch = "warning: linux-zen: local (6.12.2-1) is newer than core (6.12.1-1)\n"
+        self.assertFalse(install_test.no_local_newer(own + arch))
+
     def test_pacman_failure_fails(self):
         self.assertFalse(install_test.no_local_newer("error: no usable package repositories configured.\n"))
 

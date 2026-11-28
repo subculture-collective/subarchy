@@ -179,5 +179,24 @@ delays stable updates rather than breaking them.
   (#345). The owner accepted that risk for 0.0.0 (option 3): it is a known
   limit in [[release-notes-0.0.0]], and no second snapshot source or own
   mirror is added for now.
+- 2026-11-28, later: main publishes to edge only, and stable receives a
+  build by promotion (#350, [[package-publishing#Promotion to stable]]).
+  `.gitea/workflows/promote.yml` promotes the newest main commit whose
+  `iso-net` job passed (b1) and whose build has been on edge for at least
+  six days, if it is newer than stable's build. It copies exactly that
+  commit's package files from edge, after checking edge's signatures, and
+  checks stable afterwards. The weekly snapshot run starts it. Six days
+  rather than seven, so that the build published with last week's advance
+  qualifies despite the timer's random delay and the hours CI takes. The
+  owner can promote a named tag or commit at once; its test must still have
+  passed. Between promotions a stable system sees nothing new: it keeps the
+  last promoted set, `subcult update` finds nothing from Subarchy, and the
+  Arch snapshot date stays the one that set's core ships. The CI jobs that
+  took packages from stable now take them from edge or from the commit's
+  own build; the installer still puts new systems on stable. The line under
+  Consequences that stable users run Arch packages "about two weeks old"
+  should read: the snapshot advances weekly, and each new date reaches
+  stable with the next week's promotion, so stable's Arch packages are 8 to
+  15 days old. Not yet run on Gitea.
 
 Related: [[decision-map|Decision map]] · [[0025-package-repository|ADR 0025]] · [[0011-snapshots|ADR 0011]]

@@ -19,7 +19,7 @@ the installed system is this commit's and not what the registry holds.
 --guided alone, with neither flag, installs from the full image online
 (#337): the installer must use the snapshot archive, not the image's
 repository, and the installed system must report no "local is newer"
-warnings against the stable channel.
+warnings for Arch's packages against the stable channel.
 
 Usage: tools/iso/install-test.py ISO [--skip-install] [--timeout-install 2400]
        [--guided [--offline | --net]]
@@ -382,9 +382,13 @@ def online_full_ok(log: str, pacman_conf: str, snapshot: str) -> bool:
 
 def no_local_newer(out: str) -> bool:
     """`pacman -Sup` against a fresh sync of the stable channel on a new install:
-    pacman did not warn that an installed package is newer than the channel's
-    database, and neither the sync nor the plan failed."""
-    return "is newer than" not in out and not re.search(r"(?m)^error:", out)
+    pacman did not warn that an installed Arch package is newer than the
+    channel's database, and neither the sync nor the plan failed. Subarchy's
+    own packages are this commit's, which stable receives only after this
+    test passed on main and the build sat on edge (#350), so a warning
+    against the subarchy repository is expected and does not count."""
+    newer = [line for line in out.splitlines() if "is newer than" in line and " is newer than subarchy (" not in line]
+    return not newer and not re.search(r"(?m)^error:", out)
 
 
 def install(iso: Path, disk: Path, vars_file: Path, timeout: float, guided_setup: bool = False, offline: bool = False,
@@ -1420,7 +1424,7 @@ finally:
     print(f"install-test: kernel {r['kernel'].strip()}, state {state}")
     if online_full:
         newer = no_local_newer(r["newer"])
-        print(f"install-test: {'ok  ' if newer else 'FAIL'} an upgrade plan on the stable channel reports no \"local is newer\" warning")
+        print(f"install-test: {'ok  ' if newer else 'FAIL'} an upgrade plan on the stable channel reports no \"local is newer\" warning for Arch's packages")
         if not newer:
             print("install-test: pacman -Sup:\n" + r["newer"].strip())
         checks["no local-is-newer warnings after first boot"] = newer

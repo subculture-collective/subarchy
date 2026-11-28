@@ -236,9 +236,38 @@ class PublishTests(unittest.TestCase):
                 uploads.append(request.full_url)
                 return created()
             with patch.object(publisher.urllib.request, "urlopen", side_effect=registry):
-                for channel in publisher.CHANNELS:
+                for channel in ("stable", "edge"):
                     publisher.publish(package, channel, "test-token", {"yay-13.1.0-3"})
             self.assertEqual(uploads, [f"{publisher.REGISTRY}/edge"])
+
+    def test_a_main_push_publishes_to_edge_only(self):
+        # #350: stable receives a build only by promotion, after its ISO and
+        # install test passed (tools/ci/promote-stable.py).
+        self.assertEqual(publisher.CHANNELS, ("edge",))
+        with tempfile.TemporaryDirectory() as temp:
+            packages = Path(temp) / "build/packages"
+            packages.mkdir(parents=True)
+            for name in ("subarchy-0.0.0-660-x86_64.pkg.tar.zst", "yay-13.1.0-3-x86_64.pkg.tar.zst"):
+                (packages / name).write_bytes(b"package bytes")
+            requests = []
+            def registry(request, **kwargs):
+                requests.append((request.method, request.full_url))
+                if request.method == "GET":
+                    raise urllib.error.HTTPError(request.full_url, 404, "no database yet", {}, None)
+                if request.method == "HEAD":
+                    raise urllib.error.HTTPError(request.full_url, 404, "missing", {}, None)
+                return created()
+            cwd = os.getcwd()
+            os.chdir(temp)
+            try:
+                with patch.dict(os.environ, {"GITHUB_EVENT_NAME": "push", "GITHUB_REF": "refs/heads/main",
+                                             "SUBARCHY_PACKAGE_TOKEN": "test-token"}, clear=True), \
+                        patch.object(publisher.urllib.request, "urlopen", side_effect=registry):
+                    publisher.main()
+            finally:
+                os.chdir(cwd)
+        self.assertEqual([url for method, url in requests if method == "PUT"], [f"{publisher.REGISTRY}/edge"] * 2)
+        self.assertFalse([url for _, url in requests if "/stable" in url], "a main push must not touch stable")
 
     def test_a_file_served_under_another_name_is_not_the_version(self):
         # The registry finds a file by substring, so the answer must name the

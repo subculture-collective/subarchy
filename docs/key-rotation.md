@@ -3,7 +3,7 @@ title: "Key rotation and revocation"
 type: guide
 status: draft
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-11-28
 tags: [guide, packages, security]
 aliases: [Rotation procedure, Key revocation]
 ---
@@ -196,7 +196,7 @@ key can be had in advance. "O" is the old key, "N" the new one.
 |---|---|---|
 | 1 | Obtain N's public key. Check its fingerprint by a second route, not only the download. | Nothing. |
 | 2 | Keyring release 1: put both public keys in `registry.key`, list both fingerprints in `subarchy-trusted`, bump `pkgver` to the date. Merge. The registry, still signing with O, publishes it. | Nothing. The publish job's client check must pass. |
-| 3 | Wait. Installed systems get release 1 through `subcult update`. There is no way to count how many have. Announce the date of step 4 in the release notes and on the site, and wait (suggested: 30 days). Each `main` build publishes the keyring to both `stable` and `edge`, so the wait is for users to run an update, not for a stable snapshot advance. | Nothing yet. |
+| 3 | Wait. Installed systems get release 1 through `subcult update`. There is no way to count how many have. Announce the date of step 4 in the release notes and on the site, and wait (suggested: 30 days). Each `main` build publishes the keyring to `edge`; `stable` gets it with the next promotion, about a week later, or at once by a promotion started by hand ([[package-publishing#Promotion to stable\|promotion]], #350). Start the wait once `stable` has it. | Nothing yet. |
 | 4 | Switch the registry to sign with N. | **Every system that has not installed release 1 can no longer update.** `pacman -Sy` rejects the database signature. Those systems need B3. Old ISOs install offline as before, but the system they install is in this state from its first update. |
 | 5 | Check what signs the packages already in the registry. If they still carry O's signature, each one must be published again under a new `pkgrel` before O can be revoked: published versions are immutable and the uploader skips a version that exists ([[package-publishing#Versions and retries\|why]]). The three files over 100 MB need the manual upload each time. | Nothing while both keys are trusted. If this step is skipped, step 6 makes the O-signed packages uninstallable. |
 | 6 | Keyring release 2: remove O from `registry.key` and `subarchy-trusted`, add O's fingerprint to `subarchy-revoked`, bump `pkgver`. Update the fingerprint in this note, in [[package-publishing]] and in a progress note on ADR 0025. | A system still on release 1 keeps working: it trusts N. A system that never got release 1 stays broken until B3. |
@@ -236,8 +236,10 @@ This also applies if Gitea is reinstalled and generates a new key.
    holder does not control. If a release key exists (A0), sign a statement
    of the new fingerprint with it as well.
 5. **Publish again.** Remove the hold for that one pull request. The
-   publish job's fresh-container check must pass against both channels
-   with N. That check downloads every declared package with `SigLevel =
+   publish job's fresh-container check of edge must pass with N, and then
+   a promotion of that commit started by hand, whose last step checks
+   stable the same way ([[package-publishing#Promotion to stable|promotion]]).
+   Each check downloads every declared package with `SigLevel =
    Required`, so if stored packages still carry O's signature (B0.3,
    unknown) it fails on them: they are uninstallable everywhere and must
    be published again under a new `pkgrel` (step B1.5) before the job

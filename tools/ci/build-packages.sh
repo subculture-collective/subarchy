@@ -19,8 +19,9 @@ export MAKEFLAGS=-j4
 export JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=4
 export GRADLE_OPTS='-Dorg.gradle.workers.max=2 -Dorg.gradle.daemon=false -Xmx512m'
 
-# What each channel's signed database lists, as "<channel> <name-version>".
-# A file lookup by name is not enough: see publish-packages.py.
+# What edge's signed database lists, as "edge <name-version>". Main publishes
+# to edge only; stable gets a build later, by promotion (#350). A file lookup
+# by name is not enough: see publish-packages.py.
 published=$(python3 "$root/tools/ci/publish-packages.py" --published)
 
 # The registry finds a package file by substring, so two file names where
@@ -36,18 +37,16 @@ for dir in "$root"/packaging/*/ "$root"/packaging/aur/*/; do
   [[ -n $file_list ]] || { echo "build-packages: empty package list for $dir" >&2; exit 1; }
   mapfile -t files <<<"$file_list"
   # Published package versions are immutable. Always build the core and
-  # keyring; otherwise reuse a version only if both channels have every
-  # package the PKGBUILD makes. A database lists only the newest version of
-  # each package, so for one it does not list, ask for the exact file.
+  # keyring; otherwise reuse a version only if edge has every package the
+  # PKGBUILD makes. A database lists only the newest version of each
+  # package, so for one it does not list, ask for the exact file.
   cached=1
   for file in "${files[@]}"; do
     entry=$(basename "$file" .pkg.tar.zst)
     entry=${entry%-*}
-    for channel in stable edge; do
-      grep -qxF "$channel $entry" <<<"$published" && continue
-      answer=$(python3 "$root/tools/ci/publish-packages.py" --served "$channel" "$file")
-      [[ $answer == yes ]] || cached=0
-    done
+    grep -qxF "edge $entry" <<<"$published" && continue
+    answer=$(python3 "$root/tools/ci/publish-packages.py" --served edge "$file")
+    [[ $answer == yes ]] || cached=0
   done
   if ((cached)) && [[ $dir != "$root/packaging/subarchy/" && $dir != "$root/packaging/subarchy-keyring/" ]]; then
     echo ">> already published: $(basename "$dir")"

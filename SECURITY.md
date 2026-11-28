@@ -35,9 +35,10 @@ tty1 and on the serial console for 0.0.0
 
 ## What to expect
 
-Subarchy is built for its owner first. The source is public, and there is
-no support promise while the version is 0.x
-([ADR 0066](docs/decisions/0066-versioning.md)): no guaranteed response
-time and no compatibility promise between versions. When a fix is needed,
+Subarchy is built for its owner first. The source is public and there is
+no support promise: no guaranteed response time. The owner looks at this
+again once the first release has run a month without a serious fault. While
+the version is 0.x there is also no compatibility promise between versions
+([ADR 0066](docs/decisions/0066-versioning.md)). When a fix is needed,
 it ships as a patch release. Bugs that are not security problems
 go to [GitHub issues](https://github.com/subculture-collective/subarchy/issues).

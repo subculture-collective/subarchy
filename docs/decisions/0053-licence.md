@@ -96,9 +96,11 @@ public.
     below, which are now made.
   - **DisplayLink (b1).** `displaylink` stays in the public registry on
     the vendor's terms. Its EULA, §1.4, allows distributing the software
-    unmodified, identifiable and with the EULA included. The package
-    installs the vendor binaries unmodified and ships `DISPLAYLINK-EULA`
-    (`packaging/aur/displaylink/PKGBUILD`). The owner accepts these terms.
+    unmodified, identifiable and with the EULA included. The package ships
+    `DISPLAYLINK-EULA` (`packaging/aur/displaylink/PKGBUILD`). The owner
+    accepts these terms. Found the same day: the recipe used makepkg's
+    defaults, so the published 6.4-1 had its binaries stripped, which the
+    EULA does not allow; the #283 change sets `!strip !debug` from 6.4-2.
   - **NVIDIA 580xx (b′1).** `nvidia-580xx-utils` and
     `lib32-nvidia-580xx-utils` stay on the same footing. NVIDIA's licence,
     §2.1.2, allows redistributing the Linux driver unmodified. Both

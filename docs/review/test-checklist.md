@@ -313,7 +313,7 @@ stable. On 2026-11-28 the owner accepted every suggested default and
 answered the questions that had none; [[pending-decisions]] records each
 ruling in one line and lists what is still open. A ticked decision box
 below means the owner settled it; the note after the row says how and on
-which issue. Q19, Q21 and Q22 stay open.
+which issue. Q1, Q19, Q21 and Q22 stay open.
 
 Settled, with the evidence checked on 2026-11-20:
 
@@ -335,7 +335,7 @@ Settled, with the evidence checked on 2026-11-20:
   The read-only LUKS unlock and the visible 2 s boot menu were settled on
   2026-11-28 (Q4 below).
 
-- [x] **Q1** (deferred: owner, 2026-11-28, #268 b1) Secure Boot key custody and recovery, and the TPM PCR policy and recovery, before F12 and F13. (ADR 0010, ADR 0012, #51) **Decided:** Secure Boot and TPM unlock on hardware are deferred past the tag, so Q1 is not answered before the release; it comes back with that hardware test.
+- [ ] **Q1** (open; not needed before the tag: owner, 2026-11-28, #268 b1) Secure Boot key custody and recovery, and the TPM PCR policy and recovery, before F12 and F13. (ADR 0010, ADR 0012, #51) **Decided:** Secure Boot and TPM unlock on hardware are deferred past the tag, so Q1 is not answered before the release; it comes back with that hardware test.
 - [x] **Q2** (settled: owner, 2026-11-28, #256) Keep or drop Omarchy's "Limine" firmware entry. Subarchy's own entry is labelled "Subarchy" from #197 on. (#140) **Decided:** keep it.
 - [x] **Q3** (settled: owner, 2026-11-28, #256) Whether online installs stay on the stable snapshot and the live root follows it, so the installed kernel is never older than the stick's. (ADR 0049) **Decided:** yes, online installs stay on the stable snapshot.
 - [x] **Q4** (settled: owner, 2026-11-28, #256; same-disk install deferred, #233) Installer: offer to unlock a LUKS partition read-only while browsing; support installing beside another OS (reuse its EFI partition or add one, minimum free space, Limine chainload; changes ADR 0009); keep the visible 2 s boot menu with a beep and the static mark. (#124, #143) **Decided:** Q4a, leave out the read-only LUKS unlock; Q4b, keep the visible 2 s boot menu with its beep. Same-disk install: look again after two releases (#272).

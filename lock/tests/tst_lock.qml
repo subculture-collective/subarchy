@@ -146,6 +146,12 @@ TestCase {
     compare(Model.bulletCount(0), 0)
     compare(Model.bulletCount(40), 16)
     compare(Model.bulletCount(-1), 0)
+    compare(Model.hiddenCount(16), 0)
+    compare(Model.hiddenCount(17), 1)
+    compare(Model.hiddenCount(40), 24)
+    compare(Model.hiddenCount(0), 0)
+    // The password is kept whole past 16, so the sign counts real input.
+    compare(type(Model.initial(), "x".repeat(20)).password.length, 20)
     compare(Model.clockText(new Date(2026, 10, 8, 7, 5)), "07:05")
     compare(Model.clockText("nope"), "")
   }

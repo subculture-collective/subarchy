@@ -91,6 +91,12 @@ function bulletCount(n) {
   return Math.max(0, Math.min(n, 16))
 }
 
+// How many characters are typed beyond the bullets the field can show, for
+// the "+N" sign at its right edge (#352).
+function hiddenCount(n) {
+  return Math.max(0, n - 16)
+}
+
 // Milliseconds until the clock's next tick: just after the next minute by
 // the given time, always between 50 and 60 050 whatever the clock did (a
 // jump back, the repeated hour when daylight saving ends, garbage). The

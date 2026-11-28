@@ -200,6 +200,20 @@ FocusScope {
           }
         }
 
+        // Past 16 characters the bullets stop; the count of the rest shows
+        // at the right so the user can tell the keys still register.
+        Text {
+          objectName: "lockOverflow"
+          visible: !view.lockState.checking && Model.hiddenCount(view.lockState.password.length) > 0
+          anchors.right: parent.right
+          anchors.rightMargin: view.sp(10)
+          anchors.verticalCenter: parent.verticalCenter
+          text: "+" + Model.hiddenCount(view.lockState.password.length)
+          color: view.theme.subtext || "#9A92A8"
+          font.family: view.interfaceFont
+          font.pixelSize: view.sp(14)
+        }
+
         Text {
           visible: view.lockState.checking
           anchors.left: parent.left

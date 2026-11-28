@@ -377,8 +377,9 @@ def online_full_ok(log: str, pacman_conf: str, snapshot: str) -> bool:
 
 
 def no_local_newer(out: str) -> bool:
-    """`pacman -Qu 2>&1` on a new install: pacman did not warn that an installed
-    package is newer than the stable channel's database, and did not fail."""
+    """`pacman -Sup` against a fresh sync of the stable channel on a new install:
+    pacman did not warn that an installed package is newer than the channel's
+    database, and neither the sync nor the plan failed."""
     return "is newer than" not in out and not re.search(r"(?m)^error:", out)
 
 
@@ -897,7 +898,15 @@ def boot(disk: Path, vars_file: Path, online_full: bool = False) -> bool:
             # Arch's mirrorlist; back to stable warns about newer packages.
             # Before the channel step below, which moves to edge and back. Only
             # after an online install from the full image (#337).
-            "newer": serial.run("pacman -Qu 2>&1; true", timeout=60) if online_full else "",
+            # `pacman -Qu` never prints that warning (it logs at debug level);
+            # only an upgrade plan does. Sync a throwaway database against the
+            # stable channel, so the system's own databases stay as they are.
+            "newer": serial.run(
+                f"d=$(mktemp -d); ln -s /var/lib/pacman/local \"$d/\";"
+                f" {sudo} pacman -Sy --dbpath \"$d\" --logfile /dev/null >/dev/null 2>&1 || echo 'error: sync failed';"
+                f" {sudo} pacman -Sup --dbpath \"$d\" --logfile /dev/null 2>&1; true",
+                timeout=180,
+            ) if online_full else "",
             "channel": serial.run(
                 "subcult channel; echo ---; sudo subcult channel set edge; subcult channel; echo ---;"
                 " grep -c 'Include = /etc/pacman.d/mirrorlist' /etc/pacman.d/subcult-mirrorlist; echo ---;"
@@ -1397,9 +1406,9 @@ finally:
     print(f"install-test: kernel {r['kernel'].strip()}, state {state}")
     if online_full:
         newer = no_local_newer(r["newer"])
-        print(f"install-test: {'ok  ' if newer else 'FAIL'} pacman -Qu on the stable channel reports no \"local is newer\" warning")
+        print(f"install-test: {'ok  ' if newer else 'FAIL'} an upgrade plan on the stable channel reports no \"local is newer\" warning")
         if not newer:
-            print("install-test: pacman -Qu:\n" + r["newer"].strip())
+            print("install-test: pacman -Sup:\n" + r["newer"].strip())
         checks["no local-is-newer warnings after first boot"] = newer
     return all(checks.values())
 

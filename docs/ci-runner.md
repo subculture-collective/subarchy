@@ -40,8 +40,9 @@ about 100 minutes of the single slot. Since #337 (owner decision of
 2026-11-28) a third job, `full-online`, builds the full image again and
 installs it with the guest's network on, on the same tags and manual runs
 only. It checks that the installer used the Arch Linux Archive at the
-snapshot date and not the image's repository, and that `pacman -Qu` on the
-new system reports no "local is newer" warnings. It builds the image again
+snapshot date and not the image's repository, and that an upgrade plan
+(`pacman -Sup` after a throwaway sync against the stable channel) on the new
+system reports no "local is newer" warnings. It builds the image again
 because passing it from the `full` job needs an artifact upload that held the
 runner for 45 minutes. Its time is not yet measured: expect about as long as
 the `full` job (47 to 53 minutes), so a tag run with the three jobs holds the slot for

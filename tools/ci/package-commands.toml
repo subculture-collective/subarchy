@@ -1,0 +1,155 @@
+# The commands Subarchy's shipped files call and the Arch package behind each
+# (#339). tools/ci/check-package-coverage.py scans the shipped files, and
+# `make docs-check` runs it: every command it finds needs an entry here, and
+# every package named here must be in an install list (install/packages/*.txt)
+# or in the subarchy package's depends= (packaging/subarchy/PKGBUILD).
+# Commands found only in the installer may come from the live image's list
+# (iso/profile/packages.x86_64) instead. The script's docstring says what the
+# scanner reads and what it misses.
+#
+# A new command: add it under its package in [packages], and add the package
+# to an install list if no list names it; an existing install then needs a
+# migration that installs it (migrations/README.md). A command a system may
+# lack goes under [optional] with the reason. Check the package with
+# `pacman -F /usr/bin/<command>`.
+
+# Always installed: the packages Arch's base metapackage depends on
+# (`pacman -Si base`, 2026-11-28), since install/packages/base.txt names
+# base, and dbus and kbd, which systemd depends on. The live image installs
+# base too.
+base = [
+  "archlinux-keyring", "bash", "bzip2", "coreutils", "file", "filesystem",
+  "findutils", "gawk", "gcc-libs", "gettext", "glibc", "grep", "gzip",
+  "iproute2", "iputils", "licenses", "pacman", "pciutils", "procps-ng",
+  "psmisc", "sed", "shadow", "systemd", "systemd-sysvcompat", "tar",
+  "util-linux", "xz",
+  "dbus", "kbd",
+]
+
+# Packages a system needs although no shipped file calls a command from
+# them. Each was once in no install list and came to earlier installs
+# through a migration.
+[required]
+inetutils = "hostname, which people and scripts expect; hostnamectl does not replace it (#189, migration 1794684878)"
+inotify-tools = "inotifywait, which limine-snapper-sync's watcher needs to see new snapshots; only an optional dependency of that package (#198, migration 1794690530)"
+rtkit = "RealtimeKit, which PipeWire and xdg-desktop-portal ask for realtime scheduling (#198, migration 1794690530)"
+usbutils = "lsusb, for hardware checks and the DisplayLink dock (#198, migration 1794690530)"
+
+# package = the commands shipped files call from it
+[packages]
+arch-install-scripts = ["arch-chroot", "genfstab", "pacstrap"]
+atuin = ["atuin"]
+bash = ["bash", "sh"]
+bat = ["bat"]
+brightnessctl = ["brightnessctl"]
+btrfs-progs = ["btrfs", "mkfs.btrfs"]
+chromium = ["chromium"]
+claude-code = ["claude"]
+coreutils = [
+  "basename", "cat", "chgrp", "chmod", "chown", "cp", "cut", "date",
+  "dirname", "env", "head", "id", "install", "ln", "ls", "mkdir", "mktemp",
+  "mv", "od", "printf", "readlink", "realpath", "rm", "rmdir", "sleep", "sort",
+  "stat", "sync", "tail", "tee", "test", "timeout", "tr", "true", "uname", "wc",
+]
+cryptsetup = ["cryptsetup"]
+curl = ["curl"]
+dbus = ["dbus-update-activation-environment"]
+docker = ["docker"]
+dolphin = ["dolphin"]
+dosfstools = ["mkfs.fat"]
+efibootmgr = ["efibootmgr"]
+eza = ["eza"]
+fd = ["fd"]
+ffmpeg = ["ffmpeg"]
+findutils = ["find", "xargs"]
+fontconfig = ["fc-cache", "fc-list", "fc-match", "fc-query"]
+fzf = ["fzf"]
+gawk = ["awk"]
+git = ["git"]
+glibc = ["getent", "locale-gen"]
+gptfdisk = ["sgdisk"]
+gpu-screen-recorder = ["gpu-screen-recorder"]
+grep = ["grep"]
+grim = ["grim"]
+gum = ["gum"]
+hyprcursor = ["hyprcursor-util"]
+hypridle = ["hypridle"]
+hyprland = ["hyprctl"]
+inetutils = ["hostname"]
+iwd = ["iwctl"]
+jq = ["jq"]
+kbd = ["loadkeys", "setfont"]
+lazydocker = ["lazydocker"]
+lazygit = ["lazygit"]
+less = ["less"]
+libnotify = ["notify-send"]
+libqalculate = ["qalc"]
+librsvg = ["rsvg-convert"]
+libsecret = ["secret-tool"]
+limine-mkinitcpio-hook = ["limine-enroll-config", "limine-mkinitcpio", "limine-update"]
+linecast = ["linecast"]
+mc = ["mc"]
+mpv = ["mpv"]
+neovim = ["nvim"]
+networkmanager = ["nmcli"]
+openai-codex = ["codex"]
+opencode = ["opencode"]
+openssh = ["scp", "ssh"]
+pacman = ["pacman", "pacman-key"]
+pacman-contrib = ["checkupdates", "paccache"]
+polkit = ["pkexec"]
+power-profiles-daemon = ["powerprofilesctl"]
+procps-ng = ["pgrep", "pkill"]
+pult = ["pult"]
+quickshell = ["quickshell"]
+satty = ["satty"]
+sbctl = ["sbctl"]
+sed = ["sed"]
+shadow = ["chpasswd", "passwd", "useradd", "usermod"]
+slurp = ["slurp"]
+snapper = ["snapper"]
+starship = ["starship"]
+sudo = ["sudo"]
+systemd = [
+  "busctl", "loginctl", "resolvectl", "systemctl", "systemd-cryptenroll",
+  "systemd-escape", "systemd-inhibit", "systemd-run", "udevadm",
+]
+tailscale = ["tailscale"]
+tar = ["tar"]
+tmux = ["tmux"]
+ufw = ["ufw"]
+ufw-docker = ["ufw-docker"]
+util-linux = [
+  "dmesg", "findmnt", "flock", "hwclock", "kill", "lsblk", "mount", "runuser",
+  "setpriv", "umount", "unshare", "wipefs",
+]
+uwsm = ["uwsm", "uwsm-app"]
+wireplumber = ["wpctl"]
+wl-clipboard = ["wl-copy", "wl-paste"]
+wtype = ["wtype"]
+xdg-terminal-exec = ["xdg-terminal-exec"]
+xdg-utils = ["xdg-mime", "xdg-open", "xdg-settings"]
+xorg-xcursorgen = ["xcursorgen"]
+yazi = ["yazi"]
+yt-dlp = ["yt-dlp"]
+zoxide = ["zoxide"]
+
+# command = why a system may lack it, and what happens then
+[optional]
+dkms = "subcult update checks DKMS modules only where dkms is installed; hardware packages that build modules bring it"
+flatpak = "subcult app installs a catalogue app from Flathub with it; no preinstalled app comes from Flathub"
+fontforge = "subcult font patches a font with Nerd Font glyphs only where fontforge is installed"
+fprintd-delete = "fprintd is an optdepend of subarchy; subcult setup fingerprint installs it on a machine with a reader"
+fprintd-enroll = "fprintd is an optdepend of subarchy; subcult setup fingerprint installs it on a machine with a reader"
+fprintd-list = "fprintd is an optdepend of subarchy; the lock screen offers fingerprint unlock only where it is installed"
+fprintd-verify = "fprintd is an optdepend of subarchy; subcult setup fingerprint installs it on a machine with a reader"
+gsettings = "subcult cursor sets GTK's cursor theme only where gsettings (glib2) is installed"
+gws = "Google calendar sources need the Google Workspace CLI, which the user installs (docs/calendar-sync.md)"
+mise = "per-user tool versions (ADR 0028): the shell setup, subcult update and subcult app use it only where it is installed"
+z = "a shell function that `zoxide init` defines; the cd alias that calls it exists only where zoxide is installed"
+
+# package = commands shipped code calls in a form the scanner cannot read,
+# found by reading the code (2026-11-28). The check fails once the scanner
+# finds one, so it moves to [packages].
+[unscanned]
+fwupd = ["fwupdmgr"]  # internal/update/update.go: the table of optional updates

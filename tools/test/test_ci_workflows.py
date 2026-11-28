@@ -58,6 +58,18 @@ class MainBranchQueue(unittest.TestCase):
         self.assertEqual(sections["on"], "  push:\n    tags: ['v*']\n  workflow_dispatch:\n\n")
         self.assertIsNone(field(jobs["net"], "if"))
 
+    def test_full_online_runs_only_on_tags_and_manual_runs(self):
+        # #337: the guided online install of the full image, on the single slot.
+        _, jobs = load("iso.yml")
+        online = jobs["full-online"]
+        self.assertEqual(field(online, "if"), field(jobs["full"], "if"))
+        self.assertEqual(field(online, "runs-on"), "subarchy-kvm")
+        self.assertEqual(field(online, "timeout-minutes"), "120")
+        self.assertIn("tools/ci/build-iso.sh full", steps(online))
+        self.assertIn("tools/ci/install-test.sh full-online", steps(online))
+        for job in load("packages.yml")[1].values():
+            self.assertNotIn("full-online", job)
+
     def test_both_net_jobs_run_the_same_steps(self):
         # The main-push copy must not drift from the tag and manual one.
         self.assertEqual(steps(load("packages.yml")[1]["iso-net"]).rstrip(),

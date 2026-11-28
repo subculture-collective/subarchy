@@ -187,6 +187,51 @@ exists.
 Pult uses a checksum-pinned upstream source/catalog recipe (`packaging/pult`)
 and builds the same way.
 
+## Install lists
+
+`packages/base.txt`, `cli.txt` and `desktop.txt` are what a new system
+gets. Only the installer and the ISO build read them. A plain `pacman -Syu`
+installs a new dependency of the `subarchy` package (`depends=` in
+`packaging/subarchy/PKGBUILD`), but not a package named only in a list, so a
+requirement added to a list later reaches existing installs through a
+migration, as linecast did in `migrations/1794612592.sh`.
+
+[`tools/ci/check-package-coverage.py`](../tools/ci/check-package-coverage.py)
+checks that every package a shipped file calls is named in a list or in
+`depends=` ([#339](https://github.com/subculture-collective/subarchy/issues/339)).
+`make docs-check` runs it, so CI does. It scans the files the package
+installs and the live image runs for the commands they call, and looks each
+command up in
+[`tools/ci/package-commands.toml`](../tools/ci/package-commands.toml):
+
+| Section | Holds |
+|---|---|
+| `base` | packages always present: what Arch's `base` depends on, and dbus and kbd through systemd |
+| `[packages]` | the package behind each command |
+| `[optional]` | commands a system may lack, with the reason: the caller checks first, or a setup command installs the package |
+| `[required]` | packages needed although no shipped file calls a command from them, such as rtkit for PipeWire |
+| `[unscanned]` | commands called in a form the scanner cannot read, found by reading the code |
+
+The check fails when a command it finds has no entry, when an entry's
+package is in no list and not in `depends=`, or when an entry is stale. A
+new command therefore needs a decision: put it under its package and the
+package in a list, with a migration for existing installs, or under
+`[optional]` with the reason. Commands only the installer runs on the live
+image may come from `iso/profile/packages.x86_64`, except those it runs in
+the new system through `arch-chroot`.
+
+The scanner reads shell scripts, systemd units, udev rules, desktop
+entries, QML and JavaScript, Hyprland Lua, Python and Go, each in the forms
+the script's docstring lists. It does not read heredoc bodies, commands
+named by a variable, double-quoted values such as `MANPAGER`, command
+lines in other configuration files (SDDM's `CompositorCommand=`), services
+or D-Bus activation. It does not check that the table names the right
+package; `pacman -F /usr/bin/<command>` does. A package installed only as
+another package's dependency counts as missing until a list names it: on
+2026-11-28 that was true of xdg-utils and fontconfig, which every install
+already had through Qt, Chromium and kitty, so `desktop.txt` now names
+them and no migration was needed.
+
 ## Testing
 
 `tools/iso/install-test.py ISO` (or `make install-test`) boots the live ISO

@@ -215,41 +215,27 @@ fails when the table is stale.
 
 <!-- END GENERATED hw-fixes -->
 
-The hand-written list below adds what the cited comments record.
+The table gives each fix's state. The cited comments add two hardware
+reads, from the Dell XPS 15 9520 above, the only machine that has run
+Subarchy; no cited comment records which fixes `subcult hw fixes` lists on
+it.
 
-The Dell XPS 15 9520 above is the only machine that has run Subarchy. No
-cited comment records which catalogue fixes `subcult hw fixes` lists on it.
-Of the catalogue, one fix has a recorded read on it: the
-`nvidia-runtime-pm` settings (`DynamicPowerManagement=2` and
-`power/control=auto`) were loaded on core 607 on 2026-11-15
-([#195, 2026-11-15 01:55](https://github.com/subculture-collective/subarchy/issues/195#issuecomment-6887593155))
-and on core 638 on 2026-11-17
-([#51, 2026-11-17 02:40](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6936334862)).
-Loaded is not the same as working: the card still does not suspend on Zen
-(see [[#Known limitations]]). No cited comment records a hardware result
-for the other fixes, so they are untested:
-
-- Apple (Intel and T2 Macs): `fix-t2`, SPI keyboard, NVMe suspend,
-  `brcmfmac` supplicant.
-- ASUS: ROG, ProArt P14 speakers, ExpertBook B9406, Z13 touchpad.
-- Dell: XPS 13 speaker firmware and sidecar amplifiers, XPS touchpad
-  haptics. The Dell power add-on (`dell-power`, a vendor add-on rather than
-  a table entry) has owner results from the first install on 2026-11-09:
-  the profile changed but the Dell label stayed stale until interaction,
-  and the Dell permission unit worked at boot with charging thresholds
-  50/85 ([#51, 2026-11-09 06:49](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6782833250),
+- `nvidia-runtime-pm`: its settings (`DynamicPowerManagement=2` and
+  `power/control=auto`) were loaded on core 607 on 2026-11-15
+  ([#195, 2026-11-15 01:55](https://github.com/subculture-collective/subarchy/issues/195#issuecomment-6887593155))
+  and on core 638 on 2026-11-17
+  ([#51, 2026-11-17 02:40](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6936334862)).
+  Loaded is not the same as working: the card still does not suspend on Zen
+  (see [[#Known limitations]]).
+- `dell-power`: owner results from the first install on 2026-11-09. The
+  profile changed but the Dell label stayed stale until interaction, and the
+  Dell permission unit worked at boot with charging thresholds 50/85
+  ([#51, 2026-11-09 06:49](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6782833250),
   [23:54](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6782833850)).
   Not repeated on core 638.
-- Framework: Framework 16 and QMK HID.
-- Intel: Wi-Fi 7 EHT, FRED, IPU7 camera, LPMD, SOF firmware, thermald,
-  video acceleration.
-- Lenovo: Yoga Pro 7 bass speakers.
-- Microsoft: Surface and Surface keyboard.
-- Tuxedo: keyboard backlight.
-- Peripherals: Elgato Cam Link 4K, Broadcom BCM43xx, Synaptics touchpad,
-  function keys.
-- General: NVIDIA modeset, Vulkan, speaker tuning, wireless regulatory
-  domain.
+
+Outside the catalogue, ADR 0050's thermald, Vulkan and wireless
+regulatory-domain items have no hardware result either.
 
 ADR 0050 also lists fixes that are noted but not installed because their
 packages are not in Arch's repositories (the IPU7 camera, qmk-hid, several

@@ -134,6 +134,8 @@ docs-check:
 	python3 tools/portal/test_file_chooser.py
 	python3 tools/test/palette-test.py
 	python3 tools/test/apps-preinstalled-test.py
+	python3 tools/ci/check-package-coverage.py
+	python3 tools/test/test_package_coverage.py
 	python3 tools/theme/gen-palette.py --check
 	python3 tools/site/build.py --check
 	python3 tools/test/site-check.py

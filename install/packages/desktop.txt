@@ -8,6 +8,9 @@ qt6-wayland
 xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 xdg-terminal-exec
+# xdg-open, xdg-mime and xdg-settings: the launcher, captures and
+# `subcult app default` open files and links and set default apps with them.
+xdg-utils
 polkit
 gnome-keyring
 
@@ -54,6 +57,9 @@ hyprcursor
 
 # Fonts: three roles through fontconfig aliases (shell and look design).
 # Other choices install on demand with `subcult font install`.
+# fc-match, fc-list, fc-query and fc-cache, which `subcult font` and the
+# shell call.
+fontconfig
 ttf-jetbrains-mono-nerd
 ttf-3270-nerd
 ttf-adwaitamono-nerd

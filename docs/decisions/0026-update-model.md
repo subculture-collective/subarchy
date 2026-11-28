@@ -179,5 +179,18 @@ delays stable updates rather than breaking them.
   (#345). The owner accepted that risk for 0.0.0 (option 3): it is a known
   limit in [[release-notes-0.0.0]], and no second snapshot source or own
   mirror is added for now.
+- 2026-11-28, later: a requirement named only in an install list still reaches
+  earlier installs through a migration. The owner chose a CI check over a
+  desktop metapackage whose `depends=` would follow the install lists
+  (#339, option 1; options 2 and 3 not adopted).
+  `tools/ci/check-package-coverage.py`, run by `make docs-check`, fails
+  when a package a shipped file calls is in no install list and not in the
+  `subarchy` package's `depends=`, and when a newly called command has no
+  entry in `tools/ci/package-commands.toml`. It finds the weather widget's
+  linecast call; inetutils, usbutils, inotify-tools and rtkit, which no
+  shipped file calls, are listed there as required. It also found
+  xdg-utils and fontconfig in no list; every install already had them as
+  dependencies, so `desktop.txt` names them and no migration was needed.
+  See `install/README.md`.
 
 Related: [[decision-map|Decision map]] · [[0025-package-repository|ADR 0025]] · [[0011-snapshots|ADR 0011]]

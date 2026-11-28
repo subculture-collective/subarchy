@@ -518,11 +518,12 @@
   {
    "route": "subcult hw fixes",
    "group": "hw",
-   "args": "[--all] [--json]",
+   "args": "[--all] [--json | --markdown]",
    "summary": "List the hardware fixes this machine gets (--all: the whole catalogue)",
    "examples": [
     "subcult hw fixes",
-    "subcult hw fixes --all --json"
+    "subcult hw fixes --all --json",
+    "subcult hw fixes --all --markdown"
    ],
    "requires_sudo": false,
    "dangerous": false

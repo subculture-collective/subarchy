@@ -173,9 +173,49 @@ for every vendor and area in its table, and says each port stays marked
 untested until it runs on the matching machine. The 2026-11-08 progress
 note says none had run on real hardware beyond what the VM exercises.
 Under the owner's ruling of 2026-11-28 (#271), the fixes ship as they are
-for 0.0.0, and the final notes carry a tested and untested table generated
-from `internal/hw/fixes.go`; the hand-written list below stands until
-then.
+for 0.0.0, and the notes carry a tested and untested table generated
+from `internal/hw/fixes.go`. The code records no hardware evidence beyond
+the Omarchy source path and a note on what is missing, so those fill the
+last column; the sources cited below say what has run on hardware. Change a
+fix's state in the code, then run `make hw-fix-table`; `make docs-check`
+fails when the table is stale.
+
+<!-- BEGIN GENERATED hw-fixes: `subcult hw fixes --all --markdown`; do not edit by hand -->
+| Fix | What it does and where it applies | State | Source and note |
+|---|---|---|---|
+| `intel-wifi7-eht` | Turn Wi-Fi 7 (802.11be) off on Intel radios that fail with it | Untested | `install/hardware/intel/fix-wifi7-eht.sh` |
+| `intel-fred` | Flexible Return and Event Delivery on Panther Lake (kernel command line fred=on) | Untested | `install/hardware/intel/fred.sh` |
+| `intel-lpmd` | Intel Low Power Mode Daemon on the Intel laptops it supports | Untested | `install/hardware/intel/lpmd.sh` |
+| `intel-video` | Intel video acceleration: the oneVPL dispatcher and runtime beside the media driver | Untested | `install/hardware/intel/video-acceleration.sh` |
+| `intel-ipu7-camera` | Intel IPU7 camera (OmniVision OV08F4 sensor) | Untested | `install/hardware/intel/ipu7-camera.sh`. intel-ipu7-camera is not in Arch's repositories; package it under packaging/aur before this fix can install it |
+| `nvidia-modeset` | NVIDIA open driver: kernel modesetting and the modules in the initramfs | Untested | `install/hardware/nvidia.sh` |
+| `nvidia-runtime-pm` | Hybrid NVIDIA laptops: fine-grained runtime power management, so the card powers off in Intel mode | Untested | `install/hardware/nvidia.sh`. on sputnik with driver 620.70.06 on battery, checklist P9 passed on linux-lts 6.18.63 (2026-11-15) and failed on linux-zen 7.3.4 (2026-11-15 and 2026-11-17): the card stayed active with Runtime D3 status Not supported; boot the LTS entry until #195 is fixed |
+| `asus-rog` | ASUS ROG laptops: asusctl and its daemon for fans, keyboard lights and profiles | Untested | `install/hardware/asus-rog.sh` |
+| `asus-z13-touchpad` | ASUS ROG Flow Z13 (GZ302): the detachable keyboard's touchpad counts as internal | Untested | `install/hardware/asus/fix-z13-touchpad.sh` |
+| `asus-expertbook-b9406` | ASUS ExpertBook B9406 (Panther Lake): panel replay off, touchpad pressure quirk | Untested | `install/hardware/asus/fix-asus-ptl-b9406-display.sh, fix-asus-ptl-b9406-touchpad.sh` |
+| `asus-ptl-backlight` | ASUS Panther Lake laptops (ExpertBook B9406, Zenbook UX5406AA): backlight over DPCD | Untested | `install/hardware/asus/fix-asus-ptl-display-backlight.sh` |
+| `asus-proart-p14-speakers` | ASUS ProArt P14 (H7407BA) speaker firmware | Untested | `install/hardware/asus/fix-asus-proart-p14-speakers.sh`. asus-proart-p14-speaker-firmware is not in Arch's repositories; package it under packaging/aur before this fix can install it |
+| `framework16-qmk` | Framework Laptop 16: the input modules' QMK raw HID reachable by the logged-in user | Untested | `install/hardware/framework16.sh, framework/qmk-hid.sh`. qmk-hid, the tool that talks to the modules, is not in Arch's repositories; package it under packaging/aur |
+| `lenovo-yoga-pro7-bass` | Lenovo Yoga Pro 7 14IAH10: the bass speakers through the ALC287 Yoga 9 pin layout | Untested | `install/hardware/lenovo/fix-yoga-pro7-bass-speakers.sh` |
+| `dell-xps13-ptl-speakers` | Dell XPS 13 DX13260 (Panther Lake) speaker firmware | Untested | `install/hardware/dell-xps13-ptl-speaker-firmware.sh`. linux-firmware-cirrus-dx13260 is not in Arch's repositories; package it under packaging/aur before this fix can install it |
+| `dell-xps13-sidecar-amps` | Dell XPS 13 DX13260 with the sidecar amplifiers (SKU 0E53) | Untested | `install/hardware/dell-xps13-sidecar-amps.sh`. dell-xps13-sidecar-amps and its apply step are not in Arch's repositories; package them under packaging/aur first |
+| `dell-xps-haptic-touchpad` | Dell XPS haptic touchpad driver | Untested | `install/hardware/dell-xps-touchpad-haptics.sh`. dell-xps-touchpad-haptics is not in Arch's repositories; package it under packaging/aur before this fix can install it |
+| `tuxedo-keyboard` | TUXEDO and Slimbook laptops: the Clevo WMI module out of the way of the TUXEDO drivers | Untested | `install/hardware/fix-tuxedo-backlight.sh`. tuxedo-drivers-nocompatcheck-dkms is not in Arch's repositories; package it under packaging/aur before the keyboard backlight works |
+| `apple-t2` | Macs with the T2 chip: the kernel, firmware and fan daemon of the t2linux project; boot modules and command line | Untested | `install/hardware/apple/fix-t2.sh`. linux-t2, apple-t2-audio-config, apple-bcm-firmware-fetcher and t2fanrd come from the t2linux repository, not Arch's; add that repository or package them first. The t2bce_vhci and hci_bcm4377 modules (boot and initramfs) belong to that kernel and are listed only once it is installed |
+| `apple-brcmfmac-supplicant` | Macs with Broadcom Wi-Fi: the WPA handshake in software (brcmfmac feature_disable) | Untested | `install/hardware/apple/fix-brcmfmac-supplicant.sh` |
+| `apple-spi-keyboard` | MacBooks with the SPI keyboard and trackpad (2015 to 2017): the applespi driver in the initramfs | Untested | `install/hardware/apple/fix-spi-keyboard.sh`. macbook12-spi-driver-dkms is not in Arch's repositories; package it under packaging/aur. Once it is, the initramfs needs MODULES+=(applespi intel_lpss_pci spi_pxa2xx_platform), spi_pxa2xx_pci instead of intel_lpss_pci on the MacBook8,1 |
+| `apple-nvme-suspend` | MacBooks whose NVMe drive must stay out of D3cold for suspend to work | Untested | `install/hardware/apple/fix-suspend-nvme.sh` |
+| `surface-firmware` | Microsoft Surface: the Marvell Wi-Fi firmware | Untested | `install/hardware/surface.sh` |
+| `surface-keyboard` | Microsoft Surface: the aggregator and keyboard modules in the initramfs | Untested | `install/hardware/fix-surface-keyboard.sh`. the machine's pinctrl module is taken from the live system when it is loaded there; otherwise add it to the list by hand |
+| `dell-power` | Dell firmware power and charging controls in the battery widget | Untested | `plugin: omarchy-dell-power-profiles 1.2.2 (behaviour only)`. the widget writes the firmware files as the user; the package's udev rule hands them to wheel |
+| `broadcom-wl` | Broadcom BCM4360 and BCM4331 Wi-Fi through the wl driver (DKMS) | Untested | `install/hardware/fix-bcm43xx.sh` |
+| `synaptics-intertouch` | Synaptics touchpads over RMI4 instead of PS/2 (psmouse synaptics_intertouch) | Untested | `install/hardware/fix-synaptic-touchpad.sh`. Omarchy enables intertouch for the running session only when psmouse is not loaded, so the kernel's allowlist decides; a persistent option would force it on pads the allowlist excludes. Try `modprobe -r psmouse && modprobe psmouse synaptics_intertouch=1`, and keep it in /etc/modprobe.d by hand if it helps |
+| `elgato-camlink-4k` | Elgato Cam Link 4K as a loopback camera (v4l2loopback, exclusive caps) | Untested | `install/hardware/fix-elgato-camlink-4k.sh`. the relay that feeds the capture into the loopback device (v4l2-relayd and its unit) is not in Arch's repositories and is not ported yet |
+| `hid-apple-fkeys` | Function keys first on Apple-style keyboards (hid_apple fnmode=2) | Tested | `install/hardware/fix-fkeys.sh` |
+
+<!-- END GENERATED hw-fixes -->
+
+The hand-written list below adds what the cited comments record.
 
 The Dell XPS 15 9520 above is the only machine that has run Subarchy. No
 cited comment records which catalogue fixes `subcult hw fixes` lists on it.

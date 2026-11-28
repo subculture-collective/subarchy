@@ -29,8 +29,8 @@ var routes = func() []dispatch.Described {
 			Summary: "Show the detected CPU, GPUs, radios, notes and matches", Args: "[--json]",
 			Examples: []string{"subcult hw info", "subcult hw info --json"}}},
 		{Words: []string{"hw", "fixes"}, Metadata: dispatch.Metadata{
-			Summary: "List the hardware fixes this machine gets (--all: the whole catalogue)", Args: "[--all] [--json]",
-			Examples: []string{"subcult hw fixes", "subcult hw fixes --all --json"}}},
+			Summary: "List the hardware fixes this machine gets (--all: the whole catalogue)", Args: "[--all] [--json | --markdown]",
+			Examples: []string{"subcult hw fixes", "subcult hw fixes --all --json", "subcult hw fixes --all --markdown"}}},
 		{Words: []string{"hw", "apply"}, Metadata: dispatch.Metadata{
 			Summary: "Write the hardware fixes' files (modprobe, initramfs, kernel command line); the installer runs it on the target",
 			Args:    "[--target DIR]", RequiresSudo: true,
@@ -73,6 +73,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	root := fs.String("root", "/", "directory holding proc/ and sys/ (tests)")
 	asJSON := fs.Bool("json", false, "machine-readable output")
 	all := fs.Bool("all", false, "every package the selection can pick (packages), or the whole catalogue (fixes)")
+	asMarkdown := fs.Bool("markdown", false, "fixes: a Markdown table of fix, what it does, tested state and source (the release notes embed it)")
 	target := fs.String("target", "/", "where apply writes the files (the installer's target)")
 	if err := fs.Parse(args[1:]); err != nil {
 		return 2
@@ -84,7 +85,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 	if args[0] == "fixes" && *all {
-		return printFixes(hw.AllFixes(), *asJSON, stdout)
+		return printFixes(hw.AllFixes(), *asJSON, *asMarkdown, stdout)
 	}
 	m, err := hw.Detect(*root)
 	if err != nil {
@@ -92,7 +93,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 1
 	}
 	if args[0] == "fixes" {
-		return printFixes(hw.Fixes(m), *asJSON, stdout)
+		return printFixes(hw.Fixes(m), *asJSON, *asMarkdown, stdout)
 	}
 	if args[0] == "apply" {
 		if *target == "/" && os.Geteuid() != 0 {
@@ -204,7 +205,32 @@ func run(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-func printFixes(fixes []hw.Fix, asJSON bool, stdout io.Writer) int {
+// fixesTable is the tested and untested table for the release notes. The
+// code carries no evidence field beyond the source path and the note on
+// what is still missing, so those are the last column.
+func fixesTable(fixes []hw.Fix) string {
+	cell := func(s string) string { return strings.ReplaceAll(s, "|", `\|`) }
+	var b strings.Builder
+	b.WriteString("| Fix | What it does and where it applies | State | Source and note |\n|---|---|---|---|\n")
+	for _, f := range fixes {
+		state := "Untested"
+		if f.Tested {
+			state = "Tested"
+		}
+		src := "`" + f.Source + "`"
+		if f.Note != "" {
+			src += ". " + cell(f.Note)
+		}
+		fmt.Fprintf(&b, "| `%s` | %s | %s | %s |\n", f.Name, cell(f.Summary), state, src)
+	}
+	return b.String()
+}
+
+func printFixes(fixes []hw.Fix, asJSON, asMarkdown bool, stdout io.Writer) int {
+	if asMarkdown {
+		fmt.Fprint(stdout, fixesTable(fixes))
+		return 0
+	}
 	if asJSON {
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")

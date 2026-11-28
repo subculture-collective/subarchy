@@ -25,7 +25,7 @@ net=build/subarchy-net-20261128-x86_64.iso
 
 # Good run.
 "$script" --out rel 0.0.0 "$full" "$net" >run.out
-[ -f "$full" ] && [ -f "$net" ] || fail "an original was moved"
+if [ ! -f "$full" ] || [ ! -f "$net" ]; then fail "an original was moved"; fi
 cmp "$full" rel/subarchy-0.0.0-x86_64.iso || fail "full copy differs"
 cmp "$net" rel/subarchy-0.0.0-net-x86_64.iso || fail "net copy differs"
 (cd rel && sha256sum --check --strict SHA256SUMS >/dev/null) || fail "sha256sum -c rejects SHA256SUMS"
@@ -64,7 +64,7 @@ cp "$full" build/subarchy-net-copy-x86_64.iso
 cp "$full.sha256" build/subarchy-net-copy-x86_64.iso.sha256
 if "$script" --out dup 0.0.0 "$full" build/subarchy-net-copy-x86_64.iso 2>err.out; then fail "same image twice accepted"; fi
 grep -q 'record the same hash' err.out || fail "no message for the same image twice"
-[ ! -e swap ] && [ ! -e dup ] || fail "files written for refused inputs"
+if [ -e swap ] || [ -e dup ]; then fail "files written for refused inputs"; fi
 
 # Missing .sha256 and a bad version.
 rm build/subarchy-full-ok-x86_64.iso.sha256

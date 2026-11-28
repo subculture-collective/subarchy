@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 9
 created: 2026-11-06
-updated: 2026-11-16
+updated: 2026-11-28
 tags: [decision, adr, storage]
 aliases: [ADR 0009, B3, Disk layout]
 ---
@@ -62,5 +62,8 @@ The subvolume names and mount options match Omarchy on `sputnik`.
   design would risk the existing system. Reopening it also needs tests on a
   disk already containing another OS that check the other partitions and
   boot path survive. See [[guided-installer-scope|scope and follow-up]].
+- 2026-11-28: the owner kept installing beside another OS on the same disk
+  deferred, to be looked at again after two releases (#272). The
+  whole-disk layout above stands until then.
 
 Related: [[decision-map|Decision map]] · [[0007-bootloader|ADR 0007]] · [[0008-initramfs|ADR 0008]]

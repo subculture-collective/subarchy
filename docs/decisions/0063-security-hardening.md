@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 63
 created: 2026-11-07
-updated: 2026-11-12
+updated: 2026-11-28
 tags: [decision, adr, security]
 aliases: [ADR 0063, Hardening]
 ---
@@ -58,5 +58,15 @@ recommendations.
   `unlock_time`. Arch's defaults (3 failures, 10 minutes) had locked the
   account after three typos at the greeter. The greeter and the lock show
   faillock's own message, which says the account is locked and for how long.
+- 2026-11-28: serial-console root login on the live image (#269). The live
+  ISO's default boot entry passes `console=ttyS0,115200`, and a drop-in
+  under `iso/profile/airootfs/etc/systemd/system/serial-getty@ttyS0.service.d/`
+  logs root in there without a password, so the CI boot and install tests
+  can drive it. tty1 logs root in the same way. Only the live image does
+  this; the drop-in is not part of the installed system. The owner decided
+  to keep it for 0.0.0 (a1), so the published image is the one CI tested,
+  and to give the next image a separate serial boot entry (a3): the
+  default entry stops using the serial console, and CI selects the serial
+  entry. The release notes say so in one line (b1).
 
 Related: [[decision-map|Decision map]] · [[0062-privilege-policy|ADR 0062]] · [[0012-secure-boot|ADR 0012]]

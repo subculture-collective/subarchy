@@ -4,7 +4,7 @@ type: review
 status: draft
 review: pending
 created: 2026-11-13
-updated: 2026-11-20
+updated: 2026-11-28
 tags: [review, testing, hardware]
 aliases: [Test checklist, Owner test checklist]
 ---
@@ -30,10 +30,11 @@ box means the recorded evidence met the row and, where the row names an
 issue, that issue was closed on it; the note after the row says what was
 seen and names any detail that was not recorded. A row that is only partly
 covered stays unticked and ends with a **Recorded** note saying what was
-seen, when and on which core. Three of the 172 boxes are ticked:
-B1, P8 and A5. Results from before the 2026-11-16 reinstall were observed
-on an earlier installation; [[first-install#What the reinstall reset]]
-lists them.
+seen, when and on which core. Three of the 150 test boxes are ticked:
+B1, P8 and A5. Section 13's 22 decision boxes are ticked when the owner
+settles them; 19 are ticked (2026-11-28). Results from before the
+2026-11-16 reinstall were observed on an earlier installation;
+[[first-install#What the reinstall reset]] lists them.
 
 **How to report a failure.** Note the item ID (for example I9), what you did,
 what happened instead, and a photo of the screen or the output of the command
@@ -308,8 +309,11 @@ Run the installer on tty1 with the dock unplugged, so Ethernet is off.
 ## 13 Decisions for the owner
 
 Each one needs an answer, recorded on the issue or ADR named. IDs stay
-stable. [[pending-decisions]] lists the open ones once, with the issue that
-holds each and a default (2026-11-20).
+stable. On 2026-11-28 the owner accepted every suggested default and
+answered the questions that had none; [[pending-decisions]] records each
+ruling in one line and lists what is still open. A ticked decision box
+below means the owner settled it; the note after the row says how and on
+which issue. Q1, Q19, Q21 and Q22 stay open.
 
 Settled, with the evidence checked on 2026-11-20:
 
@@ -328,30 +332,31 @@ Settled, with the evidence checked on 2026-11-20:
   install, #183 timers kept out of the greeter.
 - **Q4**, in part: installing beside another OS is deferred past the first
   release (PR #233, [[guided-installer-scope]]; the rest is in #272).
-  Still open: the read-only LUKS unlock and the visible 2 s boot menu.
+  The read-only LUKS unlock and the visible 2 s boot menu were settled on
+  2026-11-28 (Q4 below).
 
-- [ ] **Q1** (decision) Secure Boot key custody and recovery, and the TPM PCR policy and recovery, before F12 and F13. (ADR 0010, ADR 0012, #51)
-- [ ] **Q2** (decision) Keep or drop Omarchy's "Limine" firmware entry. Subarchy's own entry is labelled "Subarchy" from #197 on. (#140)
-- [ ] **Q3** (decision) Whether online installs stay on the stable snapshot and the live root follows it, so the installed kernel is never older than the stick's. (ADR 0049)
-- [ ] **Q4** (decision, same-disk install settled: deferred, #233) Installer: offer to unlock a LUKS partition read-only while browsing; support installing beside another OS (reuse its EFI partition or add one, minimum free space, Limine chainload; changes ADR 0009); keep the visible 2 s boot menu with a beep and the static mark. (#124, #143)
-- [ ] **Q5** (decision) If I13 or I14 look faint by eye: pad the focused button, or draw the progress track in a muted colour.
-- [ ] **Q6** (decision) The 1.5 s of black before the shutdown splash, and whether to hide its progress bar; a sign once the lock's password passes 16 characters.
-- [x] **Q7** (settled 2026-11-15) HT3 panel controls: noise mode and HT3-only volume shipped in #181 and were confirmed on the headphones (#153). EQ is a separate decision in #256.
-- [ ] **Q8** (decision) Confirm or change the Tailscale policy (active session connects, signs in, picks exit nodes and sends files without a password) and the starting list of actions that skip sudo or polkit. (ADR 0062)
-- [ ] **Q9** (decision) Bind or autostart voxtype dictation. The screenshot and recording keys now ship (D6). (ADR 0056)
-- [ ] **Q10** (decision) Default apps: ship `/etc/xdg/mimeapps.list` or run `subcult app default` at install; vendor or unmark the six missing "preinstalled" apps; add CUPS per ADR 0022 or change the ADR; the 1010-package budget. (#168, #172, ADR 0054)
-- [ ] **Q11** (decision) Finish the app list review: overlaps (Bitwarden CLI and Proton Pass, browsers, PDF, archive), sputnik apps left out, more web apps, chatgpt-desktop. Then set [[app-list]] to `review: done`. (ADR 0044)
-- [ ] **Q12** (decision) Cursor colour: kitty's Subcult Ink cursor now uses the palette's #FFFFFF (#173). Confirm it or ask for #00FF88, and say whether Subcult Ink stays a separate scheme. (#4)
+- [ ] **Q1** (open; not needed before the tag: owner, 2026-11-28, #268 b1) Secure Boot key custody and recovery, and the TPM PCR policy and recovery, before F12 and F13. (ADR 0010, ADR 0012, #51) **Decided:** Secure Boot and TPM unlock on hardware are deferred past the tag, so Q1 is not answered before the release; it comes back with that hardware test.
+- [x] **Q2** (settled: owner, 2026-11-28, #256) Keep or drop Omarchy's "Limine" firmware entry. Subarchy's own entry is labelled "Subarchy" from #197 on. (#140) **Decided:** keep it.
+- [x] **Q3** (settled: owner, 2026-11-28, #256) Whether online installs stay on the stable snapshot and the live root follows it, so the installed kernel is never older than the stick's. (ADR 0049) **Decided:** yes, online installs stay on the stable snapshot.
+- [x] **Q4** (settled: owner, 2026-11-28, #256; same-disk install deferred, #233) Installer: offer to unlock a LUKS partition read-only while browsing; support installing beside another OS (reuse its EFI partition or add one, minimum free space, Limine chainload; changes ADR 0009); keep the visible 2 s boot menu with a beep and the static mark. (#124, #143) **Decided:** Q4a, leave out the read-only LUKS unlock; Q4b, keep the visible 2 s boot menu with its beep. Same-disk install: look again after two releases (#272).
+- [x] **Q5** (settled: owner, 2026-11-28, #256) If I13 or I14 look faint by eye: pad the focused button, or draw the progress track in a muted colour. **Decided:** no change until the owner session (#275) judges I13 and I14.
+- [x] **Q6** (settled: owner, 2026-11-28, #256) The 1.5 s of black before the shutdown splash, and whether to hide its progress bar; a sign once the lock's password passes 16 characters. **Decided:** accept the gap, listed under #286; keep the progress bar; the sign is a small issue, #352.
+- [x] **Q7** (settled 2026-11-15) HT3 panel controls: noise mode and HT3-only volume shipped in #181 and were confirmed on the headphones (#153). EQ is a separate decision in #256; the owner deferred it on 2026-11-28.
+- [x] **Q8** (settled: owner, 2026-11-28, #256) Confirm or change the Tailscale policy (active session connects, signs in, picks exit nodes and sends files without a password) and the starting list of actions that skip sudo or polkit. (ADR 0062) **Decided:** confirm both as in ADR 0062.
+- [x] **Q9** (settled: owner, 2026-11-28, #256) Bind or autostart voxtype dictation. The screenshot and recording keys now ship (D6). (ADR 0056) **Decided:** bind Alt+Space and start voxtype on first use (#353).
+- [x] **Q10** (settled: owner, 2026-11-28, #256) Default apps: ship `/etc/xdg/mimeapps.list` or run `subcult app default` at install; vendor or unmark the six missing "preinstalled" apps; add CUPS per ADR 0022 or change the ADR; the 1010-package budget. (#168, #172, ADR 0054) **Decided:** ship `/etc/xdg/mimeapps.list` (#353); unmark the six in [[app-list]]; add CUPS after the release (#294); keep the budget and raise it in the PR that adds a package.
+- [x] **Q11** (settled: owner, 2026-11-28, #256) Finish the app list review: overlaps (Bitwarden CLI and Proton Pass, browsers, PDF, archive), sputnik apps left out, more web apps, chatgpt-desktop. Then set [[app-list]] to `review: done`. (ADR 0044) **Decided:** after the release.
+- [x] **Q12** (settled: owner, 2026-11-28, #256) Cursor colour: kitty's Subcult Ink cursor now uses the palette's #FFFFFF (#173). Confirm it or ask for #00FF88, and say whether Subcult Ink stays a separate scheme. (#4) **Decided:** keep #FFFFFF and keep Subcult Ink as a scheme.
 - [x] **Q13** (settled 2026-11-16) Pult with pult#34 so Dolphin follows catalog themes, packaged as Pult 0.4.1 and later (#77, #225).
-- [ ] **Q14** (decision) Approve the 25 upscaled wallpapers in `~/Pictures/subcult-wallpapers-4k/` and decide on the other 84. (ADR 0038)
-- [ ] **Q15** (decision) Switch the installer, boot, greeter and lock from the SUBCULT mark to the Subarchy identity; where `Documentation=`, polkit `vendor_url` and PKGBUILD `url=` should point. (ADR 0052, #178)
-- [ ] **Q16** (decision) Restic backup target: a repository on Dozor over SFTP. (ADR 0060)
-- [ ] **Q18** (decision) Build a factory-reset command with a keep-home mode. (ADR 0056)
+- [x] **Q14** (settled: owner, 2026-11-28, #256) Approve the 25 upscaled wallpapers in `~/Pictures/subcult-wallpapers-4k/` and decide on the other 84. (ADR 0038) **Decided:** approve the 25; leave the 84 out for now.
+- [x] **Q15** (settled: owner, 2026-11-28, #256) Switch the installer, boot, greeter and lock from the SUBCULT mark to the Subarchy identity; where `Documentation=`, polkit `vendor_url` and PKGBUILD `url=` should point. (ADR 0052, #178) **Decided:** keep what the candidate shows; the site for user-facing URLs, the repository for PKGBUILD `url=`.
+- [x] **Q16** (settled: owner, 2026-11-28, #256) Restic backup target: a repository on Dozor over SFTP. (ADR 0060) **Decided:** Dozor over SFTP (#276).
+- [x] **Q18** (settled: owner, 2026-11-28, #256) Build a factory-reset command with a keep-home mode. (ADR 0056) **Decided:** build it with a keep-home mode (#262).
 - [ ] **Q19** (decision) Signing key: confirm the second copy exists and whether a rotation procedure is wanted, then update ADR 0025. (#87) 2026-11-20: a draft procedure is in [[key-rotation]]; this stays open until the owner confirms the second copy on #263.
-- [ ] **Q20** (decision) Licence gate: SUBCULT assets under `ASSETS_LICENSE.md`, origin headers on borrowed files, redistribution of displaylink and nvidia-580xx. (ADR 0053, #84)
+- [x] **Q20** (settled: owner, 2026-11-28, #261) Licence gate: SUBCULT assets under `ASSETS_LICENSE.md`, origin headers on borrowed files, redistribution of displaylink and nvidia-580xx. (ADR 0053, #84) **Decided (a2):** the gate passes for the tag after the #283 notice matrix, a readback of notices from an installed system, and the displaylink and nvidia-580xx rulings: both stay in the public registry on their vendors' terms (b1, b′1). The owner's asset statement is on ADR 0053 (c1); the origin-header sweep is part of #283 (d2).
 - [ ] **Q21** (decision) After the #51 results are in: review the release notes' tested-hardware list and tag the first release on stable. (ADR 0066, #84)
-- [ ] **Q22** (decision) The black gap before the Plymouth prompt (F2): once F2 shows the cause, choose a fix, for example leaving the NVIDIA modules out of the initrd or booting with `plymouth.use-simpledrm`. No issue tracks it yet.
-- [ ] **Q25** (decision) Whether captive-portal sign-in (ADR 0020's exception, not built) must work for the first release (N2).
+- [ ] **Q22** (decision) The black gap before the Plymouth prompt (F2): once F2 shows the cause, choose a fix, for example leaving the NVIDIA modules out of the initrd or booting with `plymouth.use-simpledrm`. Tracked in #286 since 2026-11-20.
+- [x] **Q25** (settled: owner, 2026-11-28, #256) Whether captive-portal sign-in (ADR 0020's exception, not built) must work for the first release (N2). **Decided:** no; it is listed as a known limit in [[release-notes-0.0.0]].
 
 ## 14 Other hardware (optional)
 

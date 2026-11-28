@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 25
 created: 2026-11-06
-updated: 2026-11-20
+updated: 2026-11-28
 tags: [decision, adr, packages]
 aliases: [ADR 0025, P1, Package repository]
 ---
@@ -105,5 +105,16 @@ keyring release.
   decides about checksums and signing applies to both. The live images
   now carry `subarchy-keyring`, so the net install requires the registry's
   signatures (`SigLevel = Required`).
+- 2026-11-28: the owner decided how release images are hosted and signed
+  (#259). The full offline image (7.1 GB), too large for a GitHub release
+  file, is served from object storage (a2); the homelab host (a1) stays an
+  option only if the download host is outside Cloudflare's proxy. The
+  retained image is renamed `subarchy-0.0.0-x86_64.iso` without changing
+  its bytes or hash (b1). A detached signature covers
+  `SHA256SUMS` (c1), and both go on the GitHub release. The owner makes
+  the signature by hand on `soyuz` with the release-image key, after
+  confirming the second copy of that key (#263); the public key goes on
+  the site, the release and this repository, and its fingerprint in the
+  release notes (d1). The release steps are #351.
 
 Related: [[decision-map|Decision map]] · [[0026-update-model|ADR 0026]] · [[0027-third-party-software|ADR 0027]]

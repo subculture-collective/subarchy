@@ -4,7 +4,7 @@ type: review
 status: draft
 review: pending
 created: 2026-11-06
-updated: 2026-11-13
+updated: 2026-11-28
 tags: [review, apps]
 aliases: [Default apps list, App catalogue]
 ---
@@ -47,7 +47,7 @@ hardware-specific apps install on detection.
 
 | App | Role | Preinstalled | Default | Source | Package | Notes |
 |---|---|---|---|---|---|---|
-| Zen | browser | yes | yes | aur | `zen-browser-bin` | Default browser with Firefox add-ons including full uBlock Origin ([[0042-browser\|ADR 0042]]) |
+| Zen | browser |  | yes | aur | `zen-browser-bin` | Default browser with Firefox add-ons including full uBlock Origin ([[0042-browser\|ADR 0042]]) |
 | Chromium | browser | yes |  | repo | `chromium` | For web apps (Discord) and for Claude and Codex to control a signed-in browser ([[0042-browser\|ADR 0042]]) |
 
 ### Communication
@@ -65,8 +65,8 @@ hardware-specific apps install on detection.
 | Claude Code (TUI) | agent | yes | yes | aur | `claude-code` | Preinstalled as a system package so every user has it; per-user mise installs still work ([[0047-ai-agents\|ADR 0047]]) |
 | Codex (TUI) | agent | yes |  | repo | `openai-codex` | Preinstalled from Arch's `extra`; per-user mise installs still work |
 | OpenCode (TUI) | agent | yes |  | repo | `opencode` | Preinstalled from Arch's `extra` (2.1.2 on 2026-11-07; `sputnik` runs 2.2.5 through mise) |
-| T3 Code Nightly | agent-gui | yes | yes | aur | `t3code-nightly-bin` | AUR (0.1.8 nightly on 2026-11-07); stable is `t3code-bin`. Replaces the hand-installed AppImage on `sputnik` |
-| VS Code | editor | yes |  | aur | `visual-studio-code-bin` | Microsoft build, as on `sputnik`; Code-OSS is `code` in `extra` |
+| T3 Code Nightly | agent-gui |  | yes | aur | `t3code-nightly-bin` | AUR (0.1.8 nightly on 2026-11-07); stable is `t3code-bin`. Replaces the hand-installed AppImage on `sputnik` |
+| VS Code | editor |  |  | aur | `visual-studio-code-bin` | Microsoft build, as on `sputnik`; Code-OSS is `code` in `extra` |
 | Neovim | editor | yes | yes | repo | `neovim` | With Subarchy's LazyVim config package ([[0045-editor\|ADR 0045]]) |
 
 ### Proton (owner, 2026-11-07: preinstall everything from Proton)
@@ -91,7 +91,7 @@ hardware-specific apps install on detection.
 | App | Role | Preinstalled | Default | Source | Package | Notes |
 |---|---|---|---|---|---|---|
 | Bitwarden CLI | password-manager | yes | yes | repo | `bitwarden-cli` | `bw` command |
-| PipeWire Control Center | audio-routing | yes | yes | aur | `pipewire-control-center` |  |
+| PipeWire Control Center | audio-routing |  | yes | aur | `pipewire-control-center` |  |
 | Ark | archive | yes | yes | repo | `ark` | KDE; pairs with Dolphin |
 | Popsicle | usb-flasher |  |  | aur | `popsicle` |  |
 | Solaar | device-manager |  |  | repo | `solaar` | Installed when a Logitech receiver or device is detected ([[0050-hardware-support\|ADR 0050]]) |
@@ -107,7 +107,7 @@ hardware-specific apps install on detection.
 | cliamp | music-player | yes | yes | aur | `cliamp` | Terminal music player |
 | OBS Studio | recorder | yes | yes | repo | `obs-studio` |  |
 | Kdenlive | video-editor | yes | yes | repo | `kdenlive` |  |
-| TuxGuitar | guitar-tab | yes | yes | aur | `tuxguitar` | Guitar tablature editor and player; the only music-production app preinstalled (owner, 2026-11-07) |
+| TuxGuitar | guitar-tab |  | yes | aur | `tuxguitar` | Guitar tablature editor and player; the only music-production app the owner chose to preinstall (2026-11-07), unmarked on 2026-11-28 (see below) |
 
 ### Graphics and 3D
 
@@ -138,7 +138,7 @@ hardware-specific apps install on detection.
 | Launcher calculator | calculator | yes | yes | repo | `libqalculate` | Sums typed in the shell launcher |
 | Qalculate! | calculator | yes |  | repo | `qalculate-qt` | Same engine: units, history, graphs |
 | btop | system-monitor | yes | yes | repo | `btop` | Opens in kitty; themed from the palette |
-| disktree | disk-usage | yes | yes | aur | `disktree-bin` | Treemap of what fills the disk, with removal; Rust and GPUI, made for Omarchy (`github.com/tobi/disktree`). `disktree` (source build) also in the AUR |
+| disktree | disk-usage |  | yes | aur | `disktree-bin` | Treemap of what fills the disk, with removal; Rust and GPUI, made for Omarchy (`github.com/tobi/disktree`). `disktree` (source build) also in the AUR |
 | Pult (Theme Tender until 0.2.0) | theme-manager | yes | yes | build | `pult` (`packaging/pult`, from its release PKGBUILD) | Applies themes to every app ([[0037-theming\|ADR 0037]]); M1 code merged 2026-11-06, packages not released yet |
 | gpu-screen-recorder | screen-recorder | yes | yes | repo | `gpu-screen-recorder` | Hardware-encoded; started and stopped from a keybinding or the shell |
 
@@ -203,6 +203,21 @@ preinstalled app is in no install list; the AUR apps still to rebuild
 `pipewire-control-center`, `disktree-bin`, `tuxguitar`, `claude-code`,
 `proton-pass-bin`) are named there as pending. These apps add several GB
 to the ISO's offline package set.
+
+### Unmarked on 2026-11-28 (Q10)
+
+On 2026-11-28 the owner decided to unmark the six apps this list marked
+preinstalled that no new install has (#256, checklist Q10 in
+[[test-checklist]]): Zen, T3 Code Nightly, VS Code, PipeWire Control
+Center, disktree and TuxGuitar. Their AUR packages are not rebuilt in
+Subarchy's repository yet; `tools/test/apps-preinstalled-test.py` lists
+them as pending, and checklist rows D1 and T3 expect them to be absent.
+Their Preinstalled cells above are now blank, and they stay offered in the
+installer. Packaging any of them is a later, separate choice.
+
+`default/apps.toml` still marks the six `preinstalled = true`. It ships in
+the core package, so unmarking it there is a code change, not part of this
+note.
 
 ## Web apps
 

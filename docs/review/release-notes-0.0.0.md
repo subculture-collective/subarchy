@@ -4,7 +4,7 @@ type: review
 status: draft
 review: pending
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-11-28
 tags: [review, release, hardware]
 aliases: [Release notes, 0.0.0 release notes]
 ---
@@ -14,7 +14,8 @@ aliases: [Release notes, 0.0.0 release notes]
 Draft release notes for the first Subarchy release, version `0.0.0`
 ([[0066-versioning|ADR 0066]]). Written 2026-11-20 for issue #279, as a
 draft the owner reads before #84 closes (checklist Q21 in
-[[test-checklist]]).
+[[test-checklist]]). Updated 2026-11-28 with the owner's rulings of that
+day ([[pending-decisions]]).
 
 **This is a draft, not the release notes.** The release commit is not
 chosen. Everything marked **FILL AT TAG** is empty on purpose and must be
@@ -43,9 +44,29 @@ add a result of its own.
 | Hardware results taken on | **FILL AT TAG:** core release and kernel of the install the owner session used |
 | Owner sign-off | **FILL AT TAG:** date and issue comment (#84) |
 
-Where to obtain the ISO is not stated here; the choice is open (#259). The
-ADR 0053 licence gate is not recorded as passed here; the ruling is open
-(#261, #84).
+The full offline ISO, too large for a GitHub release file, is served from
+object storage, with `SHA256SUMS` and its detached signature on the GitHub
+release (#259, decided 2026-11-28; the release steps are #351). Download
+address and signing-key fingerprint: **FILL AT TAG**.
+
+Licence ([[0053-licence|ADR 0053]], #261, ruled 2026-11-28): the gate
+passes for the tag once the #283 notice matrix and a readback of the
+notices from an installed system are done. The rulings it also needed are
+made: `displaylink` and the NVIDIA 580xx packages stay in the public
+registry on their vendors' terms, and the owner's statement on the SUBCULT
+marks and artwork is on ADR 0053. Whether the two checks are done:
+**FILL AT TAG**.
+
+## Audience and support
+
+Subarchy 0.0.0 is built for its owner first. The source is public and
+there is no support promise (#265 a1, decided 2026-11-28); that is looked
+at again once the release has run a month without a serious fault. While
+the version is 0.x, a version number promises no compatibility, and
+migrations carry an installed system forward (c1,
+[[0066-versioning|ADR 0066]]). Report bugs as GitHub issues. Report
+security problems privately, as `SECURITY.md` at the repository root
+describes (d1 + d3).
 
 ## Last fully qualified build
 
@@ -114,8 +135,8 @@ the rows below describe core 638 only.
 | Suspend from the power menu | Not tested | [#51, 2026-11-17 02:05](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6935670883) | Pending, step 1.16 |
 | Battery profile switching | Not tested. UPower reports a wrong power source (#249) | [#51, 2026-11-17 02:40](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6936334862) | Pending, steps 1.7 and 1.8 |
 | Graphical splash | Not observed | [#51, 2026-11-20 runbook](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-7033827474), [[first-install#Results on core 638]] | Pending, steps 1.4 and 4.8 |
-| Secure Boot | Not tested on hardware. Disabled on this install | [#51, 2026-11-16 20:38](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6928690350) | Not in the session (#268) |
-| TPM unlock | Not tested on hardware. One TPM present, no LUKS token enrolled | [#51, 2026-11-16 21:07](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6929359466) | Not in the session (#268) |
+| Secure Boot | Not tested on hardware. Disabled on this install | [#51, 2026-11-16 20:38](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6928690350) | Not in the session: deferred past the tag (#268 b1, 2026-11-28) |
+| TPM unlock | Not tested on hardware. One TPM present, no LUKS token enrolled | [#51, 2026-11-16 21:07](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6929359466) | Not in the session: deferred past the tag (#268 b1, 2026-11-28) |
 | DisplayLink dock | Not tested. No DisplayLink device was enumerated | same | Pending, steps 3.3 to 3.9 |
 | Shell at scale 1.6 | Not tested. The panel ran at scale 2 | same | Pending, steps 3.1 and 3.2 |
 | Retained Omarchy boots | Not observed on this install. A Crucial firmware entry is present | same | Pending, step 4.7 |
@@ -126,7 +147,10 @@ the rows below describe core 638 only.
 
 The row names follow the acceptance list on #51. Rows marked pending may
 turn into passes or failures after the session; the final column then
-changes, and failures get their own issues linked from #51.
+changes, and failures get their own issues linked from #51. Under the
+owner's ruling of 2026-11-28 (#268 a1), #51 may close with rows the
+session attempted but could not complete recorded as not tested; each such
+row is listed here with a dated reason.
 
 ### Results on earlier installations
 
@@ -148,6 +172,10 @@ They are history, not results for core `0.0.0-638`
 for every vendor and area in its table, and says each port stays marked
 untested until it runs on the matching machine. The 2026-11-08 progress
 note says none had run on real hardware beyond what the VM exercises.
+Under the owner's ruling of 2026-11-28 (#271), the fixes ship as they are
+for 0.0.0, and the final notes carry a tested and untested table generated
+from `internal/hw/fixes.go`; the hand-written list below stands until
+then.
 
 The Dell XPS 15 9520 above is the only machine that has run Subarchy. No
 cited comment records which catalogue fixes `subcult hw fixes` lists on it.
@@ -201,7 +229,9 @@ install test, never on Sputnik.
   LUKS volume has no token
   ([#51, 2026-11-16 21:07](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6929359466)).
   Checklist Q1 says key custody and the PCR policy are to be decided before
-  a hardware test ([[test-checklist]]).
+  a hardware test ([[test-checklist]]). On 2026-11-28 the owner deferred
+  Secure Boot and TPM unlock on hardware past the tag (#268 b1), so this
+  release has them tested in the VM only, and Q1 is not answered first.
 - Snapshot restore: `tools/iso/install-test.py` runs
   `limine-snapper-sync --restore` in the VM and checks the change made
   after the snapshot is gone (read in the repository on 2026-11-20, not
@@ -219,27 +249,32 @@ install test, never on Sputnik.
 | #195 | On Zen `7.3.4-zen2-2-zen` with stock driver `620.70.06`, the NVIDIA card never reaches runtime D3 on battery: `runtime_status=active`, suspended time zero, "Runtime D3 status: Not supported". The awake card drew about 3.6 W in the 2026-11-14 report | Failed on battery on 2026-11-15 and again 2026-11-17 ([#195](https://github.com/subculture-collective/subarchy/issues/195#issuecomment-6936334494)). LTS passed on an earlier install, 2026-11-15, and is the tested workaround; not repeated on core 638. A source candidate for the upstream fix (NVIDIA PR #1512) built and booted in a VM, was not installed on Sputnik, and matches the current upstream head ([#195, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/195#issuecomment-7033748537)). Whether #195 blocks the release is open (#285) |
 | #249 | With every USB-C port empty and AC offline, the kernel's UCSI supply `USBC000:003` reads `online=1, Charging` and UPower reports `OnBattery=false`, so the power profile stays `balanced` | Seen 2026-11-17 02:28 on core 638. The 2026-11-20 diagnosis puts the fault at or below the kernel's UCSI connector state and proposes no code change; the cold-boot, post-suspend and reconnect controls have not been run ([#249, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/249#issuecomment-7033753978)). On 2026-11-15, on an earlier install, all three UCSI supplies read offline after unplugging |
 | #286 (L7) | A black screen of about 11 s before the disk passphrase prompt | Measured from boot logs on the 2026-11-14 reinstall: about 1.7 s of the 2.73 s before the prompt is NVIDIA module loading in the initrd; the rest falls in the 10 s loader phase. The gap itself has not been timed with a stopwatch, and the cause is not settled ([[first-install#Reinstall on November 14]], [[test-checklist]] F2). Open, with no fix |
-| #89 | Google calendar sync is implemented (PR #215) and unconfirmed with a real account | Not attempted as of 2026-11-20 ([#268 brief](https://github.com/subculture-collective/subarchy/issues/268#issuecomment-7034389631)) |
-| #98 | The two-monitor reconnect test (M4) is outstanding. Both ONN panels report the same serial `0x01010101`, so a saved layout follows the connector, not the panel | Not tested on core 638: the panels were not connected at the readback after the 2026-11-16 reinstall ([#268 brief](https://github.com/subculture-collective/subarchy/issues/268#issuecomment-7034389631)). Earlier that day, on the previous install, both panels ran in a dock layout and reported the shared serial; undock, replug and cable swaps were not observed ([#51, 2026-11-16 17:15](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6923587683)) |
+| #89 | Google calendar sync is implemented (PR #215) and unconfirmed with a real account | Not attempted as of 2026-11-20 ([#268 brief](https://github.com/subculture-collective/subarchy/issues/268#issuecomment-7034389631)). On 2026-11-28 the owner ruled it is attempted in the owner session and not required for the release (#268 c2) |
+| #98 | The two-monitor reconnect test (M4) is outstanding. Both ONN panels report the same serial `0x01010101`, so a saved layout follows the connector, not the panel | Not tested on core 638: the panels were not connected at the readback after the 2026-11-16 reinstall ([#268 brief](https://github.com/subculture-collective/subarchy/issues/268#issuecomment-7034389631)). Earlier that day, on the previous install, both panels ran in a dock layout and reported the shared serial; undock, replug and cable swaps were not observed ([#51, 2026-11-16 17:15](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6923587683)). On 2026-11-28 the owner kept M4 as an attempt in the owner session and closed #98's extra-frames finding as not reproducible (#268 d1) |
+| #345 | The stable channel takes every Arch package from one server, `archive.archlinux.org`. While it is unreachable, stable systems cannot install or update packages, live ISOs and fresh installs that use the snapshot are affected the same way, and the daily update check cannot refresh its count | Seen 2026-11-21: the archive reset connections from Sputnik, from Kvant and from outside the homelab, and `subcult-update-check.service` failed ([#345](https://github.com/subculture-collective/subarchy/issues/345)). The owner accepted the risk for 0.0.0 on 2026-11-28 (option 3) |
+| #269 | The live medium logs root in without a password on tty1 and on the serial console (`ttyS0`), so anyone at the keyboard or on a serial cable gets a root shell on the live system. The installed system does not do this | Kept for 0.0.0 by the owner on 2026-11-28 (#269 a1); the next image moves the serial console to a separate boot entry (a3). See [[0063-security-hardening\|ADR 0063]] |
+| Q25 | Captive-portal sign-in, the exception in [[0020-dns\|ADR 0020]], is not built. DNS stays on strict DNS over TLS, so a portal's sign-in page is not expected to load | Not tried on a portal network (checklist N2). Not required for the first release: the owner's ruling of 2026-11-28 (#256, checklist Q25) |
 | none | The installer removes the unsigned bootstrap package database, so `pacman` reports no `[subarchy]` database until the first sync fetches the signed one. `yay` and `tzupdate` are not in the default install | Observed 2026-11-16 ([#51, 20:38](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6928690350)); described there as consistent with the installer source, not as a defect |
 
-Rows the owner deferred in the L5 ruling (#285) or the L6 ruling (#268):
-**FILL AT TAG.** As of 2026-11-20 neither ruling is recorded. The decision
-briefs on #285 and #268 are proposals and say nothing is decided
-([#268, 2026-11-20 08:27](https://github.com/subculture-collective/subarchy/issues/268#issuecomment-7034389631)).
-Failures found in the owner session are added here with their issue
-numbers.
+The L6 ruling (#268) was made on 2026-11-28: Secure Boot and TPM unlock on
+hardware are deferred past the tag (b1), Google calendar sync (#89) is
+attempted but not required (c2), and #98's extra-frames finding closes as
+not reproducible while M4 stays an attempt (d1). Rows the L5 ruling (#285)
+defers: **FILL AT TAG.** Failures found in the owner session are added
+here with their issue numbers.
 
 ## Not in the first release
 
 Each of these is described by an accepted decision or the site, and none is
-built at `9e32591`. Whether each stays out of the first release is the
-owner's call (#256, #272); this list states what was not found in the
-repository on 2026-11-20.
+built at `9e32591`. This list states what was not found in the repository
+on 2026-11-20. On 2026-11-28 the owner put the manual's offline copy
+(#257) and printing (#294, checklist Q10) after the tag and kept same-disk
+install deferred (#272); the other rows have no ruling on whether they
+wait for a later release.
 
 | Missing | What the source says | Issue |
 |---|---|---|
-| User manual | ADR 0067 promises a Markdown manual under `docs/manual/`; the directory does not exist. The site has nine generated documentation pages under `site/docs/`; whether they count as the manual is open ([#257, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/257#issuecomment-7034387179)) | #257, #277 |
+| User manual | ADR 0067 promises a Markdown manual under `docs/manual/`; the directory does not exist. The site has nine generated documentation pages under `site/docs/` ([#257, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/257#issuecomment-7034387179)). On 2026-11-28 the owner decided that they are the manual and that their offline copy ships after the tag (#257 a1, b1; [[0067-user-manual\|ADR 0067]]) | #257, #277 |
 | Backups | ADR 0060 chose restic backups; nothing is built ([#276, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/276)) | #276 |
 | Full keymap and cheat sheet | The system ships about 43 default bindings and no cheat sheet ([#292, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/292)) | #292 |
 | Printing | ADR 0022 accepts CUPS printing; nothing installs or enables it ([#294, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/294)) | #294 |

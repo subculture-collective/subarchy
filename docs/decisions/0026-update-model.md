@@ -163,5 +163,21 @@ delays stable updates rather than breaking them.
   points core and extra at the snapshot archive for the live root and the
   offline download alike, and records the snapshot's linux-zen version
   beside the image; the boot test fails if `uname -r` differs (#344).
+- 2026-11-28: the owner decided what stable follows after the first tag
+  (#260). Stable lags edge (a3): it receives an edge build only after that
+  build has passed the install test and sat on edge for an interval, and
+  the promotion runs with the weekly snapshot advance. A build reaches
+  stable only if the ISO build and the install test passed on that exact
+  commit (b1). Edge keeps every main commit (c1). Arch security fixes
+  reach stable with the weekly advance; an early advance for advisories
+  stays #291 (d). Today every main commit is published to both channels,
+  so this needs a publishing change; that is #350, which also brings
+  [[package-publishing]] up to date.
+- 2026-11-28: the stable channel takes every Arch package from one server,
+  `archive.archlinux.org`. On 2026-11-21 it reset every connection, from
+  inside and outside the homelab, and stable machines could not update
+  (#345). The owner accepted that risk for 0.0.0 (option 3): it is a known
+  limit in [[release-notes-0.0.0]], and no second snapshot source or own
+  mirror is added for now.
 
 Related: [[decision-map|Decision map]] · [[0025-package-repository|ADR 0025]] · [[0011-snapshots|ADR 0011]]

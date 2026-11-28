@@ -88,19 +88,41 @@ public.
   that was not a dependency. A packaging-function regression checks both
   packages independently. The final image and other application packages
   still need the release audit.
-- 2026-11-28: the owner ruled on the licence gate (#261): the DisplayLink and
-  NVIDIA 580xx packages stay in the registry on the vendors' terms, since
-  both vendors' licences allow redistributing the unmodified software with the
-  licence text and the packages install it that way; Anthropic's terms for
-  `claude-code` stand as accepted above. The gate passes for the tag after the
-  notice matrix, an installed-system notice readback and these rulings.
-  `packaging/notice-matrix.tsv` is the matrix: 27 packages, 20 with notices
-  and 7 recorded gaps, none accepted, plus 9 rows for split debug packages.
-  `displaylink` 6.4-1 was published stripped, which the EULA's "without
-  modification" does not allow; from 6.4-2 its recipe sets `!strip !debug`. `tools/iso/install-test.py` reads the
-  notices back on an installed guest; its first result is not yet recorded.
-  The origin-header sweep is `LICENSES/origin-files.tsv`, checked by
-  `tools/test/origin-headers-test.py`. See [[release-licence-notices]]. This
-  is not legal advice; the owner carries the risk.
+- 2026-11-28: the owner ruled on the release gate (#261, checklist Q20).
+  This is not legal advice; the owner carries the risk.
+  - **Gate (a2).** The gate passes for the tag once three checks finish:
+    (i) the notice matrix in #283, (ii) a readback of the notices from an
+    installed system, and (iii) the DisplayLink and NVIDIA 580xx rulings
+    below, which are now made.
+  - **DisplayLink (b1).** `displaylink` stays in the public registry on
+    the vendor's terms. Its EULA, §1.4, allows distributing the software
+    unmodified, identifiable and with the EULA included. The package ships
+    `DISPLAYLINK-EULA` (`packaging/aur/displaylink/PKGBUILD`). The owner
+    accepts these terms. Found the same day: the recipe used makepkg's
+    defaults, so the published 6.4-1 had its binaries stripped, which the
+    EULA does not allow; the #283 change sets `!strip !debug` from 6.4-2.
+  - **NVIDIA 580xx (b′1).** `nvidia-580xx-utils` and
+    `lib32-nvidia-580xx-utils` stay on the same footing. NVIDIA's licence,
+    §2.1.2, allows redistributing the Linux driver unmodified. Both
+    packages install the vendor binaries unmodified with NVIDIA's
+    `LICENSE`. The owner accepts these terms.
+  - **SUBCULT marks and artwork (c1).** Owner statement, 2026-11-28: the
+    owner holds the rights to the SUBCULT marks and artwork and licenses
+    them for distribution in Subarchy images and packages, under the
+    asset notice retained in `LICENSES/SUBCULT-rice-ASSETS.txt` (the
+    rice's `ASSETS_LICENSE.md`; source revision in `LICENSES/README.md`).
+    Written terms for what forks may do with the marks (c2) follow after
+    the first release.
+  - **Origin headers (d2).** The sweep of origin headers on borrowed files
+    is part of #283.
+- 2026-11-28, later: the #283 checks. `packaging/notice-matrix.tsv` is the
+  matrix: 27 packages, 20 with notices and 7 recorded gaps, none accepted,
+  plus 9 rows for split debug packages. `displaylink` 6.4-1 was published
+  stripped, which the EULA's "without modification" does not allow; from
+  6.4-2 its recipe sets `!strip !debug`, and a test keeps it so.
+  `tools/iso/install-test.py` reads the notices back on an installed guest;
+  its first result is not yet recorded. The origin-header sweep is
+  `LICENSES/origin-files.tsv`, checked by `tools/test/origin-headers-test.py`.
+  See [[release-licence-notices]].
 
 Related: [[decision-map|Decision map]] · [[0052-name-identity|ADR 0052]]

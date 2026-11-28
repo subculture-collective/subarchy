@@ -184,6 +184,7 @@ FocusScope {
         border.color: view.lockState.checking ? (view.theme.subtext || "#9A92A8") : (view.theme.border || "#8B5CF6")
 
         Row {
+          objectName: "lockBullets"
           visible: !view.lockState.checking
           anchors.left: parent.left
           anchors.leftMargin: view.sp(14)

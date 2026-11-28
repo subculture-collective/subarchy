@@ -23,4 +23,4 @@ status=0
 quickshell --no-duplicate -p "$work" >"$work/log" 2>&1 || status=$?
 if ((status)) || ! grep -q 'PASS: lock focus' "$work/log"; then cat "$work/log"; exit 1; fi
 if grep -Eq 'ReferenceError|TypeError|Unable to assign|Cannot assign|Failed to load configuration' "$work/log"; then cat "$work/log"; exit 1; fi
-echo 'lock-focus-test: PASS (click, Tab, activation and password key handling, hidden pointer, still art only without a loop, fingerprint line only with a reader)'
+echo 'lock-focus-test: PASS (click, Tab, activation and password key handling, hidden pointer, still art only without a loop, fingerprint line only with a reader, +N past 16 password characters)'

@@ -67,7 +67,7 @@ make install-test-net       # the net image, guided, online
 ```
 
 The boot test passes when the image reaches a root shell, `/etc/os-release`
-says Subarchy, the kernel is `linux-zen`, systemd reports `running` or
+says Subarchy, the kernel is the snapshot's `linux-zen` (build.sh writes its version beside the image as `subarchy-<image>.kernel`, and the live package list as `.pkglist.txt`), systemd reports `running` or
 `degraded`, and the screen is `/dev/console`. The systemd greeting now
 shows on the screen, not the serial log, so the test no longer times it.
 The first passing run (2026-11-07, `sputnik` with KVM): systemd

@@ -147,5 +147,13 @@ delays stable updates rather than breaking them.
   channel's mirrorlist with core and extra, as the section above says. A
   migration sets the current channel again on earlier installs. See
   [[0006-gpu-drivers|ADR 0006]].
+- 2026-11-28: the live ISO's own root is built from the snapshot too.
+  `iso/profile/pacman.conf` named Arch's current mirror, so the live
+  system booted a newer kernel than the installed one (7.3.5-zen1-1 against
+  the snapshot's 7.3.4.zen2-2, seen 2026-11-21). `tools/iso/build.sh` now
+  points core and extra at the snapshot archive for the live root and the
+  offline download alike, and records the snapshot's linux-zen version
+  beside the image; the boot test fails if `uname -r` differs. Not yet run
+  in a full CI build.
 
 Related: [[decision-map|Decision map]] · [[0025-package-repository|ADR 0025]] · [[0011-snapshots|ADR 0011]]

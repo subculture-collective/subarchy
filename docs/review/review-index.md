@@ -30,6 +30,7 @@ review can be a yes/no pass.
 | [[go-application-notices\|Go application notice retention]] | #243 package retention, later xlab licence evidence, and remaining #84 source-delivery/image gates |
 | [[release-licence-notices\|Release licence notice audit]] | #241 notice repair, checked package bytes and remaining final-image/owner limits under #84 |
 | [[release-notes-0.0.0\|Release notes 0.0.0]] | Draft for #84 (checklist Q21): tested hardware, untested ports, limitations and what is not in the release; tag-time fields still empty |
+| [[release-procedure\|Release procedure]] | Tag-time steps for #351: rename, `SHA256SUMS`, signing on soyuz, public key places and the object-storage upload |
 
 ## How to review
 

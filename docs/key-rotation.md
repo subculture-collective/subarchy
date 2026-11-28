@@ -3,7 +3,7 @@ title: "Key rotation and revocation"
 type: guide
 status: draft
 created: 2026-11-20
-updated: 2026-11-20
+updated: 2026-11-28
 tags: [guide, packages, security]
 aliases: [Rotation procedure, Key revocation]
 ---
@@ -128,6 +128,10 @@ These are not done, or not recorded, as of 2026-11-20:
 4. Decide the signature format in #259. The steps below assume a detached
    OpenPGP signature over a checksum file; adjust them if #259 chooses
    something else.
+
+   *Update 2026-11-28 (#259, #351):* the owner chose a detached signature
+   over `SHA256SUMS`, made by hand on `soyuz`. The steps and the public key
+   places are in [[release-procedure]].
 
 ### A1. Planned rotation (untested)
 

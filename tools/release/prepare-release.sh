@@ -46,6 +46,11 @@ recorded() { awk 'NR==1 {print $1}' "$1.sha256"; }
 for f in "$full" "$net"; do
   [[ $(recorded "$f") =~ ^[0-9a-f]{64}$ ]] || die "$f.sha256 does not start with a SHA-256 hash"
 done
+# The build names carry the image (tools/iso/build.sh); a swapped or
+# repeated argument would otherwise pass every check.
+[[ ${full##*/} == *-full-* ]] || die "$full is not a full image build (keep the build's file name)"
+[[ ${net##*/} == *-net-* ]] || die "$net is not a net image build (keep the build's file name)"
+[ "$(recorded "$full")" != "$(recorded "$net")" ] || die "the full and net builds record the same hash"
 
 # Everything is checked before anything is written.
 for f in "$full_name" "$net_name" SHA256SUMS SHA256SUMS.asc; do
@@ -62,23 +67,24 @@ fi
 
 mkdir -p "$out"
 
+# Nothing this run wrote survives a failure, a full disk during the 7 GB copy
+# included. None of these names existed before the run (checked above).
+done=0
+cleanup() { ((done)) || rm -f -- "$out/$full_name" "$out/$net_name" "$out/SHA256SUMS"; }
+trap cleanup EXIT
+
 copy_checked() { # source dest-name
   local src=$1 dest=$out/$2 want got
   want=$(recorded "$src")
   cp --no-clobber -- "$src" "$dest"
   got=$(sha256sum -- "$dest" | awk '{print $1}')
-  if [ "$got" != "$want" ]; then
-    rm -f -- "$dest"
-    die "$src: copy hashes to $got, the build recorded $want; copy removed"
-  fi
+  [ "$got" = "$want" ] || die "$src: copy hashes to $got, the build recorded $want; copies removed"
 }
 copy_checked "$full" "$full_name"
-if ! (copy_checked "$net" "$net_name"); then
-  rm -f -- "$out/$full_name"
-  exit 1
-fi
+copy_checked "$net" "$net_name"
 
 (cd "$out" && sha256sum -- "$full_name" "$net_name" >SHA256SUMS && sha256sum --check --strict SHA256SUMS)
+done=1
 
 cat <<MSG
 
@@ -92,6 +98,7 @@ Run on soyuz, in a copy of that directory, after #263 (the signing key's second 
   gpg --armor --detach-sign --local-user $fingerprint --output SHA256SUMS.asc SHA256SUMS
   gpg --verify SHA256SUMS.asc SHA256SUMS
 
-The GitHub release gets SHA256SUMS and SHA256SUMS.asc only. The ISOs go to object
-storage; see docs/release-procedure.md.
+The GitHub release gets $net_name, SHA256SUMS, SHA256SUMS.asc and the public
+key file. The full image ($full_name) goes to object storage, with SHA256SUMS and
+its signature beside it; see docs/release-procedure.md.
 MSG

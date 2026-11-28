@@ -49,17 +49,26 @@ if "$script" --out part 0.0.0 "$full" "$net" 2>err.out; then fail "existing sign
 [ ! -e part/subarchy-0.0.0-x86_64.iso ] || fail "copied despite an existing file"
 
 # Mismatched hash on the net image: refused, no release files left.
-printf 'corrupted\n' >build/bad.iso
-cp "$full" build/ok.iso
-cp "$full.sha256" build/ok.iso.sha256
-cp "$net.sha256" build/bad.iso.sha256
-if "$script" --out bad 0.0.0 build/ok.iso build/bad.iso 2>err.out; then fail "mismatch accepted"; fi
+printf 'corrupted\n' >build/subarchy-net-bad-x86_64.iso
+cp "$full" build/subarchy-full-ok-x86_64.iso
+cp "$full.sha256" build/subarchy-full-ok-x86_64.iso.sha256
+cp "$net.sha256" build/subarchy-net-bad-x86_64.iso.sha256
+if "$script" --out bad 0.0.0 build/subarchy-full-ok-x86_64.iso build/subarchy-net-bad-x86_64.iso 2>err.out; then fail "mismatch accepted"; fi
 grep -q 'build recorded' err.out || fail "no mismatch message"
 [ -z "$(ls bad 2>/dev/null)" ] || fail "files left after a mismatch: $(ls bad)"
 
+# Swapped or repeated images: refused before anything is written.
+if "$script" --out swap 0.0.0 "$net" "$full" 2>err.out; then fail "swapped images accepted"; fi
+grep -q 'not a full image build' err.out || fail "no message for swapped images"
+cp "$full" build/subarchy-net-copy-x86_64.iso
+cp "$full.sha256" build/subarchy-net-copy-x86_64.iso.sha256
+if "$script" --out dup 0.0.0 "$full" build/subarchy-net-copy-x86_64.iso 2>err.out; then fail "same image twice accepted"; fi
+grep -q 'record the same hash' err.out || fail "no message for the same image twice"
+[ ! -e swap ] && [ ! -e dup ] || fail "files written for refused inputs"
+
 # Missing .sha256 and a bad version.
-rm build/ok.iso.sha256
-if "$script" --out x 0.0.0 build/ok.iso "$net" 2>/dev/null; then fail "missing .sha256 accepted"; fi
+rm build/subarchy-full-ok-x86_64.iso.sha256
+if "$script" --out x 0.0.0 build/subarchy-full-ok-x86_64.iso "$net" 2>/dev/null; then fail "missing .sha256 accepted"; fi
 if "$script" --out x v0 "$full" "$net" 2>/dev/null; then fail "bad version accepted"; fi
 
 # The fingerprint comes from a public key file.

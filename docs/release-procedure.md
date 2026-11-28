@@ -30,12 +30,15 @@ request. This note names variables and placeholders only.
 
 | File | Where | Why there |
 |---|---|---|
-| `subarchy-0.0.0-x86_64.iso` (full) | Object storage | Over GitHub's 2 GiB per-file limit |
-| `subarchy-0.0.0-net-x86_64.iso` (net) | Object storage | Same place as the full image |
+| `subarchy-0.0.0-x86_64.iso` (full) | Object storage | About 6.4 GiB, over GitHub's 2 GiB per-file limit (#259 a2) |
+| `subarchy-0.0.0-net-x86_64.iso` (net) | The GitHub release | About 1.55 GiB, under the limit; the main download ([[0025-package-repository\|ADR 0025]], 2026-11-20) |
 | `SHA256SUMS` | Object storage and the GitHub release | The checksums a downloader compares |
 | `SHA256SUMS.asc` | Object storage and the GitHub release | Detached, ASCII-armoured signature of `SHA256SUMS` |
+| `subarchy-release.asc` | The GitHub release (and the repository and the site) | The public key that checks `SHA256SUMS.asc` (#259 d1) |
 
-The GitHub release carries `SHA256SUMS` and `SHA256SUMS.asc` only.
+The GitHub release carries the net image, `SHA256SUMS`, `SHA256SUMS.asc`
+and the public key; object storage carries the full image with
+`SHA256SUMS` and its signature beside it.
 
 ## Steps
 
@@ -44,9 +47,15 @@ The GitHub release carries `SHA256SUMS` and `SHA256SUMS.asc` only.
    Export the public key as `subarchy-release.asc` and commit it in a pull
    request; the suggested place is `packaging/release-key/subarchy-release.asc`.
    Record its fingerprint in [[key-rotation]] in the same pull request.
-2. **Pick the images.** Use the retained `full` and `net` builds from the
-   ISO run on the release commit, with the `.sha256` files that run wrote
-   (`tools/ci/build-iso.sh`). They are the images the install test passed.
+2. **Pick the images.** A tag run keeps no images: `iso.yml` uploads the
+   ISOs only on a manual (`workflow_dispatch`) run, and keeps them for 2
+   days. So start `iso.yml` by hand on the release commit, download both
+   images and their `.sha256` files from that run within the 2 days, and
+   record the run's number in the release notes. They are the bytes its
+   install tests passed. While #287 stops the full image's artifact upload
+   (Cloudflare 524), the full image can instead come from a
+   `tools/ci/build-iso.sh full` run on Kvant at the release commit, but
+   only one whose `tools/ci/install-test.sh full` passed on those bytes.
 3. **Prepare the files** on any machine that holds the images. This copies,
    checks and writes; it signs nothing and uses no network:
 
@@ -78,10 +87,11 @@ The GitHub release carries `SHA256SUMS` and `SHA256SUMS.asc` only.
    ```
 
    Copy `SHA256SUMS.asc` back to the release directory.
-5. **Upload the files to object storage** (next section).
-6. **Create the GitHub release** for tag `v0.0.0` and attach `SHA256SUMS`
-   and `SHA256SUMS.asc` only. Put the key fingerprint, the ISO sizes and
-   the download addresses in the release notes ([[release-notes-0.0.0]]).
+5. **Upload the full image to object storage** (next section).
+6. **Create the GitHub release** for tag `v0.0.0` and attach
+   `subarchy-0.0.0-net-x86_64.iso`, `SHA256SUMS`, `SHA256SUMS.asc` and
+   `subarchy-release.asc`. Put the key fingerprint, the ISO sizes and the
+   download addresses in the release notes ([[release-notes-0.0.0]]).
 7. **Check from outside.** On a machine that has only the public key, download
    the files by their public URLs and run:
 
@@ -126,7 +136,6 @@ decided:
 
 ```text
 <PUBLIC-BASE>/0.0.0/subarchy-0.0.0-x86_64.iso
-<PUBLIC-BASE>/0.0.0/subarchy-0.0.0-net-x86_64.iso
 <PUBLIC-BASE>/0.0.0/SHA256SUMS
 <PUBLIC-BASE>/0.0.0/SHA256SUMS.asc
 ```
@@ -138,8 +147,6 @@ Upload, from the release directory after signing (AWS CLI shown; `rclone` or
 cd release-0.0.0
 aws --profile <PROFILE> --endpoint-url <ENDPOINT> s3 cp \
   subarchy-0.0.0-x86_64.iso s3://<BUCKET>/0.0.0/
-aws --profile <PROFILE> --endpoint-url <ENDPOINT> s3 cp \
-  subarchy-0.0.0-net-x86_64.iso s3://<BUCKET>/0.0.0/
 aws --profile <PROFILE> --endpoint-url <ENDPOINT> s3 cp \
   SHA256SUMS s3://<BUCKET>/0.0.0/
 aws --profile <PROFILE> --endpoint-url <ENDPOINT> s3 cp \
@@ -158,7 +165,7 @@ that rewrites content, the hash check in step 7 catches it.
 Only the script, on fake images in a temporary directory:
 `tools/test/prepare-release-test.sh` (part of `make smoke`) covers the
 rename, the hash check against the build's `.sha256`, a refused mismatch, a
-refused existing target, the `SHA256SUMS` format read by `sha256sum -c`, and
+refused existing target, refused swapped or repeated images, the `SHA256SUMS` format read by `sha256sum -c`, and
 the fingerprint read from a throwaway public key. The upload commands, the
 bucket and the signature were not run.
 

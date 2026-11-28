@@ -275,6 +275,17 @@
    "dangerous": false
   },
   {
+   "route": "subcult dictation toggle",
+   "group": "dictation",
+   "args": "",
+   "summary": "Start or stop dictation, starting voxtype's daemon on first use",
+   "examples": [
+    "subcult dictation toggle"
+   ],
+   "requires_sudo": false,
+   "dangerous": false
+  },
+  {
    "route": "subcult disk tpm",
    "group": "disk",
    "args": "enable | disable | status",

@@ -15,6 +15,29 @@ const (
 	mimeappsRel = "../../default/mimeapps.list"
 )
 
+// The packages the install lists name (install/packages/*.txt), as
+// tools/test/apps-preinstalled-test.py reads them.
+func installListPackages(t *testing.T) map[string]bool {
+	t.Helper()
+	paths, err := filepath.Glob("../../install/packages/*.txt")
+	if err != nil || len(paths) == 0 {
+		t.Fatalf("install lists: %v", err)
+	}
+	names := map[string]bool{}
+	for _, p := range paths {
+		data, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, line := range strings.Split(string(data), "\n") {
+			if name, _, _ := strings.Cut(line, "#"); strings.TrimSpace(name) != "" {
+				names[strings.TrimSpace(name)] = true
+			}
+		}
+	}
+	return names
+}
+
 func loadSystemCatalog(t *testing.T) []App {
 	t.Helper()
 	f, err := os.Open(catalogPath)
@@ -32,7 +55,7 @@ func loadSystemCatalog(t *testing.T) []App {
 // default/mimeapps.list is generated from the catalogue; the package installs
 // it as /etc/xdg/mimeapps.list. SUBARCHY_UPDATE=1 rewrites it.
 func TestMimeappsListIsCurrent(t *testing.T) {
-	want, err := Mimeapps(loadSystemCatalog(t))
+	want, err := Mimeapps(loadSystemCatalog(t), installListPackages(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,6 +91,14 @@ func TestMimeappsHandlersAreShipped(t *testing.T) {
 		}
 		if !mapped {
 			continue
+		}
+		installed := installListPackages(t)
+		inLists := true
+		for _, p := range a.Packages {
+			inLists = inLists && installed[p]
+		}
+		if !inLists {
+			continue // left out of the file until its packages are installed
 		}
 		found := false
 		for _, p := range a.Packages {

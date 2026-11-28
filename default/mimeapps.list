@@ -10,11 +10,7 @@ application/x-xz-compressed-tar=org.kde.ark.desktop;
 application/zstd=org.kde.ark.desktop;
 application/x-7z-compressed=org.kde.ark.desktop;
 application/vnd.rar=org.kde.ark.desktop;
-# browser: zen
-x-scheme-handler/http=zen.desktop;
-x-scheme-handler/https=zen.desktop;
-text/html=zen.desktop;
-application/xhtml+xml=zen.desktop;
+# browser: zen left out until zen-browser-bin is in an install list
 # editor: neovim
 text/plain=nvim.desktop;
 text/markdown=nvim.desktop;

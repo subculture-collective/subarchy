@@ -113,13 +113,15 @@ offers a mode that keeps `@home` and the user. Needs the installer changes in
 - 2026-11-28: dictation on Alt+Space (#353). `subcult dictation toggle`
   starts voxtype's user service (`voxtype.service`) if it is not running,
   waits for `voxtype status` to say idle, then runs `voxtype record toggle`,
-  so the daemon and its model use no memory until the first press. With no
-  model in `~/.local/share/voxtype/models` it shows a notification that says
-  to run `voxtype setup model`. That folder, and `status` printing "idle",
-  are not stated in the pinned upstream README; they match a machine that has
-  used voxtype, and the command falls back to the notice or a failure
-  message if they differ. Voxtype's own hotkey (ScrollLock, needs the
-  `input` group) stays as shipped.
+  so the daemon and its model use no memory until the first press. On a
+  first start with no model in `$XDG_DATA_HOME/voxtype/models`, and no
+  remote engine in voxtype's config, it shows a notification that says to
+  run `voxtype setup model`. The daemon loads its model before it reports
+  idle, so the command waits up to 180 s, as upstream does, and stops early
+  if the service fails. The model folder and `status` printing the raw
+  state ("idle") were checked against the pinned 1.2.1 source
+  (`src/config/root.rs`, `src/app/status.rs`). Voxtype's own hotkey
+  (ScrollLock, needs the `input` group) stays as shipped.
 
 ## Consequences
 

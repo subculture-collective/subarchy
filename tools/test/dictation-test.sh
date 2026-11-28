@@ -11,7 +11,7 @@ fail() { echo "dictation-test: $*" >&2; exit 1; }
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 mkdir -p "$work/bin" "$work/data"
-export CT="$work" PATH="$work/bin:$PATH" HOME="$work/home" XDG_DATA_HOME="$work/data"
+export CT="$work" PATH="$work/bin:$PATH" HOME="$work/home" XDG_DATA_HOME="$work/data" XDG_CONFIG_HOME="$work/home/.config"
 
 # State: $CT/active exists when the service runs; $CT/idle when voxtype
 # status reports idle. Every call is logged to $CT/log.
@@ -63,7 +63,7 @@ reset
 subcult-dictation-toggle
 grep -qx 'systemctl --user start voxtype.service' "$work/log" || fail "service not started: $(cat "$work/log")"
 [[ $(grep -c '^voxtype record toggle$' "$work/log") == 1 ]] || fail "not toggled once: $(cat "$work/log")"
-grep -q notify-send "$work/log" && fail "notified although it worked"
+grep -q '^notify-send .*did not start\|^notify-send .*needs a speech model' "$work/log" && fail "a failure notice although it worked"
 # The toggle comes after the start.
 [[ $(grep -n 'start voxtype' "$work/log" | cut -d: -f1) -lt $(grep -n 'record toggle' "$work/log" | cut -d: -f1) ]] || fail "toggled before start"
 
@@ -73,6 +73,25 @@ touch "$work/active"
 subcult-dictation-toggle
 grep -q 'start voxtype' "$work/log" && fail "started a running service"
 [[ $(grep -c '^voxtype record toggle$' "$work/log") == 1 ]] || fail "running: not toggled once"
+
+# A running service needs no local model (its config may use a remote
+# engine): toggle, no model notice.
+rm "$work/data/voxtype/models/ggml-base.en.bin"
+reset
+touch "$work/active"
+subcult-dictation-toggle
+grep -q 'speech model' "$work/log" && fail "running service: asked for a model"
+[[ $(grep -c '^voxtype record toggle$' "$work/log") == 1 ]] || fail "running service without a model: not toggled"
+
+# No model, but the config selects remote transcription: start and toggle.
+mkdir -p "$work/home/.config/voxtype"
+printf '[whisper]\nmode = "remote"\n' >"$work/home/.config/voxtype/config.toml"
+reset
+subcult-dictation-toggle
+grep -qx 'systemctl --user start voxtype.service' "$work/log" || fail "remote mode: service not started: $(cat "$work/log")"
+[[ $(grep -c '^voxtype record toggle$' "$work/log") == 1 ]] || fail "remote mode: not toggled"
+rm "$work/home/.config/voxtype/config.toml"
+: >"$work/data/voxtype/models/ggml-base.en.bin"
 
 # The daemon never reports idle: a notice, a failure, no toggle.
 reset

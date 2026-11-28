@@ -13,8 +13,11 @@ import (
 // XDG search order and overrides it.
 //
 // Roles without a MIME mapping, and roles with no default, add nothing. A
-// default that has a MIME mapping but no desktop file is an error.
-func Mimeapps(list []App) (string, error) {
+// default that has a MIME mapping but no desktop file is an error. A default
+// whose packages are not all in an install list (installed) is left out with
+// a comment: naming a desktop file no install has would only make lookups
+// skip it.
+func Mimeapps(list []App, installed map[string]bool) (string, error) {
 	byRole := map[string]App{}
 	for _, a := range list {
 		for _, role := range a.DefaultFor {
@@ -39,6 +42,16 @@ func Mimeapps(list []App) (string, error) {
 	b.WriteString("# A user's ~/.config/mimeapps.list overrides this file.\n")
 	b.WriteString("[Default Applications]\n")
 	for _, role := range roles {
+		var missing []string
+		for _, p := range byRole[role].Packages {
+			if !installed[p] {
+				missing = append(missing, p)
+			}
+		}
+		if len(missing) > 0 {
+			fmt.Fprintf(&b, "# %s: %s left out until %s is in an install list\n", role, byRole[role].ID, strings.Join(missing, ", "))
+			continue
+		}
 		fmt.Fprintf(&b, "# %s: %s\n", role, byRole[role].ID)
 		for _, t := range mimeTypes[role] {
 			fmt.Fprintf(&b, "%s=%s;\n", t, byRole[role].Desktop)

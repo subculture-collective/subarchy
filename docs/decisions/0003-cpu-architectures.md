@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 3
 created: 2026-11-06
-updated: 2026-11-06
+updated: 2026-11-28
 tags: [decision, adr, foundation]
 aliases: [ADR 0003, F2, CPU architectures]
 ---
@@ -32,5 +32,10 @@ new decision.
   not borrowed.
 - Packages can be built for the generic `x86-64` level. Whether to target
   `x86-64-v3` for speed is a packaging question for P1.
+
+## Progress
+
+- 2026-11-28: the owner dropped other CPU architectures for now (#272).
+  This decision stands: x86_64 only.
 
 Related: [[decision-map|Decision map]] · [[0002-base-distribution|ADR 0002]]

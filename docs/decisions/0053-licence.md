@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 53
 created: 2026-11-06
-updated: 2026-11-15
+updated: 2026-11-28
 tags: [decision, adr, legal]
 aliases: [ADR 0053, R5, Licence, GPL]
 ---
@@ -88,5 +88,30 @@ public.
   that was not a dependency. A packaging-function regression checks both
   packages independently. The final image and other application packages
   still need the release audit.
+- 2026-11-28: the owner ruled on the release gate (#261, checklist Q20).
+  This is not legal advice; the owner carries the risk.
+  - **Gate (a2).** The gate passes for the tag once three checks finish:
+    (i) the notice matrix in #283, (ii) a readback of the notices from an
+    installed system, and (iii) the DisplayLink and NVIDIA 580xx rulings
+    below, which are now made.
+  - **DisplayLink (b1).** `displaylink` stays in the public registry on
+    the vendor's terms. Its EULA, §1.4, allows distributing the software
+    unmodified, identifiable and with the EULA included. The package
+    installs the vendor binaries unmodified and ships `DISPLAYLINK-EULA`
+    (`packaging/aur/displaylink/PKGBUILD`). The owner accepts these terms.
+  - **NVIDIA 580xx (b′1).** `nvidia-580xx-utils` and
+    `lib32-nvidia-580xx-utils` stay on the same footing. NVIDIA's licence,
+    §2.1.2, allows redistributing the Linux driver unmodified. Both
+    packages install the vendor binaries unmodified with NVIDIA's
+    `LICENSE`. The owner accepts these terms.
+  - **SUBCULT marks and artwork (c1).** Owner statement, 2026-11-28: the
+    owner holds the rights to the SUBCULT marks and artwork and licenses
+    them for distribution in Subarchy images and packages, under the
+    asset notice retained in `LICENSES/SUBCULT-rice-ASSETS.txt` (the
+    rice's `ASSETS_LICENSE.md`; source revision in `LICENSES/README.md`).
+    Written terms for what forks may do with the marks (c2) follow after
+    the first release.
+  - **Origin headers (d2).** The sweep of origin headers on borrowed files
+    is part of #283.
 
 Related: [[decision-map|Decision map]] · [[0052-name-identity|ADR 0052]]

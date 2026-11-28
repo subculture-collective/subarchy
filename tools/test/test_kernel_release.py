@@ -16,6 +16,10 @@ class KernelRelease(unittest.TestCase):
     def test_observed_live_kernel(self):
         self.assertEqual(kernel_release("7.3.5.zen1-1"), "7.3.5-zen1-1-zen")
 
+    def test_first_release_of_a_series(self):
+        # The 6.18.zen1-1 package installs /usr/lib/modules/6.18.0-zen1-1-zen.
+        self.assertEqual(kernel_release("6.18.zen1-1"), "6.18.0-zen1-1-zen")
+
     def test_trailing_newline_and_epoch(self):
         self.assertEqual(kernel_release("1:7.3.4.zen2-2\n"), "7.3.4-zen2-2-zen")
 

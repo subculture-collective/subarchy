@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 26
 created: 2026-11-06
-updated: 2026-11-20
+updated: 2026-11-28
 tags: [decision, adr, packages, updates]
 aliases: [ADR 0026, P3, Update model, Channels]
 ---
@@ -153,7 +153,6 @@ delays stable updates rather than breaking them.
   the snapshot's 7.3.4.zen2-2, seen 2026-11-21). `tools/iso/build.sh` now
   points core and extra at the snapshot archive for the live root and the
   offline download alike, and records the snapshot's linux-zen version
-  beside the image; the boot test fails if `uname -r` differs. Not yet run
-  in a full CI build.
+  beside the image; the boot test fails if `uname -r` differs (#344).
 
 Related: [[decision-map|Decision map]] · [[0025-package-repository|ADR 0025]] · [[0011-snapshots|ADR 0011]]

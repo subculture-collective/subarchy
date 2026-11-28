@@ -36,7 +36,7 @@ def main() -> int:
     ap.add_argument(
         "--kernel",
         help="the linux-zen package version the image must boot (default: read from "
-        "subarchy-<image>.kernel beside the ISO, which tools/iso/build.sh writes)",
+        "<image>.kernel beside the ISO, which tools/iso/build.sh writes)",
     )
     args = ap.parse_args()
 
@@ -44,13 +44,9 @@ def main() -> int:
     # system built from another repository state boots another kernel.
     version = args.kernel
     if version is None:
-        m = re.match(r"(subarchy-[a-z]+)-", args.iso.name)
-        kernel_file = args.iso.with_name(f"{m[1]}.kernel") if m else None
-        if not kernel_file or not kernel_file.exists():
-            print(
-                f"boot-test: no expected kernel: pass --kernel or put {kernel_file or 'subarchy-<image>.kernel'} beside the ISO",
-                file=sys.stderr,
-            )
+        kernel_file = args.iso.with_suffix(".kernel")
+        if not kernel_file.exists():
+            print(f"boot-test: no expected kernel: pass --kernel or put {kernel_file} beside the ISO", file=sys.stderr)
             return 2
         version = kernel_file.read_text()
     try:

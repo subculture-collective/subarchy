@@ -61,6 +61,8 @@ jobs:
             build/makepkg.log
             build/iso-boot.log
             build/iso/*.sha256
+            build/iso/*.kernel
+            build/iso/*.pkglist.txt
             build/vm/*-serial.log
             build/vm/*.png
           retention-days: 7
@@ -74,6 +76,7 @@ jobs:
           path: |
             build/iso/*.iso
             build/iso/*.sha256
+            build/iso/*.kernel
           retention-days: 2
           if-no-files-found: error
 
@@ -106,6 +109,8 @@ jobs:
             build/offline-download.log
             build/iso-boot.log
             build/iso/*.sha256
+            build/iso/*.kernel
+            build/iso/*.pkglist.txt
             build/vm/*-serial.log
             build/vm/*.png
           retention-days: 7
@@ -117,5 +122,6 @@ jobs:
           path: |
             build/iso/*.iso
             build/iso/*.sha256
+            build/iso/*.kernel
           retention-days: 2
           if-no-files-found: error

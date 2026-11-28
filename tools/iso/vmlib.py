@@ -25,12 +25,13 @@ def kernel_release(package_version: str) -> str:
 
     The PKGBUILD takes the upstream tag `7.3.4-zen2` as pkgver `7.3.4.zen2`
     and builds the release `<tag>-<pkgrel>-zen`: 7.3.4.zen2-2 is
-    7.3.4-zen2-2-zen.
+    7.3.4-zen2-2-zen. A series' first release has no patch level in the
+    tag, but the kernel always prints one: 6.18.zen1-1 is 6.18.0-zen1-1-zen.
     """
-    m = re.fullmatch(r"(?:\d+:)?(\d+(?:\.\d+)*)\.(zen\d+)-(\d+)", package_version.strip())
+    m = re.fullmatch(r"(?:\d+:)?(\d+\.\d+)(\.\d+)?\.(zen\d+)-(\d+)", package_version.strip())
     if not m:
         raise ValueError(f"not a linux-zen package version: {package_version!r}")
-    return f"{m[1]}-{m[2]}-{m[3]}-zen"
+    return f"{m[1]}{m[2] or '.0'}-{m[3]}-{m[4]}-zen"
 
 
 # Units that may be failed on a booted image without failing the test. Each

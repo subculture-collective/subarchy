@@ -53,14 +53,19 @@ shell-index-check:
 
 # Quickshell maps the shell folder to the module prefix qs (import qs.Commons),
 # so the linter gets a qs -> shell link on its import path. Quickshell 0.3.2's
-# Hyprland._GlobalShortcuts qmldir lacks `depends Quickshell`, so qmllint
-# cannot resolve GlobalShortcut's base type; the linter reads a copy with that
-# line, placed ahead of the system modules ($(QT6QML)).
+# Quickshell.Hyprland has no types of its own: its qmldir only imports the
+# _Ipc, _FocusGrab, _GlobalShortcuts and _SurfaceExtensions submodules, and
+# qmllint from Qt 6.12.1 (2026-11-28) fails to import such a module. The
+# _GlobalShortcuts qmldir also lacks `depends Quickshell`, so GlobalShortcut's
+# base type did not resolve. The linter reads a copy of Quickshell.Hyprland
+# that carries the submodules' types itself and depends on Quickshell, placed
+# ahead of the system modules ($(QT6QML)).
 shell-lint:
 	@mkdir -p $(BUILD)/qml && ln -sfn ../../shell $(BUILD)/qml/qs
-	@gs=$(BUILD)/qml/Quickshell/Hyprland/_GlobalShortcuts; src=$(QT6QML)/Quickshell/Hyprland/_GlobalShortcuts; \
-	  if [ -f "$$src/qmldir" ]; then mkdir -p "$$gs" && cp "$$src"/*.qmltypes "$$gs"/ && \
-	  { cat "$$src/qmldir"; grep -qx 'depends Quickshell' "$$src/qmldir" || echo 'depends Quickshell'; } >"$$gs/qmldir"; fi
+	@hy=$(BUILD)/qml/Quickshell/Hyprland; src=$(QT6QML)/Quickshell/Hyprland; \
+	  if [ -f "$$src/qmldir" ]; then mkdir -p "$$hy" && cp "$$src"/*.qmltypes "$$src"/_*/*.qmltypes "$$hy"/ && \
+	  { echo 'module Quickshell.Hyprland'; for f in "$$src"/*.qmltypes "$$src"/_*/*.qmltypes; do echo "typeinfo $${f##*/}"; done; \
+	    echo 'depends Quickshell'; echo 'depends QtQuick'; } >"$$hy/qmldir"; fi
 	@files=$$(git ls-files 'shell/*.qml' 'lock/*.qml' | sed 's|^|$(CURDIR)/|'); [ -z "$$files" ] || $(QT6BIN)/qmllint --bare --max-warnings 0 -I $(CURDIR)/$(BUILD)/qml -I $(QT6QML) $$files
 
 verify: fmt-check vet test build smoke shellcheck docs-check hypr-check shell-index-check

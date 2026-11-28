@@ -542,5 +542,76 @@ class DNSTrust(unittest.TestCase):
         self.assertFalse(install_test.dns_untrusted_ok(cut) or install_test.dns_trusted_ok(cut) or install_test.dns_back_ok(cut))
 
 
+MATRIX = "\t".join(vmlib.NOTICE_COLUMNS) + "\n" + "".join("\t".join(r) + "\n" for r in [
+    ("alpha", "MIT", "/usr/share/licenses/alpha/LICENSE /usr/share/licenses/alpha/NOTICE", "https://x", "present", "-", "-"),
+    ("beta", "GPL-3.0-only", "-", "https://y", "gap", "-", "no licence text"),
+    ("gamma", "MIT", "/usr/share/licenses/gamma/LICENSE", "https://z", "present", "-", "-"),
+])
+NOTICES_GOOD = ("NOTICE_OK alpha /usr/share/licenses/alpha/LICENSE\n"
+                "NOTICE_OK alpha /usr/share/licenses/alpha/NOTICE\n")
+
+
+class NoticeReadback(unittest.TestCase):
+    rows = vmlib.load_notice_matrix(MATRIX)
+
+    def test_parses_rows_and_gaps(self):
+        self.assertEqual([r["package"] for r in self.rows], ["alpha", "beta", "gamma"])
+        self.assertEqual(vmlib.notice_paths(self.rows[1]), [])
+        self.assertEqual(len(vmlib.notice_paths(self.rows[0])), 2)
+
+    def test_rejects_a_malformed_matrix(self):
+        head = "\t".join(vmlib.NOTICE_COLUMNS) + "\n"
+        for bad in (
+            "package\tnotices\n",
+            head + "a\tMIT\t-\tsrc\tpresent\t-\t-\n",
+            head + "a\tMIT\t/usr/share/licenses/a/LICENSE\tsrc\tgap\t-\t-\n",
+            head + "a\tMIT\t/etc/LICENSE\tsrc\tpresent\t-\t-\n",
+            head + "a\tMIT\t-\tsrc\tmaybe\t-\t-\n",
+            head + "a\tMIT\t-\tsrc\tgap\t-\n",
+            head + "a\tMIT\t-\tsrc\tgap\t-\tn\na\tMIT\t-\tsrc\tgap\t-\tn\n",
+        ):
+            with self.assertRaises(ValueError, msg=bad):
+                vmlib.load_notice_matrix(bad)
+
+    def test_the_repository_matrix_parses(self):
+        rows = vmlib.load_notice_matrix((install_test.NOTICE_MATRIX).read_text())
+        self.assertIn("subarchy", {r["package"] for r in rows})
+        self.assertIn("subarchy", install_test.NOTICE_EXPECTED)
+
+    def test_commands_cover_only_installed_packages_with_notices(self):
+        commands = vmlib.notice_commands(self.rows, {"alpha", "beta"})
+        self.assertEqual(len(commands), 1)
+        self.assertIn("/usr/share/licenses/alpha/NOTICE", commands[0])
+        self.assertNotIn("beta", commands[0])
+        self.assertNotIn("gamma", commands[0])
+
+    def test_commands_stay_under_a_tty_line(self):
+        rows = vmlib.load_notice_matrix((install_test.NOTICE_MATRIX).read_text())
+        commands = vmlib.notice_commands(rows, {r["package"] for r in rows})
+        self.assertGreater(len(commands), 1)
+        self.assertTrue(all(len(c) < 3000 for c in commands))
+
+    def test_all_present_passes(self):
+        self.assertEqual(vmlib.notice_failures(self.rows, {"alpha", "beta"}, NOTICES_GOOD), [])
+
+    def test_a_gap_is_not_a_failure(self):
+        self.assertEqual(vmlib.notice_failures(self.rows, {"beta"}, ""), [])
+
+    def test_missing_file_names_the_package_and_path(self):
+        out = NOTICES_GOOD.replace("NOTICE_OK alpha /usr/share/licenses/alpha/NOTICE", "NOTICE_MISSING alpha /usr/share/licenses/alpha/NOTICE")
+        problems = vmlib.notice_failures(self.rows, {"alpha"}, out)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("alpha", problems[0])
+        self.assertIn("/usr/share/licenses/alpha/NOTICE", problems[0])
+
+    def test_uninstalled_package_and_silent_guest_fail(self):
+        self.assertEqual(len(vmlib.notice_failures(self.rows, {"gamma"}, "NOTICE_NOPKG gamma\n")), 1)
+        self.assertEqual(len(vmlib.notice_failures(self.rows, {"alpha"}, "")), 2)
+
+    def test_echoed_command_lines_are_not_answers(self):
+        echoed = 'if [ -s f ]; then echo NOTICE_OK alpha /usr/share/licenses/alpha/LICENSE; fi\n'
+        self.assertEqual(len(vmlib.notice_failures(self.rows, {"alpha"}, echoed)), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

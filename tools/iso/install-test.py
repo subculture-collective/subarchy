@@ -36,17 +36,21 @@ import tempfile
 import time
 from pathlib import Path
 
-from vmlib import ANSI, OVMF_CODE, OVMF_VARS, Serial, colours_in, distinct_colours, has_colour, qemu_command, screendump, send_keys, system_state_ok, type_text
+from vmlib import ANSI, OVMF_CODE, OVMF_VARS, Serial, colours_in, distinct_colours, has_colour, install_list_packages, load_notice_matrix, notice_commands, notice_failures, notice_paths, qemu_command, screendump, send_keys, system_state_ok, type_text
 
 ROOT = Path(__file__).resolve().parents[2]
 VM = ROOT / "build" / "vm"
 CACHE = ROOT / "build" / "pkgcache"
 IDLE_BUDGET = ROOT / "tools" / "iso" / "idle-budget.json"
+NOTICE_MATRIX = ROOT / "packaging" / "notice-matrix.tsv"
 USER = "tester"
 PASSWORD = "subarchy-test"
 PASSPHRASE = "subarchy-disk-test"
 WRONG_PASSPHRASE = "not-the-disk-passphrase"
 _SOCKETS: Path | None = None
+# The notice matrix rows, and the packages a new system installs (install/packages).
+NOTICE_ROWS = load_notice_matrix(NOTICE_MATRIX.read_text())
+NOTICE_EXPECTED = install_list_packages(ROOT) & {row["package"] for row in NOTICE_ROWS}
 
 
 def socket_path(name: str) -> Path:
@@ -1035,6 +1039,9 @@ finally:
         results["nvim"] = serial.run(
             f"{sudo} unshare -n runuser -u $(id -un) -- nvim --headless '+lua print(require(\"lazy\").stats().count)'"
             " '+lua print(\"SCHEME=\" .. tostring(vim.g.colors_name) .. \" LAYER=\" .. tostring(vim.g.subarchy_layer))' +qa 2>&1; echo NVIM_RC=$?", timeout=120)
+        # Licence notices (#283): each installed package in the matrix owns its
+        # notice files at the listed paths. A bounded list, not a filesystem walk.
+        results["notices"] = "\n".join(serial.run(c, timeout=60) for c in notice_commands(NOTICE_ROWS, NOTICE_EXPECTED))
         # The bar and the idle sample come first, before any window is open.
         screendump(qmp, VM / "bar.png")
         results["bar_colours"] = colours_in(VM / "bar.png", 26)
@@ -1311,6 +1318,7 @@ finally:
         "GTK icons and cursor": "'Papirus-Dark'" in r["gtk"] and "'subcult-cursor'" in r["gtk"],
         "Neovim starts offline with its plugins": "NVIM_RC=0" in r["nvim"] and "Failed" not in r["nvim"],
         "Neovim has the Subarchy layer and the subcult scheme": "LAYER=subarchy-nvim" in r["nvim"] and "SCHEME=subcult" in r["nvim"],
+        "licence notices are installed where the notice matrix says": not notice_failures(NOTICE_ROWS, NOTICE_EXPECTED, r["notices"]),
         "Discord web app and Vencord Web installed": "WEBAPP_OK" in r["discord"],
 
         "pult doctor passes with subcult-minimal applied": "PULT_RC=0" in r["pult"] and "subcult-minimal" in r["pult"],
@@ -1331,6 +1339,12 @@ finally:
     }
     for name, ok in checks.items():
         print(f"install-test: {'ok  ' if ok else 'FAIL'} {name}")
+    for problem in notice_failures(NOTICE_ROWS, NOTICE_EXPECTED, r["notices"]):
+        print(f"install-test: notice readback: {problem} (packaging/notice-matrix.tsv)")
+    checked = sorted(row["package"] for row in NOTICE_ROWS if row["package"] in NOTICE_EXPECTED and notice_paths(row))
+    gaps = sorted(row["package"] for row in NOTICE_ROWS if row["package"] in NOTICE_EXPECTED and not notice_paths(row))
+    print(f"install-test: notice readback: {len(checked)} installed packages checked at their matrix paths ({', '.join(checked)});"
+          f" recorded notice gaps, not checked: {', '.join(gaps) or 'none'}")
     if not {"SWITCHED_GLOBAL", "SWITCHED_IPC"} <= set(r["altswitch"].splitlines()):
         print("install-test: Alt-Tab:\n" + r["altswitch"].strip())
     print(f"install-test: update check attempts: {update_check_attempts(r['update_retries'])}")

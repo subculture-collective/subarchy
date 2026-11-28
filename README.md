@@ -151,7 +151,9 @@ the Omarchy inventory in `docs/inventory/generated/`.
 
 Report bugs and request features in
 [GitHub issues](https://github.com/subculture-collective/subarchy/issues).
-For code, open a pull request on GitHub against `main`. CI runs `make verify`, builds
+Report security problems privately, as [SECURITY.md](SECURITY.md) describes,
+not in a public issue. Subarchy is built for its owner first, with public
+source and no support promise. For code, open a pull request on GitHub against `main`. CI runs `make verify`, builds
 and checks the pacman package in an Arch container, and runs the shell tests,
 lint and a headless shell session on every pull request; all must pass before
 it merges.

@@ -57,6 +57,105 @@ def system_state_ok(state: str, failed_listing: str, allowed: dict[str, str] | N
     return False
 
 
+NOTICE_COLUMNS = ("package", "licence", "notices", "source", "status", "accepted", "note")
+
+
+def notice_paths(row: dict[str, str]) -> list[str]:
+    """The installed notice paths a matrix row expects; none for a gap (`-`)."""
+    return [] if row["notices"] == "-" else row["notices"].split()
+
+
+def load_notice_matrix(text: str) -> list[dict[str, str]]:
+    """Rows of packaging/notice-matrix.tsv: one per shipped package.
+
+    `notices` holds the installed paths the package must own, separated by
+    spaces; `-` only for a row whose status is `gap` or `debug` (makepkg's
+    split debug symbols of another row's package, which install no notices).
+    """
+    lines = [l for l in text.splitlines() if l.strip() and not l.startswith("#")]
+    if not lines or tuple(lines[0].split("\t")) != NOTICE_COLUMNS:
+        raise ValueError(f"notice matrix header must be: {' '.join(NOTICE_COLUMNS)}")
+    rows = []
+    for n, line in enumerate(lines[1:], 2):
+        cells = line.split("\t")
+        if len(cells) != len(NOTICE_COLUMNS):
+            raise ValueError(f"notice matrix row {n}: {len(cells)} columns, want {len(NOTICE_COLUMNS)}")
+        row = dict(zip(NOTICE_COLUMNS, cells))
+        if row["status"] not in ("present", "gap", "debug"):
+            raise ValueError(f"notice matrix row {n} ({row['package']}): status must be present, gap or debug")
+        paths = notice_paths(row)
+        if bool(paths) != (row["status"] == "present"):
+            raise ValueError(f"notice matrix row {n} ({row['package']}): paths and status disagree")
+        if not all(p.startswith("/usr/share/") for p in paths):
+            raise ValueError(f"notice matrix row {n} ({row['package']}): notice paths must be absolute under /usr/share")
+        rows.append(row)
+    names = [r["package"] for r in rows]
+    if len(set(names)) != len(names):
+        raise ValueError("notice matrix names a package twice")
+    return rows
+
+
+def install_list_packages(root: Path) -> set[str]:
+    """Package names in install/packages/*.txt: what a new system installs."""
+    names = set()
+    for path in sorted((root / "install/packages").glob("*.txt")):
+        for line in path.read_text().splitlines():
+            name = line.split("#", 1)[0].strip()
+            if name:
+                names.add(name)
+    return names
+
+
+def notice_commands(rows: list[dict[str, str]], installed: set[str], batch: int = 6) -> list[str]:
+    """Guest commands that check the notice paths of the matrix rows in `installed`.
+
+    A tty line is at most 4096 bytes, so the paths go in batches. Per path
+    the guest prints `NOTICE_OK pkg path` when the file is non-empty and
+    pacman says that package owns it, else `NOTICE_MISSING pkg path`; a
+    package pacman does not know prints `NOTICE_NOPKG pkg`.
+    """
+    import shlex
+
+    pairs = [(r["package"], p) for r in rows if r["package"] in installed for p in notice_paths(r)]
+    commands = []
+    for i in range(0, len(pairs), batch):
+        chunk = pairs[i:i + batch]
+        parts = []
+        for pkg in dict.fromkeys(p for p, _ in chunk):
+            parts.append(f"pacman -Q {shlex.quote(pkg)} >/dev/null 2>&1 || echo NOTICE_NOPKG {shlex.quote(pkg)}")
+        for pkg, path in chunk:
+            q, f = shlex.quote(pkg), shlex.quote(path)
+            parts.append(f"if [ -s {f} ] && [ \"$(pacman -Qqo {f} 2>/dev/null)\" = {q} ];"
+                         f" then echo NOTICE_OK {q} {f}; else echo NOTICE_MISSING {q} {f}; fi")
+        commands.append("; ".join(parts))
+    return commands
+
+
+def notice_failures(rows: list[dict[str, str]], installed: set[str], output: str) -> list[str]:
+    """Why the guest's notice output falls short of the matrix: one message per problem."""
+    seen: dict[tuple[str, str], str] = {}
+    nopkg = set()
+    for line in output.splitlines():
+        words = line.split()
+        if len(words) == 3 and words[0] in ("NOTICE_OK", "NOTICE_MISSING"):
+            seen[(words[1], words[2])] = words[0]
+        elif len(words) == 2 and words[0] == "NOTICE_NOPKG":
+            nopkg.add(words[1])
+    problems = []
+    for r in rows:
+        if r["package"] not in installed:
+            continue
+        if r["package"] in nopkg:
+            problems.append(f"{r['package']} is not installed, but the install lists name it")
+            continue
+        for path in notice_paths(r):
+            if (r["package"], path) not in seen:
+                problems.append(f"{r['package']}: no answer from the guest for {path}")
+            elif seen[(r["package"], path)] != "NOTICE_OK":
+                problems.append(f"{r['package']}: notice {path} is missing, empty or not owned by the package")
+    return problems
+
+
 def screendump(qmp_socket: Path, out: Path, timeout: float = 10) -> None:
     """Save the guest display as a PNG through QEMU's QMP socket."""
     import json

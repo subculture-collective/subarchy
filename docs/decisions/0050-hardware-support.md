@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 50
 created: 2026-11-06
-updated: 2026-11-06
+updated: 2026-11-28
 tags: [decision, adr, delivery, hardware]
 aliases: [ADR 0050, R3, Hardware support]
 ---
@@ -131,5 +131,13 @@ port with them.
   `subcult hw packages` adds them (and the kernel headers DKMS needs),
   `subcult hw services` lists `displaylink`, and the installer enables it.
   The DKMS check after an update already covers evdi, being generic.
+- 2026-11-28: how untested fixes ship (#271). Subarchy is owner first
+  ([[0066-versioning|ADR 0066]], #265), so for 0.0.0 the fixes stay as
+  they are: applied by detection, with no notice at install (a1). The
+  release notes carry a table of tested and untested fixes. A visible
+  label at install and first login, with a way to turn a fix off (a2),
+  comes later. The table is generated from the catalogue in
+  `internal/hw/fixes.go` (b1). Whether to get a second test machine is
+  decided after the first release (c3).
 
 Related: [[decision-map|Decision map]] · [[0005-firmware|ADR 0005]] · [[0006-gpu-drivers|ADR 0006]] · [[0049-installer|ADR 0049]]

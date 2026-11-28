@@ -5,7 +5,7 @@ The Subarchy package installs them beside its own GPL notice under `/usr/share/l
 
 | Notice | Source | Used here |
 |---|---|---|
-| [Omarchy-MIT.txt](Omarchy-MIT.txt) | `basecamp/omarchy`, `LICENSE`, Git blob `f12cfa766c55541c9d8e008e310c95a721e70a97` | The three capture scripts, Hyprland bindings/helpers, Starship prompt and shell aliases carry origin headers pointing here |
+| [Omarchy-MIT.txt](Omarchy-MIT.txt) | `basecamp/omarchy`, `LICENSE`, Git blob `f12cfa766c55541c9d8e008e310c95a721e70a97` | The three capture scripts, Hyprland bindings/helpers, shell functions and aliases, and the Starship prompt carry origin headers pointing here; [origin-files.tsv](origin-files.tsv) lists every file that names Omarchy |
 | [SUBCULT-rice-MIT.txt](SUBCULT-rice-MIT.txt) | `subcult-omarchy-rice` at `05a7b506f888b0f9f09d5dc48a3cdba7ad6ad3ad`, `LICENSE` | Retained with that source's asset notice |
 | [SUBCULT-rice-ASSETS.txt](SUBCULT-rice-ASSETS.txt) | The same rice revision, `ASSETS_LICENSE.md` | The original SUBCULT marks and seven wallpapers described in `branding/README.md` |
 

@@ -1,0 +1,71 @@
+# Origin-header sweep (#283, #261 d2): every tracked file outside docs/ and LICENSES/ that names Omarchy or a rice port, and how it stands.
+# Checked by tools/test/origin-headers-test.py. A new file that names Omarchy must be added here.
+# header: the first lines point at LICENSES/Omarchy-MIT.txt. attributed: the file names Omarchy and MIT itself.
+# behaviour / rice-port / own-plugin / reference: no Omarchy text is claimed; see the note. Swept 2026-11-28 at main 30c9436.
+path	disposition	note
+.obsidian/themes/Omarchy/manifest.json	reference	The Omarchy Obsidian theme's metadata (JSON, no comments); theme.css beside it carries the notice pointer
+.obsidian/themes/Omarchy/theme.css	header	Omarchy's Obsidian theme with Subcult Ink colours; first lines point at the MIT notice
+AGENTS.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+applications/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+bin/subcult-capture-recording	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
+bin/subcult-capture-region	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
+bin/subcult-capture-screenshot	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
+bin/subcult-dell-power	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+branding/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+cmd/subarchy-setup/progress.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+cmd/subarchy-setup/screens.go	attributed	Names Omarchy, MIT and the copyright holder in the file; the code is Subarchy's
+cmd/subarchy-setup/timezone.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+cmd/subcult-display/main.go	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+cmd/subcult-thermal/main.go	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+cmd/subcult-update/main.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+config/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+default/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+default/hypr/bindings.lua	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
+default/hypr/envs.lua	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+default/hypr/helpers.lua	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
+default/hypr/looknfeel.lua	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+default/shell/aliases.sh	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
+default/shell/functions.sh	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
+default/shell/starship.toml	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
+install/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+install/subarchy-install	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+internal/apps/webapp_test.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+internal/display/display.go	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+internal/display/scale.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+internal/ht3/ht3.go	own-plugin	Follows the protocol of the owner's own omarchy-plugin-ht3
+internal/hw/fixes.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+internal/hw/fixes_test.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+internal/hw/match.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+internal/hw/match_test.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+internal/setup/setup.go	attributed	Names Omarchy, MIT and the copyright holder in the file; the code is Subarchy's
+internal/thermal/thermal.go	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+lock/MotionModel.js	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+migrations/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+packaging/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+packaging/aur/ttfx/PKGBUILD	reference	AUR recipe for omacom's ttfx (pkgauthor=omacom); upstream's MIT notice is its row in packaging/notice-matrix.tsv, no Omarchy text
+packaging/aur/voxtype-bin/PKGBUILD	reference	AUR recipe; stages voxtype's own Omarchy Settings plugin, no Omarchy text
+packaging/aur/voxtype-bin/voxtype-bin.install	reference	AUR install script; prints a hint when Omarchy is installed, no Omarchy text
+packaging/notice-matrix.tsv	reference	Names the omacom organisation as ttfx's upstream; no borrowed text
+packaging/subarchy/PKGBUILD	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+shell/Commons/Motion.qml	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+shell/Commons/MotionModel.js	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+shell/Commons/WorkspacesModel.js	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+shell/Osd.qml	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+shell/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+shell/services/AlertsModel.js	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+shell/tests/tst_models.qml	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+shell/widgets/ht3/Model.js	own-plugin	Follows the protocol of the owner's own omarchy-plugin-ht3
+shell/widgets/media/Model.js	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+shell/widgets/menu/Panel.qml	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+shell/widgets/menu/SettingsModel.js	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
+site/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+site/index.html	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+themes/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+tools/inventory/collect.py	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+tools/roadmap/subarchy-roadmap.json	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+tools/shell/test_gen_index.py	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+tools/site/commands.json	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+tools/site/pages/home.html	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+tools/test/package-test.sh	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+tools/test/site-check.py	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text

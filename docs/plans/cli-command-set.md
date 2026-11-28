@@ -3,7 +3,7 @@ title: "Distribution CLI: the Bash command set"
 type: plan
 status: accepted
 created: 2026-11-08
-updated: 2026-11-20
+updated: 2026-11-28
 tags: [plan, cli]
 aliases: [CLI command set, E1]
 ---
@@ -21,6 +21,10 @@ at `9e32591`) and counted 47 individual commands unbuilt; table rows group
 several commands, so the counts differ from the row count. #270 holds the
 decision on which are kept; its suggested defaults are in [[pending-decisions]].
 
+**Status, 2026-11-28.** The owner made the cut: see
+[[#The cut, 2026-11-28]]. Dropped rows below are struck through, and
+deferred rows say so.
+
 GitHub #24 (E1), under Epic E #10. [[0046-distribution-cli|ADR 0046]]
 puts stateful logic in Go and thin glue in Bash under one dispatcher,
 `subcult <group> <action>`.
@@ -36,6 +40,27 @@ existing Go command does not already do it; everything is written for
 Subarchy against the behaviour, nothing copied; a command that keeps state,
 parses structured data or needs more than a smoke test goes to Go instead.
 Hidden helpers that only other scripts call are not commands.
+
+## The cut, 2026-11-28
+
+The owner took the default cut from the #270 brief. Of the 47 unbuilt
+commands, 35 are kept, 10 are dropped and 2 are deferred.
+
+| | Commands |
+|---|---|
+| Kept (35) | `launch`: terminal, browser, editor, tui, webapp, or-focus, about (7). `toggle`: nightlight, dnd, bar, touchpad, touchscreen (5). `restart`: shell, hyprland, audio, bluetooth, wifi, app (6). `capture text` (1). `system`: snapshot, factory-reset, kernel (3). `setup`: keyboard, fido2, sshd, git (4). `network`: password, qr, portal (3). `config`: reset, edit (2). Small ones: `version`, `drive info`, `drive password`, `tailscale receive` (4) |
+| Dropped as commands (10) | `capture qr`, `toggle suspend`, `network band`, the `pkg` group (`pkg add`, `pkg drop`, `pkg present`), `reminder`, `transcode`, `setup timezone`, `setup language` |
+| Deferred (2) | `system hibernation`, `setup input` |
+
+The brief's default for `launch` also folds `launch webapp` into
+`subcult app webapp` if it turns out to duplicate it. The brief tied
+`setup input` (Japanese, Korean or Chinese input) to the translation
+question in #272.
+
+Build order: `version` and `system kernel` first, because the release
+(#84) and the LTS workaround in #285 lean on them. Then the smallest groups
+first: `launch`, `toggle`, `restart`, then `config`, the small ones,
+`network`, `setup`, `system` and `capture text`.
 
 ## Proposed, Bash
 
@@ -61,7 +86,7 @@ Each group is one small PR with `shellcheck` and a `bats` smoke test.
 | `toggle dnd` | Notification silencing, through the shell's IPC | `toggle-notification-silencing` |
 | `toggle bar` | Hide or show the bar without restarting the shell | `toggle-bar` |
 | `toggle touchpad`, `toggle touchscreen` | Enable, disable or toggle the input device | `toggle-touchpad`, `toggle-touchscreen` |
-| `toggle suspend` | Whether the system menu offers suspend | `toggle-suspend` |
+| ~~`toggle suspend`~~ | Dropped 2026-11-28 (#270). Whether the system menu offers suspend | `toggle-suspend` |
 
 Not proposed: `toggle-animations` (the motion setting, #118), `toggle-idle`
 (keep-awake in the shell), `toggle-hybrid-gpu` (`subcult gpu mode`),
@@ -87,7 +112,7 @@ apply tells each app itself, [[0037-theming|ADR 0037]]).
 | `capture screenshot [region\|window\|output]` | Screenshot to the clipboard and `~/Pictures`, with the region picker | `capture-screenshot` |
 | `capture recording [--webcam]` | Start or stop a screen recording, with the webcam overlay on request | `capture-screenrecording*` |
 | `capture text` | OCR of a screen region to the clipboard | `capture-text` |
-| `capture qr` | Decode a QR code from a screen region | `capture-qr` |
+| ~~`capture qr`~~ | Dropped 2026-11-28 (#270). Decode a QR code from a screen region | `capture-qr` |
 
 Built (2026-11-14): `capture screenshot` and `capture recording`, bound to
 Print and Alt+Print ([[0056-quality-of-life|ADR 0056]]). `recording` takes
@@ -104,7 +129,7 @@ Print and Alt+Print ([[0056-quality-of-life|ADR 0056]]). `recording` takes
 | `system snapshot [create\|list\|restore]` | snapper, with the `@factory` snapshot kept outside the rotation | `snapshot` |
 | `system factory-reset` | Back to the `@factory` snapshot ([[0056-quality-of-life|ADR 0056]]) | `system-factory-reset` |
 | `system kernel [list\|set]` | The kernel Limine boots by default | `kernel` |
-| `system hibernation [setup\|remove]` | Swap file and resume settings ([[0014-swap-hibernation|ADR 0014]]) | `hibernation-*` |
+| `system hibernation [setup\|remove]` | Deferred 2026-11-28 (#270). Swap file and resume settings ([[0014-swap-hibernation|ADR 0014]]) | `hibernation-*` |
 
 Built (#235, 2026-11-09): `system suspend`, `logout`, `reboot` and `shutdown`,
 all `silent`, the last three `dangerous`. They rely on systemd and uwsm to
@@ -116,12 +141,12 @@ stop the session's apps and do not close windows first. `subcult lock`
 | Command | Does | Reference |
 |---|---|---|
 | `setup keyboard` | Layouts available for switching | `setup-keyboard` |
-| `setup input` | Input methods for Japanese, Korean or Chinese | `setup-input` |
+| `setup input` | Deferred 2026-11-28 (#270). Input methods for Japanese, Korean or Chinese | `setup-input` |
 | `setup fingerprint`, `setup fido2` | PAM for sudo, polkit and the lock (#117) | `setup-security-fingerprint`, `setup-security-fido2` |
 | `setup sshd` | OpenSSH server, firewall rule, authorised key | `setup-security-sshd` |
 | `setup git` | Git name and email | `setup-git` |
 | `setup docker` | Sudoless Docker (root-equivalent, says so) | `setup-security-sudoless-docker` |
-| `setup timezone`, `setup language` | Time zone and locale | `menu-timezone`, `language` |
+| ~~`setup timezone`, `setup language`~~ | Dropped as commands 2026-11-28 (#270). Time zone and locale | `menu-timezone`, `language` |
 
 Built (#93, 2026-11-12): `setup fingerprint [remove]` installs fprintd,
 enrolls and verifies a finger for the lock screen, which has its own
@@ -135,14 +160,14 @@ for the password; adding the fingerprint to them stays open.
 | `network password` | The active Wi-Fi password | `network-password` |
 | `network qr` | A QR code for the active Wi-Fi | `network-qr` |
 | `network portal` | Open a captive portal's sign-in page | `network-captive-portal` |
-| `network band` | Show or pin the Wi-Fi band | `network-band` |
+| ~~`network band`~~ | Dropped 2026-11-28 (#270). Show or pin the Wi-Fi band | `network-band` |
 
 ### `subcult pkg`
 
 | Command | Does | Reference |
 |---|---|---|
-| `pkg add <name>...`, `pkg drop <name>...` | Install or remove Arch packages when missing or present; for scripts and hardware fixes | `pkg-add`, `pkg-drop` |
-| `pkg present <name>...` | Exit 0 when all are installed | `pkg-present`, `pkg-missing` |
+| ~~`pkg add <name>...`, `pkg drop <name>...`~~ | Dropped 2026-11-28 (#270). Install or remove Arch packages when missing or present; for scripts and hardware fixes | `pkg-add`, `pkg-drop` |
+| ~~`pkg present <name>...`~~ | Dropped 2026-11-28 (#270). Exit 0 when all are installed | `pkg-present`, `pkg-missing` |
 
 Not proposed: the fuzzy-finder installers (`subcult app` and the launcher,
 [[0044-default-apps|ADR 0044]]) and the AUR wrappers ([[0025-package-repository|ADR 0025]]:
@@ -160,8 +185,8 @@ AUR packages Subarchy ships are rebuilt into its repository).
 | Command | Does | Reference |
 |---|---|---|
 | `version` | Subarchy's version, channel and snapshot date | `version`, `version-channel` |
-| `reminder <when> <text>` | A desktop notification later | `reminder` |
-| `transcode <file>` | Pictures and videos for sharing | `transcode` |
+| ~~`reminder <when> <text>`~~ | Dropped 2026-11-28 (#270). A desktop notification later | `reminder` |
+| ~~`transcode <file>`~~ | Dropped 2026-11-28 (#270). Pictures and videos for sharing | `transcode` |
 | `drive info`, `drive password` | Drive details; a new LUKS passphrase ([[0010-disk-encryption|ADR 0010]]) | `drive-*` |
 | `tailscale send`, `tailscale receive` | Taildrop, when tailscale is installed | `tailscale-*` |
 

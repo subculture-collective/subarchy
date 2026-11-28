@@ -18,6 +18,17 @@ MATRIX = ROOT / "packaging" / "notice-matrix.tsv"
 RECIPES = sorted((ROOT / "packaging").glob("*/PKGBUILD")) + sorted((ROOT / "packaging" / "aur").glob("*/PKGBUILD"))
 
 
+def debug_output(text: str) -> str | None:
+    """makepkg's split debug package: <pkgbase>-debug, built unless the recipe
+    is arch=('any') or turns off debug or strip (makepkg.conf's defaults are on)."""
+    arch = re.search(r"(?m)^arch=\(([^)]*)\)", text).group(1)
+    options = (re.search(r"(?m)^options=\(([^)]*)\)", text) or [None, ""])[1]
+    if re.fullmatch(r"\s*[\"']?any[\"']?\s*", arch) or "!debug" in options or "!strip" in options:
+        return None
+    base = re.search(r"(?m)^pkgbase=[\"']?([\w.-]+)", text)
+    return f"{base.group(1) if base else outputs(text)[0]}-debug"
+
+
 def outputs(text: str) -> list[str]:
     """The package names a recipe builds: pkgname, as a string or an array."""
     simple = dict(re.findall(r"(?m)^(_\w+)=[\"']?([\w.-]+)[\"']?\s*$", text))
@@ -34,7 +45,23 @@ class NoticeMatrix(unittest.TestCase):
         for recipe in RECIPES:
             for name in outputs(recipe.read_text()):
                 built[name] = recipe
+            if debug := debug_output(recipe.read_text()):
+                built[debug] = recipe
         self.assertEqual(sorted(built), sorted(r["package"] for r in self.rows))
+
+    def test_debug_rows_name_their_package(self):
+        names = {r["package"] for r in self.rows}
+        for row in self.rows:
+            if row["status"] == "debug":
+                base = row["package"].removesuffix("-debug")
+                self.assertIn(base, names, row["package"])
+                self.assertIn(base, row["note"], row["package"])
+
+    def test_displaylink_is_not_stripped(self):
+        # #261 b1 rests on the EULA's "without modification" (section 1.4).
+        recipe = (ROOT / "packaging" / "aur" / "displaylink" / "PKGBUILD").read_text()
+        self.assertIsNone(debug_output(recipe))
+        self.assertRegex(recipe, r"(?m)^options=\(.*!strip")
 
     def test_listed_notices_are_in_the_recipe(self):
         recipes = {}

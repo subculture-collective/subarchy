@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The origin-header sweep (#283, #261 d2), kept from drifting.
 
-LICENSES/origin-files.tsv lists every tracked file outside docs/ that names
+LICENSES/origin-files.tsv lists every tracked file outside docs/ and LICENSES/ that names
 Omarchy or a rice port, with how it stands. This fails when a file that
 names Omarchy is not listed, when a listed file is gone, when a `header`
 file's first lines lose the pointer to the full MIT notice, or when an
@@ -15,7 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LIST = ROOT / "LICENSES" / "origin-files.tsv"
 NAMES = re.compile(r"omarchy|rice port|subcult-omarchy-rice|omacom|basecamp", re.I)
-SKIP = ("docs/", "packaging/aur/", "LICENSES/", ".obsidian/", "tools/test/origin-headers-test.py")
+# docs/ only discusses Omarchy; LICENSES/ holds the notices themselves.
+SKIP = ("docs/", "LICENSES/", "tools/test/origin-headers-test.py")
 DISPOSITIONS = {"header", "attributed", "behaviour", "rice-port", "own-plugin", "reference"}
 POINTER = "LICENSES/Omarchy-MIT.txt"
 

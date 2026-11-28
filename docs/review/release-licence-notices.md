@@ -76,7 +76,9 @@ The unfinished matrix named above is now in the repository as
 `packaging/notice-matrix.tsv`. The earlier private matrix was not available
 to this change and nothing from it is copied; the repository matrix was
 rebuilt from the recipes at main `30c9436`, one row per package output. It has
-27 rows, matching the 27 non-debug outputs counted above. The issue's figure
+27 rows for the 27 non-debug outputs counted above, plus 9 `debug` rows for
+the split debug packages makepkg builds from recipes that do not turn off
+stripping (the stable database also lists them). The issue's figure
 of 33 rows is not reproduced and may count something else, such as the six
 retained texts under `LICENSES/`. Each row gives the licence, the installed
 notice paths, the source location, a status and the owner ruling that covers
@@ -119,8 +121,16 @@ notices that the install lists name, and prints the gaps it did not check. The h
 test, on main or a manual Gitea run; it was not run on Kvant, so no readback
 result is recorded here. Record the first run's output under this heading.
 
-Origin headers: `LICENSES/origin-files.tsv` lists the 61 tracked files outside
-`docs/` that name Omarchy or a rice port, each with a disposition, and
+DisplayLink: until 2026-11-28 its recipe used makepkg's defaults, so the
+published 6.4-1 had `DisplayLinkManager` stripped, which is a modification,
+and a `displaylink-debug` package beside it. The EULA (section 1.4) allows
+distribution only without modification, which #261 b1 relies on. From 6.4-2
+the recipe sets `!strip !debug` and the matrix test checks it. Removing 6.4-1
+and `displaylink-debug` from the registry is the owner's call.
+
+Origin headers: `LICENSES/origin-files.tsv` lists the 66 tracked files outside
+`docs/` and `LICENSES/` that name Omarchy or a rice port, including the
+Omarchy Obsidian theme under `.obsidian/` and three AUR recipe files, each with a disposition, and
 `tools/test/origin-headers-test.py` (in `make docs-check`) fails on an
 unlisted file or a missing pointer. Eight files carry the pointer to
 `LICENSES/Omarchy-MIT.txt`; this sweep added it to

@@ -95,7 +95,9 @@ public.
   `claude-code` stand as accepted above. The gate passes for the tag after the
   notice matrix, an installed-system notice readback and these rulings.
   `packaging/notice-matrix.tsv` is the matrix: 27 packages, 20 with notices
-  and 7 recorded gaps, none accepted. `tools/iso/install-test.py` reads the
+  and 7 recorded gaps, none accepted, plus 9 rows for split debug packages.
+  `displaylink` 6.4-1 was published stripped, which the EULA's "without
+  modification" does not allow; from 6.4-2 its recipe sets `!strip !debug`. `tools/iso/install-test.py` reads the
   notices back on an installed guest; its first result is not yet recorded.
   The origin-header sweep is `LICENSES/origin-files.tsv`, checked by
   `tools/test/origin-headers-test.py`. See [[release-licence-notices]]. This

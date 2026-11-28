@@ -69,7 +69,8 @@ def load_notice_matrix(text: str) -> list[dict[str, str]]:
     """Rows of packaging/notice-matrix.tsv: one per shipped package.
 
     `notices` holds the installed paths the package must own, separated by
-    spaces; `-` only for a row whose status is `gap`.
+    spaces; `-` only for a row whose status is `gap` or `debug` (makepkg's
+    split debug symbols of another row's package, which install no notices).
     """
     lines = [l for l in text.splitlines() if l.strip() and not l.startswith("#")]
     if not lines or tuple(lines[0].split("\t")) != NOTICE_COLUMNS:
@@ -80,8 +81,8 @@ def load_notice_matrix(text: str) -> list[dict[str, str]]:
         if len(cells) != len(NOTICE_COLUMNS):
             raise ValueError(f"notice matrix row {n}: {len(cells)} columns, want {len(NOTICE_COLUMNS)}")
         row = dict(zip(NOTICE_COLUMNS, cells))
-        if row["status"] not in ("present", "gap"):
-            raise ValueError(f"notice matrix row {n} ({row['package']}): status must be present or gap")
+        if row["status"] not in ("present", "gap", "debug"):
+            raise ValueError(f"notice matrix row {n} ({row['package']}): status must be present, gap or debug")
         paths = notice_paths(row)
         if bool(paths) != (row["status"] == "present"):
             raise ValueError(f"notice matrix row {n} ({row['package']}): paths and status disagree")

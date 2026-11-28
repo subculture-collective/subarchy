@@ -1,8 +1,10 @@
-# Origin-header sweep (#283, #261 d2): every tracked file outside docs/ that names Omarchy or a rice port, and how it stands.
+# Origin-header sweep (#283, #261 d2): every tracked file outside docs/ and LICENSES/ that names Omarchy or a rice port, and how it stands.
 # Checked by tools/test/origin-headers-test.py. A new file that names Omarchy must be added here.
 # header: the first lines point at LICENSES/Omarchy-MIT.txt. attributed: the file names Omarchy and MIT itself.
 # behaviour / rice-port / own-plugin / reference: no Omarchy text is claimed; see the note. Swept 2026-11-28 at main 30c9436.
 path	disposition	note
+.obsidian/themes/Omarchy/manifest.json	reference	The Omarchy Obsidian theme's metadata (JSON, no comments); theme.css beside it carries the notice pointer
+.obsidian/themes/Omarchy/theme.css	header	Omarchy's Obsidian theme with Subcult Ink colours; first lines point at the MIT notice
 AGENTS.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
 README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
 applications/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
@@ -41,6 +43,10 @@ internal/thermal/thermal.go	rice-port	Ported from the owner's SUBCULT rice (MIT,
 lock/MotionModel.js	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
 migrations/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
 packaging/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+packaging/aur/ttfx/PKGBUILD	reference	AUR recipe for omacom's ttfx (pkgauthor=omacom); upstream's MIT notice is its row in packaging/notice-matrix.tsv, no Omarchy text
+packaging/aur/voxtype-bin/PKGBUILD	reference	AUR recipe; stages voxtype's own Omarchy Settings plugin, no Omarchy text
+packaging/aur/voxtype-bin/voxtype-bin.install	reference	AUR install script; prints a hint when Omarchy is installed, no Omarchy text
+packaging/notice-matrix.tsv	reference	Names the omacom organisation as ttfx's upstream; no borrowed text
 packaging/subarchy/PKGBUILD	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
 shell/Commons/Motion.qml	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
 shell/Commons/MotionModel.js	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
@@ -63,4 +69,3 @@ tools/site/commands.json	reference	Names Omarchy as inspiration, counterpart or 
 tools/site/pages/home.html	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
 tools/test/package-test.sh	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
 tools/test/site-check.py	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
-packaging/notice-matrix.tsv	reference	Names the omacom organisation as ttfx's upstream; no borrowed text

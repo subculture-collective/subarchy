@@ -542,6 +542,39 @@ class DNSTrust(unittest.TestCase):
         self.assertFalse(install_test.dns_untrusted_ok(cut) or install_test.dns_trusted_ok(cut) or install_test.dns_back_ok(cut))
 
 
+class OnlineFullInstall(unittest.TestCase):
+    SNAP = "2026/11/14"
+    CONF = ("[options]\nCacheDir = /run/pkgcache\n\n[core]\nServer = https://archive.archlinux.org/repos/2026/11/14/$repo/os/$arch\n\n"
+            "[extra]\nServer = https://archive.archlinux.org/repos/2026/11/14/$repo/os/$arch\n\n"
+            "[subarchy]\nSigLevel = Optional TrustAll\nServer = file:///opt/subarchy/repo\n")
+
+    def test_archive_at_the_snapshot_passes(self):
+        self.assertTrue(install_test.online_full_ok("installing packages\n", self.CONF, self.SNAP))
+
+    def test_image_repository_fallback_fails(self):
+        self.assertFalse(install_test.online_full_ok("no mirror reachable: installing from the image's repository alone", self.CONF, self.SNAP))
+
+    def test_rolling_mirrorlist_fails(self):
+        conf = self.CONF.replace("https://archive.archlinux.org/repos/2026/11/14/$repo/os/$arch", "https://geo.mirror.pkgbuild.com/$repo/os/$arch", 1)
+        self.assertFalse(install_test.online_full_ok("", conf, self.SNAP))
+
+    def test_another_snapshot_or_none_fails(self):
+        self.assertFalse(install_test.online_full_ok("", self.CONF, "2026/11/15"))
+        self.assertFalse(install_test.online_full_ok("", self.CONF, ""))
+
+    def test_missing_extra_fails(self):
+        self.assertFalse(install_test.online_full_ok("", self.CONF.replace("[extra]", "[other]"), self.SNAP))
+
+    def test_newer_warning_fails(self):
+        warn = "warning: linux-zen: local (6.12.2-1) is newer than core (6.12.1-1)\n"
+        self.assertFalse(install_test.no_local_newer(warn))
+        self.assertTrue(install_test.no_local_newer(""))
+        self.assertTrue(install_test.no_local_newer("firefox 140.0-1 -> 140.0.1-1\n"))
+
+    def test_pacman_failure_fails(self):
+        self.assertFalse(install_test.no_local_newer("error: no usable package repositories configured.\n"))
+
+
 MATRIX = "\t".join(vmlib.NOTICE_COLUMNS) + "\n" + "".join("\t".join(r) + "\n" for r in [
     ("alpha", "MIT", "/usr/share/licenses/alpha/LICENSE /usr/share/licenses/alpha/NOTICE", "https://x", "present", "-", "-"),
     ("beta", "GPL-3.0-only", "-", "https://y", "gap", "-", "no licence text"),

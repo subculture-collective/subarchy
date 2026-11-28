@@ -16,6 +16,10 @@ installs from the full image with the guest's network off; --net installs
 from the network-install image (#329) online, with Arch packages from the
 snapshot archive and Subarchy's own from this checkout's build/repo, so
 the installed system is this commit's and not what the registry holds.
+--guided alone, with neither flag, installs from the full image online
+(#337): the installer must use the snapshot archive, not the image's
+repository, and the installed system must report no "local is newer"
+warnings against the stable channel.
 
 Usage: tools/iso/install-test.py ISO [--skip-install] [--timeout-install 2400]
        [--guided [--offline | --net]]
@@ -354,6 +358,35 @@ def guided(serial: Serial, qmp: Path, timeout: float, net: bool = False) -> str:
     return log + "\n" + screen + ("\nEXIT=0" if done else "\nEXIT=1")
 
 
+def archive_url(snapshot: str) -> str:
+    """The Server line the installer writes for Arch's repositories at a snapshot date."""
+    return f"https://archive.archlinux.org/repos/{snapshot}/$repo/os/$arch"
+
+
+def online_full_ok(log: str, pacman_conf: str, snapshot: str) -> bool:
+    """A guided online install from the full image (#337): the installer did not fall
+    back to the image's repository, and pacman's [core] and [extra] both read the archive
+    at the snapshot date, not the rolling mirrorlist."""
+    if "no mirror reachable" in log or not re.fullmatch(r"\d{4}/\d{2}/\d{2}", snapshot):
+        return False
+    servers: dict[str, list[str]] = {}
+    section = ""
+    for line in pacman_conf.splitlines():
+        line = line.strip()
+        if line.startswith("["):
+            section = line.strip("[]")
+        elif line.startswith("Server") and "=" in line:
+            servers.setdefault(section, []).append(line.split("=", 1)[1].strip())
+    return servers.get("core") == [archive_url(snapshot)] and servers.get("extra") == [archive_url(snapshot)]
+
+
+def no_local_newer(out: str) -> bool:
+    """`pacman -Sup` against a fresh sync of the stable channel on a new install:
+    pacman did not warn that an installed package is newer than the channel's
+    database, and neither the sync nor the plan failed."""
+    return "is newer than" not in out and not re.search(r"(?m)^error:", out)
+
+
 def install(iso: Path, disk: Path, vars_file: Path, timeout: float, guided_setup: bool = False, offline: bool = False,
             net: bool = False) -> bool:
     disk.unlink(missing_ok=True)
@@ -428,6 +461,14 @@ def install(iso: Path, disk: Path, vars_file: Path, timeout: float, guided_setup
             net_ok = "installing from the network" in out and "no mirror reachable" not in out
             print(f"install-test: {'ok  ' if net_ok else 'FAIL'} installer ran from the network on the network-install image")
             ok = ok and net_ok
+        if guided_setup and not offline and not net:
+            # The full image with a network: the archive at the snapshot date, which
+            # the stable channel then follows, not the rolling mirrors (#337).
+            snapshot = (serial.run("cat /usr/share/subcult/default/pacman/snapshot").strip().splitlines() or [""])[-1]
+            conf = serial.run("cat /tmp/subarchy-pacman.conf")
+            online_ok = online_full_ok(out, conf, snapshot)
+            print(f"install-test: {'ok  ' if online_ok else 'FAIL'} installer used the archive at the snapshot {snapshot}, not the image's repository")
+            ok = ok and online_ok
         print(f"install-test: installer {'finished' if ok else 'FAILED'} after {time.monotonic() - started:.0f}s")
         if not ok:
             print("\n".join(out.splitlines()[-40:]), file=sys.stderr)
@@ -681,7 +722,7 @@ def wait_for(serial: Serial, command: str, seconds: int = 60) -> str:
     )
 
 
-def boot(disk: Path, vars_file: Path) -> bool:
+def boot(disk: Path, vars_file: Path, online_full: bool = False) -> bool:
     qmp = socket_path("qmp.sock")
     cmd = qemu_command(
         vars_file, "-drive", f"file={disk},if=virtio,format=qcow2",
@@ -859,6 +900,17 @@ def boot(disk: Path, vars_file: Path) -> bool:
             "plymouth_theme": serial.run("plymouth-set-default-theme; ls /usr/share/plymouth/themes/subarchy | sort | tr '\\n' ' '; echo"),
             # Channels (ADR 0026): a new install is on stable; edge includes
             # Arch's mirrorlist; back to stable warns about newer packages.
+            # Before the channel step below, which moves to edge and back. Only
+            # after an online install from the full image (#337).
+            # `pacman -Qu` never prints that warning (it logs at debug level);
+            # only an upgrade plan does. Sync a throwaway database against the
+            # stable channel, so the system's own databases stay as they are.
+            "newer": serial.run(
+                f"d=$(mktemp -d); ln -s /var/lib/pacman/local \"$d/\";"
+                f" {sudo} pacman -Sy --dbpath \"$d\" --logfile /dev/null >/dev/null 2>&1 || echo 'error: sync failed';"
+                f" {sudo} pacman -Sup --dbpath \"$d\" --logfile /dev/null 2>&1; true",
+                timeout=180,
+            ) if online_full else "",
             "channel": serial.run(
                 "subcult channel; echo ---; sudo subcult channel set edge; subcult channel; echo ---;"
                 " grep -c 'Include = /etc/pacman.d/mirrorlist' /etc/pacman.d/subcult-mirrorlist; echo ---;"
@@ -1366,6 +1418,12 @@ finally:
     if r["failed"].strip():
         print("install-test: failed units: " + ", ".join(r["failed"].split()))
     print(f"install-test: kernel {r['kernel'].strip()}, state {state}")
+    if online_full:
+        newer = no_local_newer(r["newer"])
+        print(f"install-test: {'ok  ' if newer else 'FAIL'} an upgrade plan on the stable channel reports no \"local is newer\" warning")
+        if not newer:
+            print("install-test: pacman -Sup:\n" + r["newer"].strip())
+        checks["no local-is-newer warnings after first boot"] = newer
     return all(checks.values())
 
 
@@ -1752,7 +1810,7 @@ def main() -> int:
     if not args.skip_install and not install(args.iso, disk, vars_file, args.timeout_install, args.guided, args.offline, args.net):
         return 1
     # A failed check in one stage does not skip the others.
-    ok = boot(disk, vars_file)
+    ok = boot(disk, vars_file, args.guided and not args.offline and not args.net)
     ok = boot_snapshot(disk, vars_file) and ok
     ok = boot_secureboot(disk, vars_file) and ok
     return 0 if ok else 1

@@ -8,17 +8,23 @@
 # person installs from, and the result does not depend on a mirror answering.
 # net: the guided install from the network-install image (#329), online.
 #
-# Usage: install-test.sh [full|net]   (default full)
+# full-online: the same guided install from the full image with the guest's
+# network on (#337). It must take Arch's packages from the archive at the
+# snapshot date, not the image's repository, and the installed system must
+# show no "local is newer" warnings against the stable channel.
+#
+# Usage: install-test.sh [full|full-online|net]   (default full)
 set -euo pipefail
 
 edition=${1:-full}
 case $edition in
-  full) mode=--offline ;;
-  net) mode=--net ;;
-  *) echo "install-test: unknown image $edition (full or net)" >&2; exit 1 ;;
+  full) mode=--offline; image=full ;;
+  full-online) mode=; image=full ;;
+  net) mode=--net; image=net ;;
+  *) echo "install-test: unknown edition $edition (full, full-online or net)" >&2; exit 1 ;;
 esac
 root=$(git rev-parse --show-toplevel)
 pacman -S --noconfirm --needed qemu-img swtpm imagemagick
-isos=("$root"/build/iso/subarchy-"$edition"-*.iso)
+isos=("$root"/build/iso/subarchy-"$image"-*.iso)
 cd "$root"
-python3 tools/iso/install-test.py --guided "$mode" "${isos[0]}"
+python3 tools/iso/install-test.py --guided ${mode:+"$mode"} "${isos[0]}"

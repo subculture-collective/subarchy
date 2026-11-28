@@ -64,6 +64,7 @@ make iso ISO_EDITIONS=net   # one image only
 make iso-test               # tools/iso/boot-test.py: UEFI boot in QEMU (ISO_EDITION=net for the net image)
 make install-test-offline   # the full image, guided, network off
 make install-test-net       # the net image, guided, online
+make install-test-online    # the full image, guided, network on (#337)
 ```
 
 The boot test passes when the image reaches a root shell, `/etc/os-release`
@@ -79,8 +80,10 @@ CI builds and boots the images in `.gitea/workflows/iso.yml` on the
 `/dev/kvm` ([KVM CI runner](../docs/ci-runner.md)). On every push to
 `main`, `net` runs as the `iso-net` job of `.gitea/workflows/packages.yml`,
 after that commit's packages are published (since 2026-11-20). `iso.yml`
-runs `net` and `full` on release tags (`v*`) and on demand
-(`workflow_dispatch`). Running both on every
+runs `net`, `full` and `full-online` on release tags (`v*`) and on demand
+(`workflow_dispatch`); `full-online` (#337, 2026-11-28) builds the full
+image again and installs it with the network on, so a manual run holds the
+slot for about another 50 minutes. Running both on every
 push would hold the runner's one slot for about 100 minutes: one full run
 took 47 to 53 minutes on 2026-11-16. Pull requests are turned off on Gitea and
 are verified on GitHub (`.github/workflows/mirror-ci.yml`), which has no ISO
@@ -92,15 +95,19 @@ checkout, takes the pinned rebuilds from the signed stable registry and,
 for `full`, the install set from Subarchy's Arch snapshot, then runs
 `make iso` for that one image, prints its size and SHA-256 (and writes the
 sum beside it as `<image>.sha256`), and runs the boot test.
-`tools/ci/install-test.sh full|net` then installs from that image into a
+`tools/ci/install-test.sh full|full-online|net` then installs from that image into a
 VM disk and runs every check of `tools/iso/install-test.py` (#68). For
 `full` it is the guided, offline install, so the result comes from the
-image's own setup command, installer and repository. For `net` it is the
+image's own setup command, installer and repository. For `full-online` it
+is the same image installed with the network on: the installer must use the
+Arch Linux Archive at the snapshot date, and an upgrade plan against the
+stable channel on the new system must show no "local is newer" warning. For
+`net` it is the
 guided install online: Arch packages from the snapshot archive, and
 Subarchy's own from the checkout's `build/repo` (`--repo`), so the
 installed system is this commit's rather than whatever the registry holds
 when the job runs. A failed check fails the job; the serial logs,
-screendumps and sums are kept in the `iso-logs-net` or `iso-logs-full`
-artifact either way. A run started by hand keeps each image and its sum as
+screendumps and sums are kept in the `iso-logs-net`, `iso-logs-full` or
+`iso-logs-full-online` artifact either way. A run started by hand keeps each image and its sum as
 `subarchy-iso-net` and `subarchy-iso-full` for 2 days. Other runs do not:
 the full image's upload held the runner's only job slot for 45 minutes.

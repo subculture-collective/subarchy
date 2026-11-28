@@ -17,6 +17,7 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 
 	"git.subcult.tv/subculture-collective/subarchy/internal/atomicfile"
 	"git.subcult.tv/subculture-collective/subarchy/internal/dispatch"
@@ -29,8 +30,8 @@ var routes = []dispatch.Described{
 		Args:    "[--yes] [--no-snapshot] [--dry-run]", RequiresSudo: true,
 		Examples: []string{"subcult update", "subcult update --dry-run"}}},
 	{Words: []string{"update", "check"}, Metadata: dispatch.Metadata{
-		Summary: "Count available package updates without installing them",
-		Args:    "[--quiet]", Examples: []string{"subcult update check"}}},
+		Summary: "Count available package updates without installing them; retries a failed fetch twice, and with --state keeps the last count, marks it stale and exits 3",
+		Args:    "[--quiet] [--state]", Examples: []string{"subcult update check"}}},
 	{Words: []string{"update", "migrate"}, Metadata: dispatch.Metadata{
 		Summary: "Run pending migrations, or list them with --pending",
 		Args:    "[--pending | --mark-all]", Examples: []string{"subcult update migrate --pending"}}},
@@ -50,6 +51,26 @@ type app struct {
 	euid           int
 	procDir        string // /proc, for the services step
 	stateDir       func() (string, error)
+	sleep          func(context.Context, time.Duration) error // injectable for tests
+}
+
+// checkBackoff is the wait before each retry of a failed fetch: three
+// attempts, at most 20 s of waiting in total.
+var checkBackoff = []time.Duration{5 * time.Second, 15 * time.Second}
+
+// exitStale is the status of a --state check whose fetch failed every time.
+// The last count stays in place and the unit treats it as success.
+const exitStale = 3
+
+func sleepCtx(ctx context.Context, d time.Duration) error {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-t.C:
+		return nil
+	}
 }
 
 func main() {
@@ -62,6 +83,7 @@ func main() {
 		euid:       os.Geteuid(),
 		procDir:    "/proc",
 		stateDir:   stateDir,
+		sleep:      sleepCtx,
 	}
 	os.Exit(a.main(ctx, os.Args[1:]))
 }
@@ -100,7 +122,7 @@ func (a *app) main(ctx context.Context, args []string) int {
 	}
 	switch sub {
 	case "check":
-		return a.check(ctx, flags["--quiet"] || flags["-q"], flags["--state"])
+		return a.check(ctx, flags["--quiet"] || flags["-q"], flags["--state"], len(checkBackoff)+1)
 	case "migrate":
 		return a.migrate(ctx, flags["--pending"], flags["--mark-all"])
 	}
@@ -176,7 +198,8 @@ func (a *app) update(ctx context.Context, yes, noSnapshot, dryRun bool) int {
 	// of leaving yesterday's value visible until the randomized daily check.
 	if !dryRun && a.runner.Has("checkupdates") {
 		fmt.Fprintln(a.stdout, ">> refreshing the update indicator")
-		if code := a.check(ctx, false, true); code == 1 {
+		// One attempt: a person is waiting, and the daily timer retries.
+		if code := a.check(ctx, false, true, 1); code == 1 || code == exitStale {
 			fmt.Fprintln(a.stdout, "warning: the update indicator could not be refreshed.")
 		}
 	}
@@ -242,15 +265,73 @@ func (a *app) writeState(n int) error {
 	return atomicfile.Write(filepath.Join(dir, "update-count"), []byte(strconv.Itoa(n)+"\n"), 0o644)
 }
 
+// staleMarker sits next to update-count while the count is out of date.
+// Its contents are "<RFC 3339 time of the last failure> <reason>".
+const staleMarker = "update-stale"
+
+func (a *app) setStale(stale bool) error {
+	dir, err := a.stateDir()
+	if err != nil {
+		return err
+	}
+	path := filepath.Join(dir, staleMarker)
+	if !stale {
+		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		return nil
+	}
+	return atomicfile.Write(path, []byte(time.Now().UTC().Format(time.RFC3339)+" checkupdates failed\n"), 0o644)
+}
+
+// fetch runs checkupdates, retrying real fetch errors (exit 1) up to
+// attempts times with backoff. Exit 2 means no updates and is not retried.
+// Every failed attempt is logged to stderr, quiet or not.
+func (a *app) fetch(ctx context.Context, attempts int) (out string, used int, err error) {
+	for used = 1; ; used++ {
+		out, err = a.runner.Output(ctx, "checkupdates", "--nocolor")
+		var exit *exec.ExitError
+		if err == nil || (errors.As(err, &exit) && exit.ExitCode() == 2) {
+			return out, used, err
+		}
+		fmt.Fprintf(a.stderr, "update check: attempt %d of %d failed: %v\n", used, attempts, err)
+		if used >= attempts || ctx.Err() != nil {
+			return out, used, err
+		}
+		if a.sleep(ctx, checkBackoff[min(used-1, len(checkBackoff)-1)]) != nil {
+			return out, used, err
+		}
+	}
+}
+
 // check prints the number of available updates. Exit 0 when there are
 // updates, 2 when there are none (checkupdates' convention), 1 on error.
-func (a *app) check(ctx context.Context, quiet, state bool) int {
+// With state, a fetch that fails every attempt leaves the last count alone,
+// marks it stale and exits exitStale.
+func (a *app) check(ctx context.Context, quiet, state bool, attempts int) int {
 	if !a.runner.Has("checkupdates") {
 		return a.fail(errors.New("checkupdates not found (pacman-contrib)"))
 	}
-	out, err := a.runner.Output(ctx, "checkupdates", "--nocolor")
+	out, used, err := a.fetch(ctx, attempts)
 	var exit *exec.ExitError
-	if errors.As(err, &exit) && exit.ExitCode() == 2 {
+	noUpdates := errors.As(err, &exit) && exit.ExitCode() == 2
+	if err != nil && !noUpdates {
+		if state && ctx.Err() == nil {
+			fmt.Fprintf(a.stderr, "update check: giving up after %d attempt(s); keeping the last count, marked stale\n", used)
+			if serr := a.setStale(true); serr != nil {
+				return a.fail(serr)
+			}
+			return exitStale
+		}
+		return a.fail(fmt.Errorf("checkupdates: %w", err))
+	}
+	fmt.Fprintf(a.stderr, "update check: ok after %d attempt(s)\n", used)
+	if state {
+		if serr := a.setStale(false); serr != nil {
+			return a.fail(serr)
+		}
+	}
+	if noUpdates {
 		if state {
 			if err := a.writeState(0); err != nil {
 				return a.fail(err)
@@ -260,9 +341,6 @@ func (a *app) check(ctx context.Context, quiet, state bool) int {
 			fmt.Fprintln(a.stdout, "0 updates")
 		}
 		return 2
-	}
-	if err != nil {
-		return a.fail(fmt.Errorf("checkupdates: %w", err))
 	}
 	n := 0
 	for _, line := range strings.Split(out, "\n") {

@@ -113,3 +113,33 @@ func TestCheckStopsWaitingOnCancel(t *testing.T) {
 		t.Errorf("exit %d, calls %d", code, f.calls)
 	}
 }
+
+func TestCheckKeepsFirstFailureTimeAndFailsAfterLimit(t *testing.T) {
+	f := &flakyFetcher{script: []error{exitWith("1")}}
+	a, _, _, dir := newRetryApp(t, f)
+	marker := filepath.Join(dir, staleMarker)
+
+	// A recent first failure: still an outage, and its time is kept.
+	recent := time.Now().UTC().Add(-time.Hour).Format(time.RFC3339)
+	if err := os.WriteFile(marker, []byte(recent+" checkupdates failed\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code := a.main(context.Background(), []string{"check", "--state", "-q"}); code != exitStale {
+		t.Fatalf("recent failure: exit %d, want %d", code, exitStale)
+	}
+	if got, _ := os.ReadFile(marker); !strings.HasPrefix(string(got), recent+" ") {
+		t.Errorf("first failure time not kept: %q", got)
+	}
+
+	// Failing for longer than staleLimit: a plain error, so the unit fails.
+	old := time.Now().UTC().Add(-staleLimit - time.Hour).Format(time.RFC3339)
+	if err := os.WriteFile(marker, []byte(old+" checkupdates failed\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code := a.main(context.Background(), []string{"check", "--state", "-q"}); code != 1 {
+		t.Errorf("old failure: exit %d, want 1", code)
+	}
+	if _, err := os.Stat(marker); err != nil {
+		t.Errorf("marker removed after a failed check: %v", err)
+	}
+}

@@ -859,8 +859,8 @@
   {
    "route": "subcult update check",
    "group": "update",
-   "args": "[--quiet]",
-   "summary": "Count available package updates without installing them",
+   "args": "[--quiet] [--state]",
+   "summary": "Count available package updates without installing them, retrying a failed fetch",
    "examples": [
     "subcult update check"
    ],

@@ -1225,7 +1225,7 @@ finally:
         "repository key trusted (subarchy-keyring)": r["keyring"].strip().splitlines()[-1:] == ["1"],
         "no unsigned repository database left behind": r["pacman_db"].strip().splitlines()[-1:] == ["0"],
         "daily update check timer and count": r["update_timer"].splitlines()[0:1] == ["1"]
-        and update_check_ok(r["update_timer"], r["update_retries"]),
+        and r["update_timer"].strip().splitlines()[-1].isdigit(),
         "power profile service (no battery: unchanged)": r["power_auto"].splitlines()[0:1] == ["success"]
         and "no system battery" in r["power_auto"],
         "powerprofilesctl Python bindings available without a battery": "POWER_CLI_EXIT=0" in r["power_cli"],
@@ -1333,8 +1333,7 @@ finally:
         print(f"install-test: {'ok  ' if ok else 'FAIL'} {name}")
     if not {"SWITCHED_GLOBAL", "SWITCHED_IPC"} <= set(r["altswitch"].splitlines()):
         print("install-test: Alt-Tab:\n" + r["altswitch"].strip())
-    retries = [line for line in r["update_retries"].splitlines() if line.startswith("update check:")]
-    print(f"install-test: update check attempts: {update_check_attempts(r['update_retries'])} (retries before the result; {len(retries)} log lines)")
+    print(f"install-test: update check attempts: {update_check_attempts(r['update_retries'])}")
     if not checks["daily update check timer and count"]:
         print("install-test: update check:\n" + r["update_timer"].strip() + "\n" + r["update_retries"].strip())
     if not app_colours_ok(r["app_colours"]):
@@ -1697,18 +1696,6 @@ def update_check_attempts(journal: str) -> str:
     """Attempts the last update check used, from its journal lines (#343)."""
     found = re.findall(r"update check: (?:ok|giving up) after (\d+) attempt", journal)
     return found[-1] if found else "unknown"
-
-
-def update_check_ok(count_out: str, journal: str) -> bool:
-    """The check wrote a count; or, if the registry stayed down through every
-    retry, it kept the last result, marked it stale and the unit still
-    succeeded (a fresh install has no last count to read)."""
-    lines = count_out.strip().splitlines()
-    if lines[:1] != ["1"]:
-        return False
-    if lines[-1].isdigit():
-        return True
-    return "STALE" in journal.splitlines() and journal.splitlines()[:1] == ["success"]
 
 
 def channel_ok(out: str) -> bool:

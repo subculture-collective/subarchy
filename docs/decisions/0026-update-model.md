@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 26
 created: 2026-11-06
-updated: 2026-11-20
+updated: 2026-11-28
 tags: [decision, adr, packages, updates]
 aliases: [ADR 0026, P3, Update model, Channels]
 ---
@@ -151,8 +151,10 @@ delays stable updates rather than breaking them.
   (exit 1) twice, after 5 s and 15 s, and logs each failed attempt to the
   journal (#343). If every attempt fails, `subcult update check --state`
   keeps the last count, writes `~/.local/state/subcult/update-stale`
-  (time and reason) and exits 3, which the unit accepts; the next good
-  check removes the marker. The bar does not read the marker yet. The
-  refresh after `subcult update` tries once, since a person is waiting.
+  (time of the first failure and reason) and exits 3, which the unit
+  accepts; the next good check removes the marker. Checks that keep failing
+  for three days exit 1, so the unit shows as failed. The bar does not read
+  the marker yet. The refresh after `subcult update` tries once, since a
+  person is waiting.
 
 Related: [[decision-map|Decision map]] · [[0025-package-repository|ADR 0025]] · [[0011-snapshots|ADR 0011]]

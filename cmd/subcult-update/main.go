@@ -30,7 +30,7 @@ var routes = []dispatch.Described{
 		Args:    "[--yes] [--no-snapshot] [--dry-run]", RequiresSudo: true,
 		Examples: []string{"subcult update", "subcult update --dry-run"}}},
 	{Words: []string{"update", "check"}, Metadata: dispatch.Metadata{
-		Summary: "Count available package updates without installing them; retries a failed fetch twice, and with --state keeps the last count, marks it stale and exits 3",
+		Summary: "Count available package updates without installing them, retrying a failed fetch",
 		Args:    "[--quiet] [--state]", Examples: []string{"subcult update check"}}},
 	{Words: []string{"update", "migrate"}, Metadata: dispatch.Metadata{
 		Summary: "Run pending migrations, or list them with --pending",
@@ -61,6 +61,10 @@ var checkBackoff = []time.Duration{5 * time.Second, 15 * time.Second}
 // exitStale is the status of a --state check whose fetch failed every time.
 // The last count stays in place and the unit treats it as success.
 const exitStale = 3
+
+// staleLimit is how long failed checks count as an outage. After that the
+// check reports an error, so a check that never works shows as a failed unit.
+const staleLimit = 72 * time.Hour
 
 func sleepCtx(ctx context.Context, d time.Duration) error {
 	t := time.NewTimer(d)
@@ -266,22 +270,37 @@ func (a *app) writeState(n int) error {
 }
 
 // staleMarker sits next to update-count while the count is out of date.
-// Its contents are "<RFC 3339 time of the last failure> <reason>".
+// Its contents are "<RFC 3339 time of the first failure> <reason>".
 const staleMarker = "update-stale"
 
-func (a *app) setStale(stale bool) error {
+func (a *app) clearStale() error {
 	dir, err := a.stateDir()
 	if err != nil {
 		return err
 	}
-	path := filepath.Join(dir, staleMarker)
-	if !stale {
-		if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
-			return err
-		}
-		return nil
+	if err := os.Remove(filepath.Join(dir, staleMarker)); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
 	}
-	return atomicfile.Write(path, []byte(time.Now().UTC().Format(time.RFC3339)+" checkupdates failed\n"), 0o644)
+	return nil
+}
+
+// markStale writes the marker, keeping the first failure's time if one is
+// already recorded, and returns that time.
+func (a *app) markStale() (time.Time, error) {
+	dir, err := a.stateDir()
+	if err != nil {
+		return time.Time{}, err
+	}
+	path := filepath.Join(dir, staleMarker)
+	if b, err := os.ReadFile(path); err == nil {
+		if f := strings.Fields(string(b)); len(f) > 0 {
+			if since, err := time.Parse(time.RFC3339, f[0]); err == nil {
+				return since, nil
+			}
+		}
+	}
+	now := time.Now().UTC()
+	return now, atomicfile.Write(path, []byte(now.Format(time.RFC3339)+" checkupdates failed\n"), 0o644)
 }
 
 // fetch runs checkupdates, retrying real fetch errors (exit 1) up to
@@ -318,16 +337,22 @@ func (a *app) check(ctx context.Context, quiet, state bool, attempts int) int {
 	if err != nil && !noUpdates {
 		if state && ctx.Err() == nil {
 			fmt.Fprintf(a.stderr, "update check: giving up after %d attempt(s); keeping the last count, marked stale\n", used)
-			if serr := a.setStale(true); serr != nil {
+			since, serr := a.markStale()
+			if serr != nil {
 				return a.fail(serr)
+			}
+			if time.Since(since) > staleLimit {
+				return a.fail(fmt.Errorf("checkupdates has failed since %s: %w", since.Format(time.RFC3339), err))
 			}
 			return exitStale
 		}
 		return a.fail(fmt.Errorf("checkupdates: %w", err))
 	}
-	fmt.Fprintf(a.stderr, "update check: ok after %d attempt(s)\n", used)
+	if quiet || used > 1 {
+		fmt.Fprintf(a.stderr, "update check: ok after %d attempt(s)\n", used)
+	}
 	if state {
-		if serr := a.setStale(false); serr != nil {
+		if serr := a.clearStale(); serr != nil {
 			return a.fail(serr)
 		}
 	}

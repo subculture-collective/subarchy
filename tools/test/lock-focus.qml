@@ -91,6 +91,24 @@ ShellRoot {
         test.phase++
         break
       case 4:
+        // Past 16 characters the bullets stop; a "+N" at the field's right
+        // edge counts the rest, clear of the bullets, and hides while the
+        // password is checked (#352).
+        view.lockState = Model.initial()
+        var over = keys.findChild(view, "lockOverflow")
+        var bullets = keys.findChild(view, "lockBullets")
+        for (var i = 0; i < 16; i++) keys.keyClick(Qt.Key_A)
+        test.check(view.lockState.password.length === 16, "sixteen keys did not all register")
+        test.check(!over.visible, "the overflow sign shows at 16 characters")
+        for (var j = 0; j < 4; j++) keys.keyClick(Qt.Key_A)
+        test.check(view.lockState.password.length === 20, "keys past 16 did not register")
+        test.check(over.visible && over.text === "+4", "no +4 after 20 characters: " + over.text)
+        test.check(over.x >= bullets.x + bullets.width, "the overflow sign overlaps the bullets")
+        view.lockState = Object.assign({}, view.lockState, {checking: true})
+        test.check(!over.visible, "the overflow sign shows while checking")
+        test.phase++
+        break
+      case 5:
         // The still shows in place of the loop, never under it, where it
         // flashed before the first decoded frame.
         view.lockState = Model.initial()
@@ -101,12 +119,12 @@ ShellRoot {
         test.check(!keys.findChild(view, "lockStill").visible, "the still shows under the loop")
         test.phase++
         break
-      case 5:
+      case 6:
         // A loop that cannot play leaves the still.
         view.video = "file:///nonexistent/loop.webm"
         test.phase++
         break
-      case 6:
+      case 7:
         if (!keys.findChild(view, "lockStill").visible) return
         console.log("PASS: lock focus")
         Qt.quit()

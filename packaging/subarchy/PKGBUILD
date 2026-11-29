@@ -17,7 +17,7 @@ depends=('bash' 'glibc' 'pam' 'pacman-contrib' 'fakeroot' 'hypridle' 'python-pyt
 makedepends=('go' 'git' 'librsvg' 'imagemagick' 'xorg-xcursorgen' 'hyprcursor' 'ttf-dejavu' 'ttf-jetbrains-mono-nerd')
 optdepends=('fprintd: fingerprint unlock on the lock screen (subcult setup fingerprint)')
 options=('!debug')
-backup=(etc/xdg/gtk-3.0/settings.ini etc/xdg/gtk-4.0/settings.ini etc/xdg/kdeglobals etc/chromium/policies/managed/color.json etc/xdg/kitty/kitty.conf etc/xdg/kitty/subcult-ink.conf etc/pam.d/subcult-lock etc/pam.d/subcult-lock-fingerprint)
+backup=(etc/xdg/gtk-3.0/settings.ini etc/xdg/gtk-4.0/settings.ini etc/xdg/kdeglobals etc/xdg/mimeapps.list etc/chromium/policies/managed/color.json etc/xdg/kitty/kitty.conf etc/xdg/kitty/subcult-ink.conf etc/pam.d/subcult-lock etc/pam.d/subcult-lock-fingerprint)
 
 # Which build this is; tools/ci/set-core-version.sh sets it in CI: the tag
 # (v$pkgver) for a release, dev.<commits>.g<commit> for a main build. "dev"
@@ -207,6 +207,10 @@ package() {
   # `pult apply` writes the user's (ADR 0037).
   install -Dm644 "$root/default/kde/kdeglobals" "$pkgdir/etc/xdg/kdeglobals"
   install -Dm644 "$root/default/kde/Pult.colors" "$pkgdir/usr/share/color-schemes/Pult.colors"
+  # Default apps for every user (#353): generated from the catalogue's
+  # default_for roles; ~/.config/mimeapps.list, which `subcult app default`
+  # writes through xdg-mime, comes first and overrides it.
+  install -Dm644 "$root/default/mimeapps.list" "$pkgdir/etc/xdg/mimeapps.list"
   install -Dm644 "$root/default/kitty/kitty.conf" "$pkgdir/etc/xdg/kitty/kitty.conf"
   install -Dm644 "$root/default/kitty/subcult-ink.conf" "$pkgdir/etc/xdg/kitty/subcult-ink.conf"
   install -Dm644 "$root/default/nvim/colors/subcult-ink.lua" "$pkgdir/usr/share/nvim/site/colors/subcult-ink.lua"

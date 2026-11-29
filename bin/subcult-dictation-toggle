@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# subcult:summary=Start or stop dictation, starting voxtype's daemon on first use
+# subcult:examples=subcult dictation toggle
+# subcult:silent=true
+#
+# Alt+Space (ADR 0056). voxtype's user service is not enabled at login: the
+# speech model's memory is a standing cost, so the first press starts the
+# service and the key then toggles dictation (`voxtype record toggle`).
+# The service is voxtype.service, from the voxtype-bin package. The package
+# ships no model (ADR 0053); with none downloaded the key says how to get
+# one instead of starting a daemon that cannot transcribe.
+#
+# Checked against the pinned upstream source (1.2.1): models live in
+# $XDG_DATA_HOME/voxtype/models (src/config/root.rs), and `voxtype status`
+# prints the daemon's raw state, "idle" once the model is loaded
+# (src/app/status.rs). Any entry in the folder but a cache marker counts as
+# a model. The toggle waits for "idle" rather than sending SIGUSR1 to a
+# daemon that may not handle it yet.
+set -euo pipefail
+
+models=${XDG_DATA_HOME:-$HOME/.local/share}/voxtype/models
+
+has_model() {
+  local f
+  for f in "$models"/*; do
+    [[ -e $f && ${f##*/} != CACHEDIR.TAG ]] && return 0
+  done
+  return 1
+}
+
+# A running daemon already has whatever engine its config names (a local
+# model, a remote endpoint or a cloud engine), so only a first start checks
+# for a downloaded model, and only when the config does not select remote
+# transcription.
+uses_remote() {
+  local conf=${XDG_CONFIG_HOME:-$HOME/.config}/voxtype/config.toml
+  [[ -f $conf ]] && grep -Eq '^[[:space:]]*mode[[:space:]]*=[[:space:]]*"remote"' "$conf"
+}
+
+if ! systemctl --user is-active --quiet voxtype.service; then
+  if ! has_model && ! uses_remote; then
+    notify-send -a Dictation -u normal "Dictation needs a speech model" \
+      "Run voxtype setup model in a terminal, pick one, then press Alt+Space again."
+    exit 0
+  fi
+  systemctl --user start voxtype.service
+  notify-send -a Dictation -u low "Starting dictation" "Loading the speech model; press Alt+Space again if it does not start."
+  # The daemon loads the model before it reports idle; upstream waits up to
+  # 180 s for the same signal. Stop early if the service fails.
+  ready=
+  for ((i = 0; i < 360; i++)); do
+    if [[ $(voxtype status 2>/dev/null || true) == *idle* ]]; then
+      ready=1
+      break
+    fi
+    systemctl --user is-active --quiet voxtype.service || break
+    sleep 0.5
+  done
+  if [[ -z $ready ]]; then
+    notify-send -a Dictation -u critical "Dictation did not start" \
+      "Check systemctl --user status voxtype, then press Alt+Space again."
+    exit 1
+  fi
+fi
+
+exec voxtype record toggle

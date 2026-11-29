@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Install · Subarchy docs</title>
-<meta name="description" content="Download the Subarchy ISO, write it to a USB stick, run the guided installer, then turn on Secure Boot and TPM unlock.">
+<meta name="description" content="No image is published yet. How the first release's files will be checked, then writing the ISO to a USB stick, the guided installer, Secure Boot and TPM unlock.">
 <link rel="canonical" href="https://subarchy.subcult.tv/docs/install/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Install · Subarchy docs">
-<meta property="og:description" content="Download the Subarchy ISO, write it to a USB stick, run the guided installer, then turn on Secure Boot and TPM unlock.">
+<meta property="og:description" content="No image is published yet. How the first release's files will be checked, then writing the ISO to a USB stick, the guided installer, Secure Boot and TPM unlock.">
 <meta property="og:url" content="https://subarchy.subcult.tv/docs/install/">
 <meta property="og:image" content="https://subarchy.subcult.tv/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -40,7 +40,8 @@
 <main id="main">
 <p class="crumbs"><a href="/docs/">Docs</a> / Install</p>
 <h1>Install</h1>
-<p class="lede">Download the ISO, write it to a USB stick, boot it and answer the installer. The image carries its own packages, so <strong>the install needs no network</strong>.</p>
+<div class="callout warning"><p class="ct" data-mark="&#9888;">No image is published yet</p><p>There is no ISO to download and no release. To try Subarchy now, build the ISO yourself: see <a class="wl" href="/docs/developers/#iso">Build the ISO yourself</a>. The steps below describe the first release and also apply to the full image you build, <code>subarchy-full-<var>date</var>-x86_64.iso</code>. The build also makes a net image, <code>subarchy-net-<var>date</var>-x86_64.iso</code>, which carries no packages and needs a network connection for the whole install.</p></div>
+<p class="lede">Get an ISO, write it to a USB stick, boot it and answer the installer. The image carries its own packages, so <strong>the install needs no network</strong>.</p>
 
 <h2 id="requirements">Requirements</h2>
 <div class="scroll"><table><caption class="sr">What you need</caption><tbody>
@@ -51,9 +52,17 @@
 </tbody></table></div>
 
 <h2 id="download">Download</h2>
-<p>Get the newest <code>subarchy-<var>version</var>-x86_64.iso</code> and its <code>SHA256SUMS</code> file from the <a href="https://github.com/subculture-collective/subarchy/releases" target="_blank" rel="noopener">releases page<span class="sr"> (opens in a new tab)</span></a>. In the folder you saved them to, check the image:</p>
+<p><strong>Nothing is published yet.</strong> The storage for the image does not exist, so there is no link on this page. This is what the first release will provide:</p>
+<ul class="plain">
+<li><code>subarchy-0.0.0-x86_64.iso</code>, the full image, served from object storage.</li>
+<li><code>subarchy-0.0.0-net-x86_64.iso</code>, the smaller net image, on the GitHub release.</li>
+<li><code>SHA256SUMS</code>, its detached signature and the public signing key, on the GitHub release.</li>
+<li>The signing key's fingerprint, in the release notes.</li>
+</ul>
+<p>Subarchy is built for and tested on one laptop. Most of its hardware fixes have not run on a real machine; the release notes list which have.</p>
+<p>With those files in one folder, you will check the image like this. The commands are untested against a real release.</p>
 <div class="cmd"><code>sha256sum -c SHA256SUMS --ignore-missing</code></div>
-<p>It should print the file name and <code>OK</code>. Anything else means a damaged download: fetch it again.</p>
+<p>It should print the file name and <code>OK</code>. Anything else means a damaged download: fetch it again. Check the signature on <code>SHA256SUMS</code> with the published public key before you trust it.</p>
 
 <h2 id="usb">Write the USB stick</h2>
 <p>On Linux, find the stick with <code>lsblk</code>, then write the image to the whole device, not a partition:</p>
@@ -99,6 +108,7 @@
 </ul>
 
 <h2 id="secure-boot">Secure Boot and TPM unlock</h2>
+<div class="callout note"><p class="ct" data-mark="&#9632;">Not yet tested on hardware</p><p>Both are opt-in. The steps pass in the VM install test, but they have not been run on a real machine yet, so key custody and firmware recovery on your hardware are untested.</p></div>
 <p>Both are optional. <a class="wl" href="/docs/glossary/#secure-boot">Secure Boot</a> uses keys made on your machine; <a class="wl" href="/docs/glossary/#tpm">TPM</a> unlock then replaces the typed disk passphrase. TPM unlock needs Secure Boot on, because it trusts the boot only while the Secure Boot keys are unchanged.</p>
 <ol class="steps">
 <li><p><strong>Put the firmware in setup mode.</strong> In its Secure Boot settings, choose <q>Reset to setup mode</q> or <q>Clear keys</q>, and leave Secure Boot itself off.</p></li>

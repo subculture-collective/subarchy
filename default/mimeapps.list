@@ -1,0 +1,45 @@
+# Generated from default/apps.toml (default_for) by the Mimeapps test in
+# internal/apps; regenerate with SUBARCHY_UPDATE=1 go test ./internal/apps.
+# A user's ~/.config/mimeapps.list overrides this file.
+[Default Applications]
+# archive: ark
+application/zip=org.kde.ark.desktop;
+application/x-tar=org.kde.ark.desktop;
+application/x-compressed-tar=org.kde.ark.desktop;
+application/x-xz-compressed-tar=org.kde.ark.desktop;
+application/zstd=org.kde.ark.desktop;
+application/x-7z-compressed=org.kde.ark.desktop;
+application/vnd.rar=org.kde.ark.desktop;
+# browser: zen left out until zen-browser-bin is in an install list
+# editor: neovim
+text/plain=nvim.desktop;
+text/markdown=nvim.desktop;
+text/x-shellscript=nvim.desktop;
+application/json=nvim.desktop;
+application/toml=nvim.desktop;
+application/x-yaml=nvim.desktop;
+# file-manager: dolphin
+inode/directory=org.kde.dolphin.desktop;
+# image-viewer: swayimg
+image/png=swayimg.desktop;
+image/jpeg=swayimg.desktop;
+image/gif=swayimg.desktop;
+image/webp=swayimg.desktop;
+image/avif=swayimg.desktop;
+image/bmp=swayimg.desktop;
+image/tiff=swayimg.desktop;
+# mail: proton-mail
+x-scheme-handler/mailto=proton-mail.desktop;
+# media-player: vlc
+video/mp4=vlc.desktop;
+video/x-matroska=vlc.desktop;
+video/webm=vlc.desktop;
+video/quicktime=vlc.desktop;
+video/x-msvideo=vlc.desktop;
+audio/mpeg=vlc.desktop;
+audio/flac=vlc.desktop;
+audio/ogg=vlc.desktop;
+audio/x-wav=vlc.desktop;
+audio/mp4=vlc.desktop;
+# pdf-viewer: okular
+application/pdf=org.kde.okular.desktop;

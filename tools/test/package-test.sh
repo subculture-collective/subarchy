@@ -79,7 +79,7 @@ done
 
 # Look layer (shell and look design): GTK, KDE, Chromium, kitty and Neovim defaults.
 for path in usr/share/glib-2.0/schemas/90-subarchy.gschema.override etc/xdg/gtk-3.0/settings.ini \
-  etc/xdg/gtk-4.0/settings.ini etc/xdg/kdeglobals usr/share/color-schemes/Pult.colors \
+  etc/xdg/gtk-4.0/settings.ini etc/xdg/kdeglobals etc/xdg/mimeapps.list usr/share/color-schemes/Pult.colors \
   etc/chromium/policies/managed/color.json \
   etc/xdg/kitty/kitty.conf etc/xdg/kitty/subcult-ink.conf \
   usr/share/nvim/site/colors/subcult-ink.lua usr/share/nvim/site/colors/subcult.lua \

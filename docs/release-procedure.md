@@ -87,12 +87,19 @@ and the public key; object storage carries the full image with
    ```
 
    Copy `SHA256SUMS.asc` back to the release directory.
-5. **Upload the full image to object storage** (next section).
-6. **Create the GitHub release** for tag `v0.0.0` and attach
+5. **Promote the release commit to stable** before anything is published:
+   the net image installs from stable, and the snapshot timer is paused
+   until the tag, so nothing else moves it. Start `promote.yml` with
+   `commit=v0.0.0` ([[package-publishing#Promotion to stable]]) and check
+   that stable's database lists core `0.0.0-<count of the release commit>`.
+   Stable then serves main's build of that commit; the tag's own build
+   (`.1`) stays unpublished (#364).
+6. **Upload the full image to object storage** (next section).
+7. **Create the GitHub release** for tag `v0.0.0` and attach
    `subarchy-0.0.0-net-x86_64.iso`, `SHA256SUMS`, `SHA256SUMS.asc` and
    `subarchy-release.asc`. Put the key fingerprint, the ISO sizes and the
    download addresses in the release notes ([[release-notes-0.0.0]]).
-7. **Check from outside.** On a machine that has only the public key, download
+8. **Check from outside.** On a machine that has only the public key, download
    the files by their public URLs and run:
 
    ```sh
@@ -157,8 +164,8 @@ The bucket must serve these objects publicly for reading and for nothing
 else: no public listing, no public write. Do not overwrite an object after
 release; a corrected image is a new version directory.
 
-Then run step 7 against the public URLs. If the host sits behind a proxy
-that rewrites content, the hash check in step 7 catches it.
+Then run step 8 against the public URLs. If the host sits behind a proxy
+that rewrites content, the hash check in step 8 catches it.
 
 ## What was checked
 

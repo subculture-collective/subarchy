@@ -39,6 +39,15 @@ if [[ ${SUBARCHY_SNAPSHOT_DRY:-0} != 1 ]]; then
     echo "advance-snapshot: started the stable promotion (promote.yml) on Gitea"
   else
     echo "advance-snapshot: could not start promote.yml on Gitea (${answer:-no answer}); start it by hand (docs/package-publishing.md)" >&2
+    # Stable stops moving without it, Arch security fixes included, so say so
+    # where the owner looks, as a failed snapshot test does below.
+    note="\`tools/ci/advance-snapshot.sh\` could not start \`promote.yml\` on Gitea ($(date -u +%Y-%m-%dT%H:%MZ)): \`${answer:-no answer}\`. Stable is not promoted this week. Start it by hand (docs/package-publishing.md) and check the \`subcult-agent\` tea login on Kvant."
+    open=$(gh issue list --repo "$repo" --state open --search '"Stable promotion did not start" in:title' --json number --jq '.[0].number // empty' || true)
+    if [[ -n $open ]]; then
+      gh issue comment "$open" --repo "$repo" --body "$note" >/dev/null || true
+    else
+      gh issue create --repo "$repo" --title "Stable promotion did not start" --body "$note" >/dev/null || true
+    fi
   fi
 fi
 

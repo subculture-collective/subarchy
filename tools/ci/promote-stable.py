@@ -29,6 +29,7 @@ old when the next promotion looks at it.
 """
 
 from datetime import datetime
+import contextlib
 import hashlib
 import http.client
 import importlib.util
@@ -262,8 +263,12 @@ def copy(release, names, work, token):
     # is on, so until every other file is there, stable stays on the last one.
     uploads.sort(key=lambda path: path.name in cores)
     listed = publisher.published("stable")
-    for path in uploads:
-        publisher.publish(path, "stable", token, listed)
+    # publish() reports progress on stdout; keep that off this command's
+    # stdout, which carries only the name=version targets the workflow's last
+    # step hands to pacman.
+    with contextlib.redirect_stdout(sys.stderr):
+        for path in uploads:
+            publisher.publish(path, "stable", token, listed)
 
     stable = entries("stable")
     for name, (pkgname, version) in packages.items():

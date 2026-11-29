@@ -196,6 +196,9 @@ class Copy(unittest.TestCase):
         self.temp.cleanup()
 
     def copy(self, names=(CORE, YAY, PULT), release=660, after=None):
+        return self._copy_with(names, release, after)
+
+    def _copy_with(self, names=(CORE, YAY, PULT), release=660, after=None, publish=None):
         def fetch(channel, name, dest):
             self.assertEqual(channel, "edge")
             if name not in CONTENT:
@@ -205,9 +208,10 @@ class Copy(unittest.TestCase):
         reads = iter(self.stable + [after if after is not None else listing(CORE, YAY, PULT)])
         def entries(channel):
             return self.edge if channel == "edge" else next(reads)
-        def publish(path, channel, token, listed):
+        def default_publish(path, channel, token, listed):
             self.assertEqual((channel, token), ("stable", "package-token"))
             self.uploads.append(path.name)
+        publish = publish or default_publish
         with patch.object(promote, "fetch", side_effect=fetch), \
                 patch.object(promote, "verify", side_effect=lambda sig, path: path.name not in self.bad_signature), \
                 patch.object(promote, "entries", side_effect=entries), \
@@ -221,6 +225,20 @@ class Copy(unittest.TestCase):
         targets = self.copy()
         self.assertEqual(self.uploads, [PULT, CORE], "yay is already on stable; the core goes last")
         self.assertEqual(targets, ["subarchy=0.0.0-660", "yay=13.1.0-3", "pult=0.4.1.r2.g7a703f1-2"])
+
+    def test_upload_progress_stays_off_stdout(self):
+        # The real publish() prints "published: stable/<file>"; the workflow
+        # hands copy's stdout to pacman as targets, so only copy's return
+        # value may reach it.
+        out = io.StringIO()
+        def noisy(path, channel, token, listed):
+            print(f"published: {channel}/{path.name}")
+            self.uploads.append(path.name)
+        with contextlib.redirect_stdout(out):
+            targets = self._copy_with(publish=noisy)
+        self.assertEqual(out.getvalue(), "")
+        self.assertEqual(self.uploads, [PULT, CORE])
+        self.assertTrue(all("=" in t and " " not in t for t in targets))
 
     def test_a_rerun_after_a_full_promotion_uploads_nothing(self):
         self.stable = [listing(CORE, YAY, PULT)]

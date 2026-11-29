@@ -106,8 +106,19 @@ Server = $arch_server
 [extra]
 Server = $arch_server
 EOF
-{ sudo pacman --config "$root/build/snapshot-pacman.conf" --dbpath "$snapshot_db" -Syy; } >"$root/build/snapshot-sync.log" 2>&1 ||
-  { tail -20 "$root/build/snapshot-sync.log" >&2; echo "build.sh: syncing the snapshot databases failed" >&2; exit 1; }
+# Three tries a minute apart: the archive drops connections for minutes at a
+# time (#345), and pacman's 10 s connect timeout is not lifted by
+# DisableDownloadTimeout (Gitea run 23593, 2026-11-29).
+synced=0
+for try in 1 2 3; do
+  if { sudo pacman --config "$root/build/snapshot-pacman.conf" --dbpath "$snapshot_db" -Syy; } >"$root/build/snapshot-sync.log" 2>&1; then
+    synced=1
+    break
+  fi
+  echo "build.sh: syncing the snapshot databases failed (try $try of 3)" >&2
+  ((try == 3)) || sleep 60
+done
+((synced)) || { tail -20 "$root/build/snapshot-sync.log" >&2; echo "build.sh: syncing the snapshot databases failed" >&2; exit 1; }
 sudo chown -R "$(id -u):$(id -g)" "$snapshot_db"
 zen=$(LC_ALL=C pacman --config "$root/build/snapshot-pacman.conf" --dbpath "$snapshot_db" -Si linux-zen | awk '$1 == "Version" {print $3; exit}')
 [[ -n $zen ]] || { echo "build.sh: linux-zen is not in the snapshot $snapshot" >&2; exit 1; }

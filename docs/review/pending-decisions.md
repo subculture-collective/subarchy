@@ -36,6 +36,12 @@ marks the ones settled here. What is still open is under [[#Still open]].
 | [#269](https://github.com/subculture-collective/subarchy/issues/269) | a1: keep the serial-console root login for 0.0.0, and a3, a separate serial boot entry, for the next image; b1: recorded on [[0063-security-hardening\|ADR 0063]] and in one line of [[release-notes-0.0.0]]. |
 | [#265](https://github.com/subculture-collective/subarchy/issues/265) | a1: owner first, public source, no support promise, revisited after a month without a serious fault; b2: a patch when a fix is needed, a minor release about monthly while 0.x, a new ISO on minor releases only; c1: no compatibility promise while 0.x, and migrations carry installed systems; d1 + d3: issues only, plus a `SECURITY.md` contact. |
 
+Settled 2026-12-01: [#263](https://github.com/subculture-collective/subarchy/issues/263) (Q19). The key ADR 0025 placed on `soyuz`
+was not there, so the owner made a new release key; its public half and
+fingerprint are in the repository ([[key-rotation]]). The owner confirmed
+a second copy with its revocation certificate (location class: remote
+drive). The #259 d1 signing no longer waits on it.
+
 ## Hardware acceptance
 
 | Issue | Decided 2026-11-28 |
@@ -90,11 +96,6 @@ every one the suggested default.
   defaults above apply once the #275 session's readings are in.
 - [#275](https://github.com/subculture-collective/subarchy/issues/275): the
   owner session on Sputnik. Part 0 was recorded on 2026-11-21.
-- [#263](https://github.com/subculture-collective/subarchy/issues/263)
-  (Q19): the owner confirms that a second copy of the release signing key
-  exists. The signing in #259 d1 waits on it. Draft procedure:
-  [[key-rotation]]. The key was made on 2026-12-01 and its public half is
-  in the repository; the owner said the copy will go on a remote drive.
 - [#84](https://github.com/subculture-collective/subarchy/issues/84) (Q21):
   the owner reviews the release notes' tested-hardware list, signs off and
   tags the first release.

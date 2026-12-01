@@ -313,7 +313,7 @@ stable. On 2026-11-28 the owner accepted every suggested default and
 answered the questions that had none; [[pending-decisions]] records each
 ruling in one line and lists what is still open. A ticked decision box
 below means the owner settled it; the note after the row says how and on
-which issue. Q1, Q19, Q21 and Q22 stay open.
+which issue. Q1, Q21 and Q22 stay open.
 
 Settled, with the evidence checked on 2026-11-20:
 
@@ -352,7 +352,7 @@ Settled, with the evidence checked on 2026-11-20:
 - [x] **Q15** (settled: owner, 2026-11-28, #256) Switch the installer, boot, greeter and lock from the SUBCULT mark to the Subarchy identity; where `Documentation=`, polkit `vendor_url` and PKGBUILD `url=` should point. (ADR 0052, #178) **Decided:** keep what the candidate shows; the site for user-facing URLs, the repository for PKGBUILD `url=`.
 - [x] **Q16** (settled: owner, 2026-11-28, #256) Restic backup target: a repository on Dozor over SFTP. (ADR 0060) **Decided:** Dozor over SFTP (#276).
 - [x] **Q18** (settled: owner, 2026-11-28, #256) Build a factory-reset command with a keep-home mode. (ADR 0056) **Decided:** build it with a keep-home mode (#262).
-- [ ] **Q19** (decision) Signing key: confirm the second copy exists and whether a rotation procedure is wanted, then update ADR 0025. (#87) 2026-11-20: a draft procedure is in [[key-rotation]]; this stays open until the owner confirms the second copy on #263. 2026-12-01: the 2026-11-07 key was not on `soyuz`, so the owner made a new release key there; its public half and fingerprint are in the repository ([[key-rotation]]). Still open for the second copy.
+- [x] **Q19** (settled: owner, 2026-12-01, #263) Signing key: confirm the second copy exists and whether a rotation procedure is wanted, then update ADR 0025. (#87) 2026-11-20: a draft procedure is in [[key-rotation]]; this stays open until the owner confirms the second copy on #263. 2026-12-01: the 2026-11-07 key was not on `soyuz`, so the owner made a new release key there; its public half and fingerprint are in the repository ([[key-rotation]]). Settled the same day: the owner confirmed on #263 a second copy with its revocation certificate (location class: remote drive).
 - [x] **Q20** (settled: owner, 2026-11-28, #261) Licence gate: SUBCULT assets under `ASSETS_LICENSE.md`, origin headers on borrowed files, redistribution of displaylink and nvidia-580xx. (ADR 0053, #84) **Decided (a2):** the gate passes for the tag after the #283 notice matrix, a readback of notices from an installed system, and the displaylink and nvidia-580xx rulings: both stay in the public registry on their vendors' terms (b1, b′1). The owner's asset statement is on ADR 0053 (c1); the origin-header sweep is part of #283 (d2).
 - [ ] **Q21** (decision) After the #51 results are in: review the release notes' tested-hardware list and tag the first release on stable. (ADR 0066, #84)
 - [ ] **Q22** (decision) The black gap before the Plymouth prompt (F2): once F2 shows the cause, choose a fix, for example leaving the NVIDIA modules out of the initrd or booting with `plymouth.use-simpledrm`. Tracked in #286 since 2026-11-20.

@@ -125,5 +125,10 @@ keyring release.
   [[key-rotation|Key rotation and revocation]]; it has signed nothing yet.
   The owner said the second copy will go on a remote drive. The
   confirmation on #263 is still pending.
+- 2026-12-01, later: the owner confirmed on #263 that a second copy of the
+  release key exists, with its revocation certificate (location class:
+  remote drive, last checked readable on 2026-12-01). The second copy in
+  Consequences is done. The rotation plan is
+  [[key-rotation|Key rotation and revocation]], still untested.
 
 Related: [[decision-map|Decision map]] · [[0026-update-model|ADR 0026]] · [[0027-third-party-software|ADR 0027]]

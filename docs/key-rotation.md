@@ -30,7 +30,7 @@ issue or a pull request.
 | Key | What it signs | Where the private half is | Who trusts it |
 |---|---|---|---|
 | Registry key `CCE8 B0F3 BCDD 601D 9097 73E4 466A A6E8 2414 53D2` | The `stable` and `edge` package databases and every package the registry serves | Inside the Gitea instance behind `git.subcult.tv`. Nobody holds a separate copy that this repository records. | Every installed system and every CI job, through `subarchy-keyring` |
-| The owner's release-image key `A5B3 6401 CB08 2011 5C02 DA44 CE72 0056 3E13 ADA0` | Each release's `SHA256SUMS` ([[release-procedure]]); public half in `packaging/release-key/subarchy-release.asc` | On `soyuz`, made there on 2026-12-01 (see [[#A0. Before the first signed release (all untested)\|A0]]). A second copy is not confirmed (#263). | Nobody yet: see below |
+| The owner's release-image key `A5B3 6401 CB08 2011 5C02 DA44 CE72 0056 3E13 ADA0` | Each release's `SHA256SUMS` ([[release-procedure]]); public half in `packaging/release-key/subarchy-release.asc` | On `soyuz`, made there on 2026-12-01 (see [[#A0. Before the first signed release (all untested)\|A0]]). A second copy, with the revocation certificate, is on a remote drive (owner, #263, 2026-12-01). | Nobody yet: see below |
 
 `SUBARCHY_PACKAGE_TOKEN` is a credential, not a key. Its rotation is in
 [[package-publishing#Credential custody and rotation|Package publishing]]
@@ -147,6 +147,12 @@ These are not done, or not recorded, as of 2026-11-20:
    goes with the second copy. For item 1, the owner said the second copy
    will go on a remote drive; #263 stays open until the owner confirms it
    there.
+
+   *Update 2026-12-01, later (#263):* the owner confirmed on #263 that a
+   second copy of the key exists, with its revocation certificate, and
+   gave its location class as "remote drive", last checked readable on
+   2026-12-01. Items 1 to 4 are done. Item 1 asked for an offline copy;
+   the owner chose a remote drive.
 
 ### A1. Planned rotation (untested)
 
@@ -382,7 +388,6 @@ Gitea replaces or stores its key; only B0 answers that.
 
 ## Open items
 
-- The owner's confirmation of the second key copy (#263).
 - B0: how Gitea stores, backs up and replaces the registry key.
 - The owner's release key signs nothing yet; the first signature is step 4
   of [[release-procedure]].

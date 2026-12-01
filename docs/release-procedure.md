@@ -3,7 +3,7 @@ title: "Release procedure"
 type: guide
 status: draft
 created: 2026-11-28
-updated: 2026-11-28
+updated: 2026-12-01
 tags: [guide, release, security]
 aliases: [Release files, Tag-time release steps]
 ---
@@ -17,10 +17,10 @@ b1 (rename the retained bytes), c1 (sign `SHA256SUMS`), d1 (the owner signs
 by hand on `soyuz`, after #263).
 
 **Nothing here has been run on a real release.** The script is tested on
-fake images only (`tools/test/prepare-release-test.sh`). The signing key's
-fingerprint is not recorded in the repository: no public key file exists
-yet, so the printed command carries a placeholder until the key is added
-(step 1).
+fake images only (`tools/test/prepare-release-test.sh`). The release key's
+public half is `packaging/release-key/subarchy-release.asc` (added
+2026-12-01, #263), fingerprint `A5B3 6401 CB08 2011 5C02 DA44 CE72 0056 3E13 ADA0`.
+Nothing has been signed with it yet.
 
 The account, the bucket's credentials and the signing key's private half
 are the owner's. They never go in the repository, an issue or a pull
@@ -42,11 +42,11 @@ and the public key; object storage carries the full image with
 
 ## Steps
 
-1. **Before the tag.** #263 is done (a second copy of the signing key and
-   its revocation certificate, see [[key-rotation#A0. Before the first signed release (all untested)|key rotation A0]]).
-   Export the public key as `subarchy-release.asc` and commit it in a pull
-   request; the suggested place is `packaging/release-key/subarchy-release.asc`.
-   Record its fingerprint in [[key-rotation]] in the same pull request.
+1. **Before the tag.** #263 is done: the owner has confirmed the second
+   copy of the signing key and its revocation certificate
+   ([[key-rotation#A0. Before the first signed release (all untested)|key rotation A0]]).
+   The public key and its fingerprint went into the repository on
+   2026-12-01 (`packaging/release-key/subarchy-release.asc`, [[key-rotation]]).
 2. **Pick the images.** A tag run keeps no images: `iso.yml` uploads the
    ISOs only on a manual (`workflow_dispatch`) run, and keeps them for 2
    days. So start `iso.yml` by hand on the release commit, download both
@@ -81,7 +81,7 @@ and the public key; object storage carries the full image with
    the command the script printed:
 
    ```sh
-   gpg --armor --detach-sign --local-user <RELEASE-KEY-FINGERPRINT> \
+   gpg --armor --detach-sign --local-user A5B36401CB0820115C02DA44CE7200563E13ADA0 \
      --output SHA256SUMS.asc SHA256SUMS
    gpg --verify SHA256SUMS.asc SHA256SUMS
    ```

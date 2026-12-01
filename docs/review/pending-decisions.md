@@ -4,7 +4,7 @@ type: review
 status: active
 review: done
 created: 2026-11-20
-updated: 2026-11-28
+updated: 2026-12-01
 tags: [review, release, decision]
 aliases: [Open owner decisions, Owner decisions 2026-11-28]
 ---
@@ -93,7 +93,8 @@ every one the suggested default.
 - [#263](https://github.com/subculture-collective/subarchy/issues/263)
   (Q19): the owner confirms that a second copy of the release signing key
   exists. The signing in #259 d1 waits on it. Draft procedure:
-  [[key-rotation]].
+  [[key-rotation]]. The key was made on 2026-12-01 and its public half is
+  in the repository; the owner said the copy will go on a remote drive.
 - [#84](https://github.com/subculture-collective/subarchy/issues/84) (Q21):
   the owner reviews the release notes' tested-hardware list, signs off and
   tags the first release.

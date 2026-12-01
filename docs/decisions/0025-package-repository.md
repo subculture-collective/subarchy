@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 25
 created: 2026-11-06
-updated: 2026-11-28
+updated: 2026-12-01
 tags: [decision, adr, packages]
 aliases: [ADR 0025, P1, Package repository]
 ---
@@ -116,5 +116,14 @@ keyring release.
   confirming the second copy of that key (#263); the public key goes on
   the site, the release and this repository, and its fingerprint in the
   release notes (d1). The release steps are #351.
+- 2026-12-01: the signing key in Consequences, stated on 2026-11-07 to be
+  on `soyuz`, was not there: `gpg` on `soyuz` found no keyring in the
+  owner's account. The owner made a new key on `soyuz` for release signing
+  only (ed25519, no expiry, fingerprint
+  `A5B3 6401 CB08 2011 5C02 DA44 CE72 0056 3E13 ADA0`). Its public half is
+  `packaging/release-key/subarchy-release.asc`, recorded in
+  [[key-rotation|Key rotation and revocation]]; it has signed nothing yet.
+  The owner said the second copy will go on a remote drive. The
+  confirmation on #263 is still pending.
 
 Related: [[decision-map|Decision map]] · [[0026-update-model|ADR 0026]] · [[0027-third-party-software|ADR 0027]]

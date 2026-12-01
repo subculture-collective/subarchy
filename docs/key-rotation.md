@@ -3,7 +3,7 @@ title: "Key rotation and revocation"
 type: guide
 status: draft
 created: 2026-11-20
-updated: 2026-11-28
+updated: 2026-12-01
 tags: [guide, packages, security]
 aliases: [Rotation procedure, Key revocation]
 ---
@@ -30,7 +30,7 @@ issue or a pull request.
 | Key | What it signs | Where the private half is | Who trusts it |
 |---|---|---|---|
 | Registry key `CCE8 B0F3 BCDD 601D 9097 73E4 466A A6E8 2414 53D2` | The `stable` and `edge` package databases and every package the registry serves | Inside the Gitea instance behind `git.subcult.tv`. Nobody holds a separate copy that this repository records. | Every installed system and every CI job, through `subarchy-keyring` |
-| The owner's release-image key | Meant for release images and their checksums ([[0025-package-repository\|ADR 0025]]) | On `soyuz` (ADR 0025, stated 2026-11-07). A second copy is not confirmed (#263). | Nobody yet: see below |
+| The owner's release-image key `A5B3 6401 CB08 2011 5C02 DA44 CE72 0056 3E13 ADA0` | Each release's `SHA256SUMS` ([[release-procedure]]); public half in `packaging/release-key/subarchy-release.asc` | On `soyuz`, made there on 2026-12-01 (see [[#A0. Before the first signed release (all untested)\|A0]]). A second copy is not confirmed (#263). | Nobody yet: see below |
 
 `SUBARCHY_PACKAGE_TOKEN` is a credential, not a key. Its rotation is in
 [[package-publishing#Credential custody and rotation|Package publishing]]
@@ -132,6 +132,21 @@ These are not done, or not recorded, as of 2026-11-20:
    *Update 2026-11-28 (#259, #351):* the owner chose a detached signature
    over `SHA256SUMS`, made by hand on `soyuz`. The steps and the public key
    places are in [[release-procedure]].
+
+   *Update 2026-12-01 (#263):* the key ADR 0025 placed on `soyuz` (stated
+   2026-11-07) was not there. On 2026-12-01 `gpg` on `soyuz` found no
+   keyring in the owner's account. The owner made a new key there, used
+   only for releases: ed25519, signing only, user ID "Subarchy release
+   signing key", made 2026-12-01, no expiry, fingerprint
+   `A5B3 6401 CB08 2011 5C02 DA44 CE72 0056 3E13 ADA0`. Item 3 is done: the public
+   half is `packaging/release-key/subarchy-release.asc`, and
+   `tools/test/release-key-test.py` checks that this fingerprint is the
+   one written here, in [[release-procedure]], in
+   [[release-notes-0.0.0]] and in ADR 0025. For item 2, `gpg` wrote a
+   revocation certificate when it made the key; it is on `soyuz` until it
+   goes with the second copy. For item 1, the owner said the second copy
+   will go on a remote drive; #263 stays open until the owner confirms it
+   there.
 
 ### A1. Planned rotation (untested)
 
@@ -341,6 +356,7 @@ Limits, as of 2026-11-20:
 | `gpg --show-keys` on `packaging/subarchy-keyring/registry.key` | 2026-11-20, Kvant | Fingerprint, algorithm and creation date match ADR 0025; no expiry |
 | Reminder script against a stand-in `gh`; `shellcheck` and `actionlint` 1.7.12 on the workflow | 2026-11-20, Kvant | Opens one issue inside the window or when forced; none before it or when one exists; no lint findings |
 | `python3 tools/obsidian/check-vault.py` | 2026-11-20, Kvant | Passes |
+| `gpg --show-keys` and `gpg --list-packets` on `packaging/release-key/subarchy-release.asc` | 2026-12-01, Kvant | ed25519, usage sign and certify, made 2026-12-01 19:26 UTC, no expiry, fingerprint `A5B3 6401 CB08 2011 5C02 DA44 CE72 0056 3E13 ADA0`; one public key packet, one user ID and its self-signature, no secret key packet |
 | Review: each "Observed in the repository" item read against the named file at `9e32591`; the B3 step 1 URL fetched without credentials | 2026-11-20, Kvant | Items match the files; the URL returns HTTP 200 (the repository is public) |
 | Second review: `populate_keyring` in upstream pacman's `scripts/pacman-key.sh.in` (master, fetched from gitlab.archlinux.org) read for limit 3 and for B1 step 6 and B2 step 4 | 2026-11-20, Kvant | It imports the keyring file, locally signs the `-trusted` keys and disables the `-revoked` ones; nothing removes a key. Disabling a key the system never had prints nothing and does not fail, so a fresh install of a keyring that lists only N as a key and O as revoked is not stopped by it. Read, not run, and not checked against the pacman version Subarchy ships |
 
@@ -368,7 +384,8 @@ Gitea replaces or stores its key; only B0 answers that.
 
 - The owner's confirmation of the second key copy (#263).
 - B0: how Gitea stores, backs up and replaces the registry key.
-- The owner's key has no recorded fingerprint and signs nothing yet (#259).
+- The owner's release key signs nothing yet; the first signature is step 4
+  of [[release-procedure]].
 - Installed systems have one trust root and no second path to a new one.
   ADR 0025 already names the alternative: a static repository built with
   `repo-add` and signed with a key the owner holds.

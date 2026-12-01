@@ -4,7 +4,7 @@ type: review
 status: draft
 review: pending
 created: 2026-11-20
-updated: 2026-11-28
+updated: 2026-12-01
 tags: [review, release, hardware]
 aliases: [Release notes, 0.0.0 release notes]
 ---
@@ -46,8 +46,9 @@ add a result of its own.
 
 The full offline ISO, too large for a GitHub release file, is served from
 object storage, with `SHA256SUMS` and its detached signature on the GitHub
-release (#259, decided 2026-11-28; the release steps are #351). Download
-address and signing-key fingerprint: **FILL AT TAG**.
+release (#259, decided 2026-11-28; the release steps are #351). The
+signature is made with the key in `subarchy-release.asc`, fingerprint
+`A5B3 6401 CB08 2011 5C02 DA44 CE72 0056 3E13 ADA0` (#263). Download address: **FILL AT TAG**.
 
 Licence ([[0053-licence|ADR 0053]], #261, ruled 2026-11-28): the gate
 passes for the tag once the #283 notice matrix and a readback of the

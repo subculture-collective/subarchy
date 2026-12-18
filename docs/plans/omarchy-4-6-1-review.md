@@ -1,13 +1,16 @@
 ---
 title: "Omarchy 4.6.1 catch-up review"
 type: plan
-status: proposed
+status: active
 created: 2026-12-18
 updated: 2026-12-18
 tags: [plan, omarchy]
 ---
 
 # Omarchy 4.6.1 catch-up review
+
+The [[omarchy-461-assessment|completed assessment]] records the findings,
+release coverage and proposed order of work.
 
 The owner requested a one-time review of fixes **and new capabilities**.
 Identify what would improve Subarchy, what it already does and what to

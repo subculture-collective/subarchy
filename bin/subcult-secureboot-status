@@ -3,8 +3,65 @@
 # subcult:examples=subcult secureboot status
 set -euo pipefail
 
-if ! command -v sbctl >/dev/null; then
-  echo "sbctl is not installed"
-  exit 1
+# Setup sources these same read-only checks before changing boot files.
+root=${SUBCULT_TEST_ROOT:-}
+
+# sbctl status can report false on read errors. Read the byte after the
+# four efivarfs attribute bytes so an unreadable flag stays unknown.
+firmware_flag() {
+  local value
+  value=$(od -An -tu1 -j4 "$root/sys/firmware/efi/efivars/$1-8be4df61-93ca-11d2-aa0d-00e098032b8c" 2>/dev/null) || value=
+  case ${value// /} in
+    1) echo on ;;
+    0) echo off ;;
+    *) echo unknown ;;
+  esac
+}
+
+# Custom and legacy layouts may select another certificate or file database.
+default_layout() {
+  [[ ! -e $root/etc/sbctl/sbctl.conf && ! -e $root/usr/share/secureboot ]]
+}
+
+# Compare the complete DER certificate, never its subject or owner GUID.
+db_match() {
+  local cert
+  default_layout || return 1
+  cert=$(openssl x509 -in "$root/var/lib/sbctl/keys/db/db.pem" -outform DER 2>/dev/null | base64 -w0) || return 1
+  [[ -n $cert ]] || return 1
+  sbctl list-enrolled-keys --json | jq -er --arg cert "$cert" '
+    .DB | select(type == "array" and length > 0) |
+    if any(.Raw == $cert) then "match"
+    elif all(.Raw | type == "string" and length > 0) then "mismatch"
+    else "unknown" end'
+}
+
+# sbctl can exit successfully for unsigned files or skip unreadable ones.
+# Require positive results for both loaders and every installed UKI.
+check_signatures() {
+  local files results
+  # sbctl verify creates a missing file database, even for a query.
+  default_layout && [[ -f $root/var/lib/sbctl/files.json ]] || return 1
+  files=("$root/boot/EFI/limine/limine_x64.efi" "$root/boot/EFI/BOOT/BOOTX64.EFI" "$root"/boot/EFI/Linux/*.efi)
+  results=$(sbctl verify --json) || return 1
+  jq -er --args '
+    select(type == "array") |
+    (map(select(.is_signed == 1) | .file_name | ascii_downcase)) as $signed |
+    (map(select(.is_signed == 0) | .file_name)) as $unsigned |
+    if ($unsigned | length) > 0 then "unsigned: " + ($unsigned | join(", "))
+    elif all(.is_signed == 1) and (($ARGS.positional | map(ascii_downcase)) - $signed == [])
+    then "signed" else "unknown" end' "${files[@]}" <<<"$results"
+}
+
+[[ ${BASH_SOURCE[0]} == "$0" ]] || return 0
+
+echo "Secure Boot enforcement: $(firmware_flag SecureBoot)"
+echo "Firmware setup mode: $(firmware_flag SetupMode)"
+trust=$(db_match 2>/dev/null) || trust=unknown
+signatures=$(check_signatures 2>/dev/null) || signatures=unknown
+echo "Local signing certificate in firmware db: $trust"
+echo "Boot file signatures: $signatures"
+if [[ $trust != match || $signatures != signed ]]; then
+  echo "Before enabling Secure Boot, retry status with sudo and check the boot partition and local keys."
+  echo "Back up keys and prepare recovery media before changing firmware enrollment."
 fi
-sbctl status

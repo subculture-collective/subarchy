@@ -1546,11 +1546,12 @@ def boot_secureboot(disk: Path, vars_file: Path) -> bool:
     tpm_boot = b""
     try:
         unlock_and_login(serial)
-        before = serial.run(sb_state)
+        before = serial.run(f"{sb_state}; subcult secureboot status")
         setup = serial.run(f"echo {PASSWORD} | sudo -S -p '' -v && sudo subcult secureboot setup; echo SETUP_EXIT=$?", timeout=600)
         serial.send("sudo reboot\n")
         unlock_and_login(serial)
         after = serial.run(f"{sb_state}; systemctl is-system-running --wait", timeout=120)
+        status = serial.run(f"echo {PASSWORD} | sudo -S -p '' subcult secureboot status", timeout=120)
         serial.run(
             f"echo {PASSWORD} | sudo -S -p '' -v && sudo snapper -c root create -d secureboot-test"
             " && sleep 5 && sudo limine-snapper-sync >/dev/null 2>&1; echo SNAP_DONE",
@@ -1602,6 +1603,10 @@ def boot_secureboot(disk: Path, vars_file: Path) -> bool:
         swtpm.wait(timeout=10)
     checks = {
         "Secure Boot off before setup": before.split()[:1] == ["0"],
+        "status before enrollment": "Firmware setup mode: on" in before and "Secure Boot enforcement: off" in before
+        and "firmware db: unknown" in before,
+        "status after enforcing boot": "Secure Boot enforcement: on" in status and "Firmware setup mode: off" in status
+        and "firmware db: match" in status and "Boot file signatures: signed" in status,
         "subcult secureboot setup succeeded": "SETUP_EXIT=0" in setup,
         "boots with Secure Boot on": after.split()[:1] == ["1"] and after.split()[-1] in ("running", "degraded"),
         "still boots after limine.conf changed": again.split()[:1] == ["1"] and again.split()[-1] in ("running", "degraded"),

@@ -23,27 +23,30 @@ say() { echo ">> $*"; }
 die() { echo "subcult secureboot: $*" >&2; exit 1; }
 
 # SUBCULT_TEST_ROOT: a stand-in filesystem root for tools/test/secureboot-test.sh.
-root=${SUBCULT_TEST_ROOT:-}
+# shellcheck source=bin/subcult-secureboot-status
+source "$(dirname "${BASH_SOURCE[0]}")/subcult-secureboot-status"
 limine_default=$root/etc/default/limine
 [[ -n $root ]] || ((EUID == 0)) || die "run with sudo"
 [[ -d $root/sys/firmware/efi ]] || die "this machine did not boot with UEFI"
 command -v sbctl >/dev/null || die "sbctl is not installed (sudo pacman -S sbctl)"
 
-status=$(sbctl status --json)
-have_keys=0 setup_mode=0
-[[ $status == *'"installed": true'* || $status == *'"installed":true'* ]] && have_keys=1
-[[ $status == *'"setup_mode": true'* || $status == *'"setup_mode":true'* ]] && setup_mode=1
-if ((!have_keys && !setup_mode)); then
-  cat >&2 <<'EOF'
-subcult secureboot: the firmware is not in setup mode.
-  Reboot into the firmware settings (often F2 or Del), find Secure Boot, and
-  choose "Reset to setup mode" or "Clear keys". Leave Secure Boot itself off,
-  boot Subarchy and run this command again.
-EOF
-  exit 1
+default_layout || die "cannot confirm the signing certificate with custom or legacy sbctl paths"
+setup_mode=$(firmware_flag SetupMode)
+[[ $setup_mode != unknown ]] || die "cannot read firmware setup mode; check UEFI variables"
+have_keys=$(sbctl status --json | jq -er '.installed | select(type == "boolean") | tostring') ||
+  die "cannot determine whether sbctl keys exist"
+require_match() {
+  local trust
+  trust=$(db_match) || trust=unknown
+  [[ $trust == match ]] || die "local signing certificate in firmware db: $trust. Check sudo subcult secureboot status and back up keys before changing firmware settings."
+}
+
+if [[ $setup_mode == off ]]; then
+  [[ $have_keys == true ]] || die "no local keys and firmware is not in setup mode; review firmware enrollment before proceeding"
+  require_match
 fi
 
-if ((have_keys)); then
+if [[ $have_keys == true ]]; then
   say "keys exist from an earlier run; finishing the setup"
 else
   say "creating keys"
@@ -66,23 +69,17 @@ if [[ -f $root/boot/EFI/BOOT/BOOTX64.EFI ]]; then
 fi
 
 say "checking signatures"
-if sbctl verify 2>&1 | grep -q 'is not signed'; then
-  sbctl verify >&2 || true
-  die "some boot files are unsigned; Secure Boot would refuse them. No keys were enrolled; fix this and run the command again"
-fi
-sbctl verify
+signatures=$(check_signatures) || signatures=unknown
+[[ $signatures == signed ]] || die "boot file signatures: $signatures. Check sbctl verify before retrying. No keys were enrolled."
 
-if ((setup_mode)); then
+if [[ $setup_mode == on ]]; then
   say "enrolling the keys with Microsoft's"
   sbctl enroll-keys --microsoft
-else
-  say "the firmware is not in setup mode: keys are already enrolled"
-  echo "   If they are not this machine's sbctl keys, reset the firmware to setup mode and run this again."
+  require_match
 fi
 
 cat <<'EOF'
 
-Secure Boot keys are enrolled and every boot file is signed.
-Reboot. If the firmware does not switch Secure Boot on by itself, turn it
-on in the firmware settings. `subcult secureboot status` checks it after.
+Boot files are signed and the local signing certificate matches firmware db.
+Reboot and check enforcement with `sudo subcult secureboot status`.
 EOF

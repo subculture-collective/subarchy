@@ -18,6 +18,7 @@ limine-snapper-sync
 inotify-tools
 efibootmgr
 sbctl
+openssl
 cryptsetup
 btrfs-progs
 dosfstools

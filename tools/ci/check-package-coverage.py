@@ -820,6 +820,9 @@ def scan_tree(root):
             getattr(scan, kind)(text)
         # The files in default/shell are sourced together.
         group = "default/shell" if path.startswith("default/shell/") else path
+        # Secure Boot setup sources the read-only checks from status.
+        if path in ("bin/subcult-secureboot-setup", "bin/subcult-secureboot-status"):
+            group = "bin/subcult-secureboot-status"
         defined.setdefault(group, set()).update(scan.defined)
         for f in scan.found:
             found.append((group, f))

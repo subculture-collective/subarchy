@@ -12,14 +12,39 @@ trap 'rm -rf -- "$work"' EXIT
 mkdir -p "$work/bin"
 export SB_TEST="$work" PATH="$work/bin:$PATH"
 
+export vars="$work/root/sys/firmware/efi/efivars"
+export guid=8be4df61-93ca-11d2-aa0d-00e098032b8c
+for name in local other; do
+  openssl req -new -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
+    -subj /CN=sbctl -keyout /dev/null -out "$work/$name.pem" 2>/dev/null
+  openssl x509 -in "$work/$name.pem" -outform DER | base64 -w0 >"$work/$name.der64"
+done
+
 cat >"$work/bin/sbctl" <<'STUB'
 #!/bin/bash
 echo "sbctl $*" >>"$SB_TEST/calls"
 case $1 in
-  status) printf '{"installed": %s, "setup_mode": %s}\n' "$([[ -e $SB_TEST/keys ]] && echo true || echo false)" "$(<"$SB_TEST/setup_mode")" ;;
+  status) printf '{"installed": %s}\n' "$([[ -e $SB_TEST/keys ]] && echo true || echo false)" ;;
   create-keys) touch "$SB_TEST/keys" ;;
-  enroll-keys) echo false >"$SB_TEST/setup_mode" ;;
-  verify) [[ ! -e $SB_TEST/unsigned ]] || echo "/boot/EFI/Linux/x.efi is not signed" ;;
+  enroll-keys)
+    printf '\x06\0\0\0\0' >"$vars/SetupMode-$guid"
+    [[ -e $SB_TEST/no-enrollment ]] || cp "$SB_TEST/local.der64" "$SB_TEST/db"
+    ;;
+  list-enrolled-keys)
+    [[ -f $SB_TEST/db ]] || exit 1
+    printf '{"KEK":[{"Raw":"%s"}],"DB":[{"Raw":"%s"}]}\n' "$(<"$SB_TEST/local.der64")" "$(<"$SB_TEST/db")"
+    ;;
+  verify)
+    [[ $2 == --json ]] || exit 1
+    for file in "$SB_TEST"/root/boot/EFI/*/*; do
+      signed=1
+      if [[ $file == */BOOTX64.EFI ]]; then
+        [[ ! -e $SB_TEST/skip ]] || continue
+        [[ ! -e $SB_TEST/unsigned ]] || signed=0
+      fi
+      printf '{"file_name":"%s","is_signed":%d}\n' "$file" "$signed"
+    done | jq -s .
+    ;;
 esac
 STUB
 cat >"$work/bin/limine-update" <<'STUB'
@@ -34,7 +59,13 @@ fresh() { # a machine in setup mode with no keys
   mkdir -p "$work/root/sys/firmware/efi" "$work/root/etc/default" "$work/root/boot/EFI/BOOT"
   echo 'KERNEL_CMDLINE[default]="rd.luks.options=discard root=/dev/mapper/root"' >"$work/root/etc/default/limine"
   touch "$work/root/boot/EFI/BOOT/BOOTX64.EFI"
-  echo true >"$work/setup_mode"
+  rm -f "$work/db" "$work/skip" "$work/no-enrollment"
+  mkdir -p "$vars" "$work/root/var/lib/sbctl/keys/db" "$work/root/boot/EFI/"{limine,Linux}
+  touch "$work/root/var/lib/sbctl/files.json"
+  cp "$work/local.pem" "$work/root/var/lib/sbctl/keys/db/db.pem"
+  touch "$work/root/boot/EFI/limine/limine_x64.efi" "$work/root/boot/EFI/Linux/x.efi"
+  printf '\x06\0\0\0\1' >"$vars/SetupMode-$guid"
+  printf '\x06\0\0\0\0' >"$vars/SecureBoot-$guid"
   : >"$work/calls"
 }
 setup() { SUBCULT_TEST_ROOT="$work/root" "$root/bin/subcult-secureboot-setup"; }
@@ -67,13 +98,42 @@ touch "$work/unsigned"
 setup >/dev/null 2>&1 && fail "unsigned boot files were accepted"
 [[ -z $(line 'sbctl enroll-keys') ]] || fail "keys were enrolled with unsigned boot files"
 
-# Keys enrolled already (not in setup mode): signs again, enrolls nothing.
+status() { SUBCULT_TEST_ROOT="$work/root" "$root/bin/subcult-secureboot-status"; }
+out=$(status)
+[[ $out == *"unsigned: "*/BOOTX64.EFI* ]] || fail "$out"
+rm "$work/unsigned"
+touch "$work/skip"
+out=$(status)
+[[ $out == *"signatures: unknown"* ]] || fail "$out"
+setup >/dev/null 2>&1 && fail "missing fallback result accepted"
+
+# An enrollment command returning zero does not prove enrollment.
 fresh
-touch "$work/keys"
-echo false >"$work/setup_mode"
-out=$(setup) || fail "a run on an enrolled machine failed"
-[[ -z $(line 'sbctl enroll-keys') && -n $(line 'limine-update') ]] || fail "enrolled machine: $(tr '\n' ';' <"$work/calls")"
-[[ $out == *"already enrolled"* ]] || fail "enrolled machine message: $out"
+touch "$work/no-enrollment"
+setup >/dev/null 2>&1 && fail "unconfirmed enrollment accepted"
+printf '\x06\0\0\0\1' >"$vars/SecureBoot-$guid"
+for expected in unknown mismatch; do
+  if [[ $expected == mismatch ]]; then cp "$work/other.der64" "$work/db"; fi
+  : >"$work/calls"
+  out=$(status)
+  [[ $out == *"enforcement: on"* && $out == *"db: $expected"* && $out == *"signatures: signed"* ]] || fail "$out"
+  grep -Ev '^sbctl (list-enrolled-keys|verify) --json$' "$work/calls" && fail "status changed state"
+  out=$(setup 2>&1) && fail "unsafe rerun: $out"
+  [[ $out == *"db: $expected"* && -z $(line 'limine-update') && -z $(line 'enroll-keys') ]] || fail "$out"
+done
+
+cp "$work/local.der64" "$work/db"
+rm "$vars/SecureBoot-$guid"
+out=$(status)
+[[ $out == *"enforcement: unknown"* && $out == *"db: match"* ]] || fail "$out"
+setup >/dev/null || fail "confirmed rerun failed"
+[[ -z $(line 'sbctl enroll-keys') && -n $(line 'limine-update') ]] || fail "confirmed rerun changed keys"
+
+# sbctl verify would create a missing database. Status must skip it.
+rm "$work/root/var/lib/sbctl/files.json"
+: >"$work/calls"
+out=$(status)
+[[ $out == *"signatures: unknown"* && -z $(line 'sbctl verify') ]] || fail "$out"
 
 # --- subcult disk tpm -------------------------------------------------------
 cat >"$work/bin/cryptsetup" <<'STUB'

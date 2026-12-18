@@ -48,7 +48,7 @@ claude-code = ["claude"]
 coreutils = [
   "basename", "cat", "chgrp", "chmod", "chown", "cp", "cut", "date",
   "dirname", "env", "head", "id", "install", "ln", "ls", "mkdir", "mktemp",
-  "mv", "od", "printf", "readlink", "realpath", "rm", "rmdir", "sleep", "sort",
+  "mv", "od", "printf", "readlink", "realpath", "rm", "rmdir", "sha256sum", "sleep", "sort",
   "stat", "sync", "tail", "tee", "test", "timeout", "tr", "true", "uname", "wc",
 ]
 cryptsetup = ["cryptsetup"]

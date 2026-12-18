@@ -266,6 +266,7 @@ func TestFailReason(t *testing.T) {
 	quiet := strings.Repeat("installing x...\n", failTail)
 	for _, c := range []struct{ log, step, why string }{
 		{"", "", ""},
+		{">> checking installation packages\nsubarchy-install: error: missing extra.db\n", "Checking installation packages", "missing extra.db"},
 		{">> partitioning /dev/vda\n>> encrypting\nsubarchy-install: error: partitions did not appear\n" +
 			"subarchy-install: could not close the encrypted volume; before another try run: cryptsetup close root\n",
 			"Encrypting the disk", "partitions did not appear"},
@@ -302,6 +303,7 @@ func TestProgressOf(t *testing.T) {
 		label string
 	}{
 		{"", 0, "Starting"},
+		{">> checking installation packages\n", 1, "Checking installation packages"},
 		{">> partitioning /dev/vda\n>> encrypting /dev/vda2 (LUKS2)\n", 15, "Encrypting the disk"},
 		{">> installing packages\nresolving...\n", 50, "Installing packages"},
 		// Before the first package unpacks, what pacman is doing, not "0 of 4".

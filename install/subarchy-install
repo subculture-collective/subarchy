@@ -368,7 +368,7 @@ check_sources() {
 # installed system then follows (ADR 0026), not the rolling mirrors. The
 # repository supplies Subarchy's own packages and, offline, everything.
 pacman_conf() {
-  sed '/^\[core\]/,$d' /etc/pacman.conf
+  sed '/^\[core\]/,$d' /etc/pacman.conf || return 1
   if [[ -n ${conf[PACKAGE_CACHE]} ]]; then
     echo "CacheDir = ${conf[PACKAGE_CACHE]}"
   fi
@@ -399,41 +399,112 @@ pacman_conf() {
   printf '[subarchy]\nSigLevel = %s\nServer = %s\n' "$siglevel" "${conf[SUBARCHY_REPO]}"
 }
 
-pacstrap_packages() {
-  step "installing packages"
-  local conf_file=/tmp/subarchy-pacman.conf online=1
-  if ! image_has_repo; then
-    # check_sources found the servers before the disk was touched.
-    echo "installing from the network: Subarchy's packages from ${conf[SUBARCHY_REPO]}, Arch's from the snapshot of $snapshot"
-  elif ! mirrors_reachable; then
-    online=0
-    echo "no mirror reachable: installing from the image's repository alone"
+# Resolve against an empty target. The live system already has packages
+# installed that could otherwise hide missing dependencies. Keep pacman's
+# database signature checks and never install or download packages here.
+resolve_packages() (
+  local db
+  db=$(mktemp -d) || return 1
+  trap 'rm -rf -- "$db"' EXIT
+  # DownloadUser needs to traverse the private parent to reach sync/.
+  chmod 711 "$db" || return 1
+  pacman_conf "$1" >"$db/pacman.conf" || return 1
+  local -a opts=(--config "$db/pacman.conf" --dbpath "$db" --noconfirm)
+  pacman "${opts[@]}" -Sy >/dev/null || return 1
+  pacman "${opts[@]}" -Sp --print-format '%r %h %f' "${install_pkgs[@]}" >"$db/plan" || return 1
+  [[ -s $db/plan ]] || { echo "empty package transaction" >&2; return 1; }
+
+  # The image is also a cache for online installs. Check the full fallback
+  # once, including transitive dependencies. On net media a local build
+  # repository may supply only the Subarchy packages.
+  [[ ${conf[SUBARCHY_REPO]} == file://* ]] || return 0
+  local repo hash file
+  cd "${conf[SUBARCHY_REPO]#file://}" || return 1
+  while read -r repo hash file; do
+    [[ $repo == subarchy ]] || continue
+    [[ $hash =~ ^[[:xdigit:]]{64}$ && -n $file && $file != */* ]] || {
+      echo "invalid package checksum or filename: $file" >&2
+      return 1
+    }
+    printf '%s  %s\n' "$hash" "$file"
+  done <"$db/plan" >"$db/checksums"
+  if (($1)) && [[ ! -s $db/checksums ]]; then return 0; fi
+  sha256sum --quiet --check --strict "$db/checksums"
+)
+
+# Keep the failing input in the fatal line shown by the guided installer.
+require_packages() {
+  local detail
+  if ! detail=$(LC_ALL=C resolve_packages "$1" 2>&1); then
+    echo "$detail" >&2
+    # Ignore progress and warnings ahead of pacman's first error.
+    if [[ $detail == *$'\nerror: '* && $detail != error:* ]]; then
+      detail=${detail#*$'\nerror: '}
+    fi
+    die "package preflight failed: ${detail%%$'\n'*}. Nothing on ${conf[DISK]} was changed."
   fi
-  pacman_conf "$online" >"$conf_file"
-  local -a pkgs
-  mapfile -t pkgs < <(sed 's/#.*//; /^[[:space:]]*$/d' "$here/packages/base.txt" "$here/packages/desktop.txt" "$here/packages/cli.txt")
+}
+
+preflight_packages() {
+  step "checking installation packages"
+  local list
+  list=$(sed 's/#.*//; /^[[:space:]]*$/d' "$here/packages/"{base,desktop,cli}.txt) ||
+    die "cannot read installation package lists"
+  mapfile -t install_pkgs <<<"$list"
   # Microcode, firmware and GPU drivers for this machine (ADR 0005, 0006).
   local -a hw
   if command -v subcult-hw >/dev/null; then
     local hw_list
-    hw_list=$(hardware_list packages)
+    hw_list=$(hardware_list packages) || die "cannot select hardware packages"
     [[ -z $hw_list ]] || mapfile -t hw <<<"$hw_list"
   else
     echo "subarchy-install: subcult-hw not found; installing all firmware and microcode" >&2
     hw=(linux-firmware intel-ucode amd-ucode)
   fi
   echo "hardware packages: ${hw[*]}"
-  pkgs+=("${hw[@]}")
+  install_pkgs+=("${hw[@]}")
+
+  online=1
+  fallback=0
+  if [[ ${conf[OFFLINE]} == 1 ]]; then
+    online=0
+    require_packages 0
+  elif image_has_repo && [[ ${conf[SUBARCHY_REPO]} == file://* ]]; then
+    # A --repo override may contain only the distribution's own packages.
+    # Never retry pacstrap against an unverified fallback.
+    if [[ ${conf[SUBARCHY_REPO]#file://} -ef $image_repo ]]; then
+      require_packages 0
+    elif ! resolve_packages 0; then
+      require_packages 1
+      return
+    fi
+    fallback=1
+    if ! mirrors_reachable || ! resolve_packages 1; then
+      online=0
+      echo "no mirror reachable or package resolution failed: installing from the image's repository alone"
+    fi
+  else
+    require_packages 1
+  fi
+}
+
+pacstrap_packages() {
+  step "installing packages"
+  local conf_file=/tmp/subarchy-pacman.conf
+  if ! image_has_repo; then
+    echo "installing from the network: Subarchy's packages from ${conf[SUBARCHY_REPO]}, Arch's from the snapshot of $snapshot"
+  fi
+  pacman_conf "$online" >"$conf_file"
   local -a cache=()
   [[ -n ${conf[PACKAGE_CACHE]} ]] && cache=(-c)
-  pacstrap -C "$conf_file" -K "${cache[@]}" "$target" "${pkgs[@]}" && return
+  pacstrap -C "$conf_file" -K "${cache[@]}" "$target" "${install_pkgs[@]}" && return
   # A download from the archive can fail here (a dropped network, a package
   # signed with a key newer than the image's keyring) after the disk was
   # wiped. The image carries a complete set of its own, so use that.
-  ((online)) && image_has_repo && [[ ${conf[SUBARCHY_REPO]} == file://* ]] || return 1
+  ((online && fallback)) || return 1
   echo "subarchy-install: installing from the mirrors failed; trying again from the image's repository alone" >&2
   pacman_conf 0 >"$conf_file"
-  pacstrap -C "$conf_file" -K "${cache[@]}" "$target" "${pkgs[@]}"
+  pacstrap -C "$conf_file" -K "${cache[@]}" "$target" "${install_pkgs[@]}"
 }
 
 configure_system() {
@@ -636,7 +707,8 @@ finish() {
 }
 
 main() {
-  local config="" yes=0
+  local config="" yes=0 online fallback
+  local -a install_pkgs
   local -a args=("$@")
   while (($#)); do
     case $1 in
@@ -661,6 +733,7 @@ main() {
   check_sources
 
   exec > >(tee -a "$log") 2>&1
+  preflight_packages
   trap 'rc=$?; ((rc == 0)) || close_after_failure' EXIT
   partition
   encrypt

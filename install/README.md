@@ -131,9 +131,16 @@ Subarchy's own packages come from the repository on the image,
 `/opt/subarchy/repo`. The network-install image has no such repository
 (#329): `subarchy-setup` points the install at the stable channel's
 registry, and `subarchy-install` takes Arch packages from the Arch Linux
-Archive at the shipped snapshot date. It checks that those servers answer
-before it touches the disk, and stops with a message saying so if they do
-not.
+Archive at the shipped snapshot date. Before partitioning, the installer syncs the selected
+databases and resolves the base, desktop, CLI and detected hardware packages
+against an empty package database. It checks the SHA-256 of local packages
+and dependencies against the repository metadata. The full image checks
+its offline fallback first and can use it if the archive fails.
+
+This check detects missing packages and damaged local payloads. It does
+not download remote packages or guarantee that the network will stay up.
+Pacstrap still checks package signatures under the selected repository
+policy during installation.
 
 ## `subarchy-install`
 
@@ -151,7 +158,7 @@ What it builds:
 |---|---|---|
 | Partition | GPT: 4 GiB FAT32 ESP at `/boot`, rest LUKS2 | 0009, 0010 |
 | Filesystems | btrfs `@ @home @log @pkg`, `compress=zstd:3,noatime` | 0009 |
-| Packages | `packages/base.txt` via pacstrap | 0002, 0004 |
+| Packages | Base, desktop, CLI and detected hardware packages via pacstrap | 0002, 0004 |
 | initramfs | systemd hooks with `sd-encrypt`; `limine-mkinitcpio-hook` builds one UKI per kernel in `/boot/EFI/Linux`, once, during pacstrap (pacstrap runs the target's pacman hooks); `rd.luks.options=discard,tries=0`, so a wrong disk passphrase asks again instead of ending in the emergency shell | 0008 |
 | Boot | Limine with its own firmware entry and the `EFI/BOOT` fallback; menu from `/etc/default/limine` | 0007 |
 | Snapshots | snapper config `root` for `@`, 5 numbered, no timeline; `limine-snapper-sync` adds a boot entry per snapshot | 0011 |

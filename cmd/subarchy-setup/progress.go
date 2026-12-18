@@ -81,6 +81,7 @@ var phases = []struct {
 	start  int
 	label  string
 }{
+	{">> checking installation packages", 1, "Checking installation packages"},
 	{">> partitioning", 5, "Partitioning the disk"},
 	{">> encrypting", 15, "Encrypting the disk"},
 	{">> creating btrfs subvolumes", 35, "Creating the filesystem"},

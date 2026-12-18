@@ -66,21 +66,85 @@ step() { :; }
 mirrors_reachable() { return 0; }
 subcult-hw() { echo amd-ucode; }
 calls=$(mktemp)
+here=$root/install
+conf[DISK]=$image_repo/sentinel
+echo untouched >"${conf[DISK]}"
+before=$(sha256sum "${conf[DISK]}")
+conf[SUBARCHY_REPO]=https://packages.example/subarchy
+# Non-Arch development hosts lack the live image's pacman.conf.
+sed() {
+  if [[ ${2:-} == /etc/pacman.conf ]]; then echo '[options]'; else command sed "$@"; fi
+}
+pacman() { echo "error: failed to synchronize extra.db" >&2; return 1; }
+out=$( (preflight_packages; echo wiped >"${conf[DISK]}") 2>&1)
+[[ $out == *"subarchy-install: error:"*extra.db* && $(sha256sum "${conf[DISK]}") == "$before" ]] ||
+  fail "database failure reached partitioning: $out"
+
+pacman() { echo "error: invalid database signature" >&2; return 1; }
+out=$( (preflight_packages; echo wiped >"${conf[DISK]}") 2>&1)
+[[ $out == *"invalid database signature"* && $(sha256sum "${conf[DISK]}") == "$before" ]] ||
+  fail "signature failure reached partitioning: $out"
+
+pacman() {
+  [[ $* == *" -Sy" ]] && return 0
+  echo "error: target not found: amd-ucode" >&2
+  return 1
+}
+out=$( (preflight_packages; echo wiped >"${conf[DISK]}") 2>&1)
+[[ $out == *"subarchy-install: error:"*amd-ucode* && $(sha256sum "${conf[DISK]}") == "$before" ]] ||
+  fail "missing hardware package reached partitioning: $out"
+
+conf[SUBARCHY_REPO]=file://$image_repo
+echo payload >"$image_repo/child.pkg.tar.zst"
+digest=$(sha256sum "$image_repo/child.pkg.tar.zst")
+pacman() {
+  if [[ $* == *" -Sy" ]]; then
+    if grep -q '^\[core\]' "$2"; then
+      [[ ${broken_archive:-0} == 0 ]]
+    else
+      [[ ${partial_repo:-0} == 0 ]]
+    fi
+    return
+  fi
+  [[ " $* " == *" base "* && " $* " == *" hyprland "* && " $* " == *" curl "* && " $* " == *" amd-ucode "* ]] ||
+    return 1
+  echo "subarchy ${digest%% *} child.pkg.tar.zst"
+}
+echo truncated >"$image_repo/child.pkg.tar.zst"
+out=$( (preflight_packages; echo wiped >"${conf[DISK]}") 2>&1)
+[[ $out == *"subarchy-install: error:"*child.pkg.tar.zst* && $(sha256sum "${conf[DISK]}") == "$before" ]] ||
+  fail "corrupt dependency reached partitioning: $out"
+echo payload >"$image_repo/child.pkg.tar.zst"
 pacstrap() { # records whether this call had the mirrors; fails while it has
   if grep -q '^\[core\]' "$2"; then echo mirrors >>"$calls"; return 1; fi
   echo image >>"$calls"
 }
-conf[SUBARCHY_REPO]=file:///run/archiso/bootmnt/subarchy/repo
-(pacstrap_packages) >/dev/null 2>&1 || fail "the install did not fall back to the image's repository"
+conf[SUBARCHY_REPO]=file://$image_repo
+(preflight_packages; pacstrap_packages) >/dev/null 2>&1 || fail "the install did not fall back to the image's repository"
 [[ $(tr '\n' ' ' <"$calls") == "mirrors image " ]] || fail "pacstrap calls: $(tr '\n' ' ' <"$calls")"
 : >"$calls"
+# A successful connectivity probe can still be followed by a broken extra.db.
+(broken_archive=1; preflight_packages; pacstrap_packages) >/dev/null 2>&1 ||
+  fail "a broken archive prevented the verified offline install"
+[[ $(<"$calls") == image ]] || fail "pacstrap retried the broken archive"
+: >"$calls"
+# An explicit local build may contain only Subarchy's own packages.
+mkdir "$image_repo/partial"
+cp "$image_repo/child.pkg.tar.zst" "$image_repo/partial/"
+(partial_repo=1; conf[SUBARCHY_REPO]=file://$image_repo/partial; preflight_packages; pacstrap_packages) >/dev/null 2>&1 &&
+  fail "a partial repository was used as a complete fallback"
+[[ $(<"$calls") == mirrors ]] || fail "partial override needs online resolution"
+: >"$calls"
 conf[SUBARCHY_REPO]=https://packages.example/subarchy
-(pacstrap_packages) >/dev/null 2>&1 && fail "a failed install without the image's repository was reported as done"
+(preflight_packages; pacstrap_packages) >/dev/null 2>&1 && fail "a failed install without the image's repository was reported as done"
 [[ $(tr '\n' ' ' <"$calls") == "mirrors " ]] || fail "pacstrap calls without the image's repository: $(tr '\n' ' ' <"$calls")"
 : >"$calls"
+(conf[OFFLINE]=1; preflight_packages; pacstrap_packages) >/dev/null 2>&1 || fail "OFFLINE override failed"
+[[ $(<"$calls") == image ]] || fail "OFFLINE used the archive"
+: >"$calls"
 mirrors_reachable() { return 1; }
-conf[SUBARCHY_REPO]=file:///run/archiso/bootmnt/subarchy/repo
-(pacstrap_packages) >/dev/null 2>&1 || fail "an offline install failed"
+conf[SUBARCHY_REPO]=file://$image_repo
+(preflight_packages; pacstrap_packages) >/dev/null 2>&1 || fail "an offline install failed"
 [[ $(tr '\n' ' ' <"$calls") == "image " ]] || fail "an offline install asked the mirrors: $(tr '\n' ' ' <"$calls")"
 : >"$calls"
 # The full image never stops for want of a network.
@@ -143,7 +207,8 @@ for line in 'Server = https://archive.archlinux.org/repos/2026/11/15/$repo/os/$a
 done
 [[ $(grep -c '^Server = https://archive' <<<"$pc") == 2 && $pc != *mirrorlist* ]] || fail "network pacman.conf: $pc"
 mirrors_reachable() { fail "asked the mirrors again after check_sources"; }
-out=$(pacstrap_packages 2>&1) && fail "a failed network install was reported as done"
+here=$root/install
+out=$( (preflight_packages; pacstrap_packages) 2>&1) && fail "a failed network install was reported as done"
 [[ $(tr '\n' ' ' <"$calls") == "mirrors " ]] || fail "network install pacstrap calls: $(tr '\n' ' ' <"$calls")"
 [[ $out == *"installing from the network: Subarchy's packages from https://git.subcult.tv/"*"snapshot of 2026/11/15"* ]] ||
   fail "network install message: $out"
@@ -186,6 +251,7 @@ pc=$(pacman_conf 0 2>/dev/null)
 rm -rf -- "$full_repo"
 unset -f curl
 rm -f -- "$calls" "$asked" "$snapshot_file"
+unset -f pacman
 
 # All keyboard drivers go into the initramfs: the hook before autodetect,
 # which would keep only those of the keyboards present during the install.
@@ -332,6 +398,7 @@ got=${got#\"} got=${got%\"}
 conf[KERNEL_CMDLINE_EXTRA]=""
 rm -rf -- "$boot"
 
+unset -f sed
 # --help lists every config key.
 help=$(bash "$root/install/subarchy-install" --help)
 # shellcheck disable=SC2154 # keys is the installer's list of config keys

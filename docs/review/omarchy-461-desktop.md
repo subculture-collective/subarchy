@@ -14,8 +14,9 @@ Review on buran, 2026-12-18. Subarchy at `a96ba65` compared with
 [4.5.0](https://github.com/omacom/omarchy/tree/v4.5.0) and
 [4.6.1](https://github.com/omacom/omarchy/tree/v4.6.1). Paths beginning
 with `omarchy-` refer to upstream `bin/`. Findings describe source behavior.
-The first two changes address concrete gaps. The remaining proposals need
-an owner decision on the workflow before implementation.
+The later [[roadmap#Omarchy 4.6.1 follow-up|owner decision]] takes
+precedence over the original recommendations below, including the dock,
+local hosting, camera, gestures, battery history and clipboard work.
 
 ## Fixes in priority order
 

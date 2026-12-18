@@ -3,7 +3,7 @@ title: "Decision map"
 type: index
 status: active
 created: 2026-11-06
-updated: 2026-11-13
+updated: 2026-12-18
 tags: [index, decision]
 aliases: [Decision order, Build decisions]
 ---
@@ -19,6 +19,9 @@ column is the default to borrow from; it is not a recommendation.
 
 Cross-cutting principle: [[0054-lightweight-battery-first|ADR 0054]],
 lightweight and battery-first defaults with no loss as a desktop.
+
+[[0071-omarchy-reviews|ADR 0071]] sets the scope of each Omarchy release
+review across these layers.
 
 Reference machine: `sputnik`, Dell XPS 15 9520, Intel Iris Xe with NVIDIA RTX
 3050 Ti Mobile (hybrid graphics), UEFI with Secure Boot off, LUKS2 and btrfs on

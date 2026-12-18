@@ -2,7 +2,7 @@
 title: "Omarchy 4.6.1 catch-up assessment"
 type: review
 status: active
-review: pending
+review: done
 created: 2026-12-18
 updated: 2026-12-18
 tags: [review, omarchy]
@@ -17,7 +17,10 @@ way to launch an agent against a model the owner already runs. Neither
 requires importing the Omarchy shell or running a new daemon.
 
 This one-time assessment fulfills [[omarchy-4-6-1-review]]. Decisions below
-are recommendations. [[0001-fork-strategy]] still governs routine reviews.
+were recommendations at review time. The owner subsequently approved
+[[0071-omarchy-reviews]] and the [[roadmap#Omarchy 4.6.1 follow-up|expanded roadmap]]
+(#370), including an optional dock and opt-in inference hosting. Those
+choices supersede the deferrals in this assessment and its desktop note.
 On 2026-12-18 on buran, the comparison used Subarchy `a96ba65` and the
 [4.5.0 to 4.6.1 range](https://github.com/omacom/omarchy/compare/v4.5.0...v4.6.1).
 Evidence comes from source, package metadata and host tests. No live
@@ -203,10 +206,7 @@ fonts. A separate comparison matched the path and status of every hardware
 entry to the two Git trees and checked that all 202 numbered entries in
 the table occur exactly once.
 
-The owner decisions are whether to prioritize the display editor or agent
-launcher after the fixes, and whether a pointer-first dock merits a trial.
-Start with the editor because the existing display planner can support a
-preview without a new external dependency. Keep hosting deferred until
-a workload and machine are selected.
+The display editor precedes agent work in the preferred sequence. Choose
+a workload and machine before selecting the optional runtime.
 
 Related: [[omarchy-4-6-1-review]] · [[omarchy-461-security]] · [[omarchy-461-hardware]] · [[omarchy-461-desktop]] · [[roadmap]]

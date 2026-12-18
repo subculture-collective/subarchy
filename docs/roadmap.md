@@ -3,7 +3,7 @@ title: "Roadmap"
 type: plan
 status: active
 created: 2026-11-06
-updated: 2026-11-20
+updated: 2026-12-18
 tags: [plan]
 aliases: []
 ---
@@ -14,17 +14,59 @@ Built from scratch ([[0001-fork-strategy|ADR 0001]]), in the order of the
 [[decision-map|decision map]]. Each phase ends with something that boots or
 runs and is checked in CI.
 
-The active tracker is
+The first-release tracker is
 [roadmap issue #250](https://github.com/subculture-collective/subarchy/issues/250):
 ship the first release and plan what follows. It replaces
 [#230](https://github.com/subculture-collective/subarchy/issues/230), which
 tracked desktop qualification; #5 is retired as well.
 `tools/roadmap/subarchy-roadmap.json` is #5's historical plan; do not
-republish it over #250. Record new scope and qualification on the existing
+republish it over #250. Keep first-release qualification on the existing
 work issues under #250. The phases below retain the original implementation
 history; their checkboxes were brought up to date on 2026-11-20 against the
 closed issues named in each line. The numbers after each item are GitHub
 issue numbers. The owner's open decisions are in [[pending-decisions]].
+
+## Omarchy 4.6.1 follow-up
+
+[Roadmap #370](https://github.com/subculture-collective/subarchy/issues/370)
+tracks the work approved on 2026-12-18 after the [[omarchy-461-assessment]].
+[[0071-omarchy-reviews|ADR 0071]] expands the review at every minor release.
+Use #370 for current status and blockers. The order below reflects priority.
+Independent work can proceed in parallel. The gates for #84 stay with #250.
+
+1. **[Installation and recovery #371](https://github.com/subculture-collective/subarchy/issues/371).**
+   Resolve inputs before wiping a disk (#377), report firmware trust
+   accurately (#378), prove recovery across kernel changes (#379) and
+   diagnose keyring failures (#380). Record ISO inputs (#376) before
+   comparing clean rebuilds (#381). Reuse printing #294 and test weak
+   charger alerts (#394) early. Keep #369 for fresh-install package sync.
+2. **[Hardware and performance #372](https://github.com/subculture-collective/subarchy/issues/372).**
+   Review Clevo, ThinkPad and Dell fixes (#386–#388), keyboard overrides,
+   Bluetooth privacy and LPMD (#389–#391). Benchmark startup, shutdown,
+   memory pressure, battery, sleep, shell and GPU use (#392). Qualify
+   graphics and video acceleration (#393) alongside #195, #249, #285 and
+   #289 before changing defaults.
+3. **[Desktop controls #373](https://github.com/subculture-collective/subarchy/issues/373).**
+   Add reversible monitor layout previews (#395), battery health, history
+   and sleep drain (#396), camera controls (#397), stable Bluetooth
+   discovery (#398), clipboard persistence (#399), encoder-aware recording
+   (#400), microphone levels (#401) and configurable gestures (#402).
+4. **[Agents and developer tools #374](https://github.com/subculture-collective/subarchy/issues/374).**
+   Extend the usage panel with launch and resume (#384), then support
+   explicitly selected local and tailnet endpoints (#403). Choose a
+   runtime (#382) before optional hosting (#383) and authenticated sharing
+   (#404). Keep sign-in with the tools. Add mise setup (#405) and CLI
+   completion (#406). Reuse #317 for GitHub and SSH and #324 for skills.
+5. **[Optional dock and gaming #375](https://github.com/subculture-collective/subarchy/issues/375).**
+   Build a native Quickshell app dock (#385) with per-monitor placement
+   and fullscreen hiding (#407). Leave it disabled with no idle work by
+   default. Measure gaming and controller compatibility on demand (#408).
+
+Retain Zen and LTS, Limine, SDDM, current app defaults and the existing
+update model. Animated wallpapers and floating titlebars remain deferred.
+No mandatory model runtime, automatic account management or ARM expansion.
+
+## Original implementation history
 
 Still open on 2026-11-20 (each issue state read that day):
 
@@ -108,7 +150,7 @@ Plymouth, NetworkManager with the DNS trust policy, PipeWire, ufw.
 - [x] Standalone QML lock program with the screensaver until input, and
       hypridle (#22, #23, #72; [[0036-shell-components|ADR 0036]])
 - [x] Unlock with a fingerprint on supported readers (#93, closed 2026-11-15)
-- [x] Ported rice features ([[rice-port-review|rice port review]]): dock and
+- [x] Ported rice features ([[rice-port-review|rice port review]]): docking-station and
       monitor profiles, reduced motion on battery, battery and thermal alerts,
       privacy indicator, settings panel, destructive-action confirmation,
       workspace names, media controls (#55, #73, #74, #75, #94, #95, #96)

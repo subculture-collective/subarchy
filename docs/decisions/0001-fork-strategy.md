@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 1
 created: 2026-11-06
-updated: 2026-11-28
+updated: 2026-12-18
 tags: [decision, adr]
 aliases: [ADR 0001, Fork strategy]
 ---
@@ -82,5 +82,9 @@ the owner wants to choose every part, including those Omarchy fixes in place.
   `install/hardware/` and security fixes, and the result is filed as one
   issue. This is still borrowing, not tracking: nothing merges from
   Omarchy, and fixes are pulled in by hand as above.
+
+- 2026-12-18: [[0071-omarchy-reviews|ADR 0071]] expands the manual review
+  at each Omarchy minor release to the whole distribution. The independent
+  build and selective borrowing decision stands.
 
 Related: [[omarchy-overview|Omarchy component map]] · [[branding-surfaces|Branding surfaces]] · [[subcult-rice|SUBCULT rice]] · [[decision-map|Decision map]] · [[roadmap|Roadmap]]

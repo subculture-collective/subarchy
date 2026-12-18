@@ -17,8 +17,9 @@ Identify what would improve Subarchy, what it already does and what to
 leave out. The deliverable is a set of recommendations with tests for each
 proposed change. Adoption decisions and implementation follow separately.
 
-[[0001-fork-strategy|ADR 0001]] still limits routine minor-release reviews
-to hardware and security. Keep Subarchy's identity, interfaces and ownership
+This review began as an exception to [[0001-fork-strategy|ADR 0001]].
+[[0071-omarchy-reviews|ADR 0071]] now applies the wider scope at each minor
+release. Keep Subarchy's identity, interfaces and ownership
 of borrowed code. Record the source version and retain licence notices for
 any later ports. No upstream merge, automatic sync or version renumbering.
 

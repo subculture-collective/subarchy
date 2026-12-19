@@ -168,7 +168,7 @@ Off by default. Turn it on under Dock in the settings panel, or with
 is loaded only then: while the dock is off it has no surface, key, IPC target
 or reserved space.
 
-The dock sits at the bottom of every output and shows the pinned apps in
+The dock shows the pinned apps in
 their own order, then every other app with a window on any workspace, one icon
 per app with a mark per window (three at most). With no pin and no window it
 takes no space.
@@ -180,6 +180,18 @@ takes no space.
 | Middle click | Shift+Enter | launch another |
 | Right click | P | pin or unpin |
 | Click elsewhere | Escape, Super+D | give the keyboard back |
+
+It sits at the bottom of every output. `"edge"` moves it to `"left"` or
+`"right"`, and `"outputs"` sets single outputs, by connector or by part of the
+monitor's description as for the bar, to an edge or `"off"`:
+
+```json
+"dock": {"enabled": true, "edge": "bottom", "outputs": {"eDP-1": "off", "LG ULTRAGEAR": "left"}}
+```
+
+The top edge belongs to the bar, which keeps its full width above a side
+dock. A fullscreen window takes the dock off the output it is shown on,
+together with the space the dock reserves; a maximized window does not.
 
 Pins are desktop entry ids in `"dock": {"pins": ["firefox"]}`; their order
 there is their order in the dock. They are separate from the launcher's

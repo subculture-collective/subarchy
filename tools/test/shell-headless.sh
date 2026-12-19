@@ -1367,6 +1367,74 @@ st=$(status "$home1")
 [[ $(json 'sorted(d["intervals"])') == "$timers" ]] || fail "the dock left a timer: $st"
 swaymsg workspace 4 >/dev/null
 until_is none dockbox $under
+# Placement per output, with fullscreen windows and a scaled second output.
+# The bar keeps its full width above a side dock.
+bar_whole() { # output -> whether the line under the bar spans the output
+  shot "$1"
+  local scale
+  scale=$(swaymsg -t get_outputs | python3 -c "import json,sys; print(next(o['scale'] for o in json.load(sys.stdin) if o['name'] == sys.argv[1]))" "$1")
+  local y w
+  y=$(python3 -c "print(int(25.5 * $scale))")
+  w=$(magick "$work/shot.png" -format %w info:)
+  [[ $(magick "$work/shot.png" -crop "${w}x1+0+$y" +repage -format %k info:) == 1 ]] && echo yes || echo no
+}
+dockedges() { dock state | python3 -c "import json,sys; print(*(o + '=' + e for o, e in sorted(json.load(sys.stdin)['edges'].items())))"; }
+swaymsg output HEADLESS-1 position 0 0 >/dev/null
+swaymsg create_output >/dev/null
+second_output=$(swaymsg -t get_outputs | python3 -c "import json,sys; print(next(o['name'] for o in json.load(sys.stdin) if o['name'] != 'HEADLESS-1'))")
+swaymsg output "$second_output" resolution 1600x1000 position 1280 0 scale 1.6 >/dev/null
+until_is "1280 26 1000 599" usable "$second_output"
+swaymsg focus output HEADLESS-1 >/dev/null
+pinned='"enabled": true, "pins": ["subarchy-dock-one", "subarchy-dock-two"]'
+dockconfig "{$pinned}"
+until_is "0 26 1280 726" usable HEADLESS-1
+until_is "1280 26 1000 551" usable "$second_output"
+dockconfig "{$pinned, \"edge\": \"right\", \"outputs\": {\"$second_output\": \"left\"}}"
+until_is "HEADLESS-1=right $second_output=left" dockedges
+until_is "0 26 1232 774" usable HEADLESS-1
+until_is "1328 26 952 599" usable "$second_output"
+until_is yes bar_whole HEADLESS-1
+until_is yes bar_whole "$second_output"
+shot "$second_output"; cp "$work/shot.png" "$work/dock-left-scale-1.6.png"
+swaymsg output "$second_output" scale 2 >/dev/null
+until_is "1328 26 752 474" usable "$second_output"
+until_is yes bar_whole "$second_output"
+# An output without a dock keeps its whole area.
+dockconfig "{$pinned, \"outputs\": {\"HEADLESS-1\": \"off\"}}"
+until_is "$full" usable HEADLESS-1
+until_is "1280 26 800 426" usable "$second_output"
+# A fullscreen window takes the dock off its own output alone; the dock is
+# back when it ends or another workspace shows.
+dockconfig "{$pinned}"
+until_is "0 26 1280 726" usable HEADLESS-1
+window subarchy-dock-one game
+until_is game focused
+swaymsg '[title="game"] focus, fullscreen enable' >/dev/null
+until_is "$second_output=bottom" dockedges
+until_is "1280 26 800 426" usable "$second_output"
+swaymsg workspace 5 >/dev/null
+until_is "0 26 1280 726" usable HEADLESS-1
+swaymsg '[title="game"] focus' >/dev/null
+until_is "$second_output=bottom" dockedges
+until_is "$full" usable HEADLESS-1
+swaymsg '[title="game"] fullscreen disable' >/dev/null
+until_is "0 26 1280 726" usable HEADLESS-1
+kill "$win_pid"
+# Unplugging one output leaves the other's dock; plugged in again, the
+# output gets its bar and dock back in the same places.
+dockconfig "{$pinned, \"edge\": \"left\"}"
+until_is "1328 26 752 474" usable "$second_output"
+swaymsg output "$second_output" disable >/dev/null
+until_is "HEADLESS-1=left" dockedges
+until_is "48 26 1232 774" usable HEADLESS-1
+swaymsg output "$second_output" enable >/dev/null
+until_is "1328 26 752 474" usable "$second_output"
+until_is yes bar_whole "$second_output"
+# Off gives every output its space back.
+cp "$work/bar-before-dock.json" "$config"
+until_is "$full" usable HEADLESS-1
+until_is "1280 26 800 474" usable "$second_output"
+swaymsg output "$second_output" unplug >/dev/null
 pkill -f "quickshell -p $work/win-" || true
 swaymsg workspace 1 >/dev/null
 check_log "$work/qs1.log"

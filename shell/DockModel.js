@@ -1,4 +1,5 @@
 .pragma library
+.import "Commons/LayoutModel.js" as LayoutModel
 // The dock's apps: the pinned ones in their own order, then every other app
 // with an open window. Pins come from the bar config ("dock": {"pins":
 // [...]}), never from what runs or from the launcher's favorites. A window
@@ -62,4 +63,36 @@ function remember(recent, window, open) {
 function togglePin(pinList, id) {
   const ids = pins(pinList)
   return ids.indexOf(id) >= 0 ? ids.filter(p => p !== id) : ids.concat([id])
+}
+
+// Where an output's dock sits: "bottom", "left", "right" or "off". The
+// config's "outputs" name an output as the bar's do, by connector or part
+// of the monitor's description; the rest follow "edge". The top is the
+// bar's, so it is not a choice.
+function edgeFor(output, cfg) {
+  const c = cfg || {}
+  const named = c.outputs || {}
+  const key = named[output.name] !== undefined ? output.name : Object.keys(named).find(k => LayoutModel.matches(output, k))
+  const edges = ["bottom", "left", "right"]
+  if (named[key] === "off" || edges.indexOf(named[key]) >= 0)
+    return named[key]
+  return edges.indexOf(c.edge) >= 0 ? c.edge : "bottom"
+}
+
+// The outputs a fullscreen window covers now. Hyprland knows a window's
+// workspace ({ wayland, workspace }), where that is and whether it is the
+// one shown; a window's own screens are wrong there for a hidden workspace
+// and empty after its output was unplugged. They serve other compositors.
+function covered(windows, hyprToplevels) {
+  const out = []
+  for (const w of windows || []) {
+    if (!w || !w.fullscreen)
+      continue
+    const hypr = (hyprToplevels || []).find(t => t.wayland === w && t.workspace)
+    if (!hypr)
+      out.push(...w.screens.filter(s => s).map(s => s.name))
+    else if (hypr.workspace.active && hypr.workspace.monitor)
+      out.push(hypr.workspace.monitor.name)
+  }
+  return out
 }

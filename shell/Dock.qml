@@ -11,14 +11,16 @@ import "DockModel.js" as Model
 import "LauncherModel.js" as LauncherModel
 import "Commons/LayoutModel.js" as LayoutModel
 
-// The optional dock: pinned and running apps along the bottom of every
-// output, off until "dock": {"enabled": true} in the bar config. shell.qml
-// loads this file only then, so a dock that is off has no surface, key or
-// watcher. Windows come and go with the compositor's toplevel events;
-// nothing polls. A click focuses the app's last used window on whatever
-// workspace it is (again: its next window) or launches the app; a middle
-// click launches another, a right click pins or unpins it. The global
-// shortcut subcult:dock-focus moves the keyboard to the dock and back.
+// The optional dock: pinned and running apps along the bottom, left or right
+// edge of each output, off until "dock": {"enabled": true} in the bar
+// config. shell.qml loads this file only then, so a dock that is off has no
+// surface, key or watcher. Windows come and go with the compositor's
+// toplevel events; nothing polls. A click focuses the app's last used window
+// on whatever workspace it is (again: its next window) or launches the app;
+// a middle click launches another, a right click pins or unpins it. The
+// global shortcut subcult:dock-focus moves the keyboard to the dock and
+// back. A fullscreen window takes the dock off its output, and with it the
+// space the dock reserves.
 Scope {
   id: dock
 
@@ -28,6 +30,18 @@ Scope {
     const loaded = DesktopEntries.applications.values.length > 0
     return Model.items(Config.bar.dock.pins, ToplevelManager.toplevels.values,
       id => loaded ? DesktopEntries.byId(id) : null, appId => loaded ? DesktopEntries.heuristicLookup(appId) : null)
+  }
+  readonly property var monitors: Hyprland.monitors.values.map(m => ({ name: m.name, description: m.description }))
+  readonly property var covered: Model.covered(ToplevelManager.toplevels.values, Hyprland.toplevels.values)
+  // Output name to edge, for the outputs that show a dock now.
+  readonly property var edges: {
+    const out = {}
+    for (const s of dock.items.length > 0 ? dock.screens : []) {
+      const edge = Model.edgeFor({ name: s.name, description: LayoutModel.describe(s, dock.monitors) }, Config.bar.dock)
+      if (edge !== "off" && dock.covered.indexOf(s.name) < 0)
+        out[s.name] = edge
+    }
+    return out
   }
   // The windows by last use.
   property var recent: []
@@ -51,13 +65,8 @@ Scope {
     }
   }
 
-  onItemsChanged: {
-    if (dock.items.length === 0)
-      dock.keysOn = ""
-  }
-
-  onScreensChanged: {
-    if (!dock.screens.some(s => s.name === dock.keysOn))
+  onEdgesChanged: {
+    if (!dock.edges[dock.keysOn])
       dock.keysOn = ""
   }
 
@@ -70,7 +79,7 @@ Scope {
   }
 
   function toggleKeys() {
-    if (dock.keysOn !== "" || dock.items.length === 0) {
+    if (dock.keysOn !== "" || Object.keys(dock.edges).length === 0) {
       dock.keysOn = ""
       return
     }
@@ -78,7 +87,7 @@ Scope {
     dock.before = ToplevelManager.activeToplevel
     const item = dock.items.find(i => i.windows.indexOf(dock.before) >= 0) || dock.items[0]
     dock.current = item.id
-    dock.keysOn = LayoutModel.pickScreen(dock.screens.map(s => s.name), Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "", "")
+    dock.keysOn = LayoutModel.pickScreen(Object.keys(dock.edges), Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "", "")
   }
 
   function move(step) {
@@ -123,7 +132,7 @@ Scope {
         dock.activate(item, button === "middle")
     }
     function state(): string {
-      return JSON.stringify({ keys: dock.keysOn, current: dock.keysOn !== "" ? dock.items[dock.index].id : "",
+      return JSON.stringify({ edges: dock.edges, keys: dock.keysOn, current: dock.keysOn !== "" ? dock.items[dock.index].id : "",
         items: dock.items.map(i => ({ id: i.id, pinned: i.pinned, windows: i.windows.length })) })
     }
   }
@@ -137,12 +146,26 @@ Scope {
       readonly property bool keys: dock.keysOn === modelData.name
       screen: modelData
 
-      visible: dock.items.length > 0
+      // The last edge stays while the dock is hidden.
+      property string edge: "bottom"
+      readonly property string shownEdge: dock.edges[modelData.name] || ""
+      readonly property bool vertical: win.edge !== "bottom"
+      readonly property int length: dock.items.length * Style.dockSize
+      onShownEdgeChanged: {
+        if (win.shownEdge !== "")
+          win.edge = win.shownEdge
+      }
+
+      visible: win.shownEdge !== ""
       WlrLayershell.namespace: "subcult-dock"
       WlrLayershell.keyboardFocus: win.keys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-      anchors.bottom: true
-      implicitWidth: Math.min(dock.items.length * Style.dockHeight, modelData.width)
-      implicitHeight: Style.dockHeight
+      anchors {
+        bottom: win.edge === "bottom"
+        left: win.edge === "left"
+        right: win.edge === "right"
+      }
+      implicitWidth: win.vertical ? Style.dockSize : Math.min(win.length, modelData.width)
+      implicitHeight: win.vertical ? Math.min(win.length, modelData.height - Style.barHeight) : Style.dockSize
       color: Theme.mantle
 
       // A click outside the dock hands the keyboard back.
@@ -169,9 +192,9 @@ Scope {
           if (!win.keys || !item)
             return
           event.accepted = true
-          if (event.key === Qt.Key_Left || event.key === Qt.Key_Backtab)
+          if (event.key === Qt.Key_Left || event.key === Qt.Key_Up || event.key === Qt.Key_Backtab)
             dock.move(-1)
-          else if (event.key === Qt.Key_Right || event.key === Qt.Key_Tab)
+          else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down || event.key === Qt.Key_Tab)
             dock.move(1)
           else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space)
             dock.activate(item, event.modifiers & Qt.ShiftModifier)
@@ -183,10 +206,10 @@ Scope {
             event.accepted = false
         }
 
-        // More apps than the output is wide scroll.
+        // More apps than fit scroll.
         ListView {
           anchors.fill: parent
-          orientation: ListView.Horizontal
+          orientation: win.vertical ? ListView.Vertical : ListView.Horizontal
           boundsBehavior: Flickable.StopAtBounds
           clip: true
           model: dock.items
@@ -199,8 +222,8 @@ Scope {
             required property int index
             readonly property bool chosen: win.keys && cell.index === dock.index
 
-            width: Style.dockHeight
-            height: Style.dockHeight
+            width: Style.dockSize
+            height: Style.dockSize
             color: cell.chosen || mouse.containsMouse ? Theme.selection : "transparent"
             border.width: cell.chosen ? 1 : 0
             border.color: Theme.accent
@@ -244,7 +267,9 @@ Scope {
 
             Tooltip {
               target: cell
-              anchor.rect.y: -implicitHeight - 4 // qmllint disable unqualified unresolved-type
+              // Towards the middle of the screen.
+              anchor.rect.x: win.edge === "left" ? cell.width + 4 : win.edge === "right" ? -implicitWidth - 4 : 0 // qmllint disable unqualified unresolved-type
+              anchor.rect.y: win.vertical ? (cell.height - implicitHeight) / 2 : -implicitHeight - 4 // qmllint disable unqualified unresolved-type
               text: cell.modelData.name
               shown: cell.chosen || mouse.containsMouse
             }

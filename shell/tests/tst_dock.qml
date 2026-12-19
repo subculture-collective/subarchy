@@ -91,6 +91,34 @@ TestCase {
     compare(Model.togglePin(undefined, "a"), ["a"])
   }
 
+  function test_edgeFor() {
+    const dp = { name: "DP-3", description: "LG ULTRAGEAR 123" }
+    const cfg = { edge: "left", outputs: { "eDP-1": "off", "ultragear": "right", "HDMI-A-1": "top" } }
+    compare(Model.edgeFor(dp, undefined), "bottom", "a config from before placement")
+    compare(Model.edgeFor(dp, { edge: "left" }), "left")
+    compare(Model.edgeFor(dp, cfg), "right", "by part of the monitor's description")
+    compare(Model.edgeFor({ name: "eDP-1", description: "" }, cfg), "off")
+    compare(Model.edgeFor({ name: "DP-9", description: "" }, cfg), "left", "not named: the general edge")
+    compare(Model.edgeFor({ name: "HDMI-A-1", description: "" }, cfg), "left", "the top edge is the bar's")
+    compare(Model.edgeFor(dp, { edge: "top" }), "bottom")
+    compare(Model.edgeFor(dp, { outputs: { "lg": "right", "DP-3": "left" } }), "left", "the connector wins over a description")
+  }
+
+  // A fullscreen window covers its own output, and only while its workspace
+  // is the one shown there.
+  function test_covered() {
+    const game = { fullscreen: true, screens: [{ name: "DP-1" }] }
+    const plain = { fullscreen: false, screens: [{ name: "DP-2" }] }
+    const on = (w, active, name) => ({ wayland: w, workspace: { active: active, monitor: { name: name } } })
+    compare(Model.covered([], []), [])
+    compare(Model.covered([plain, game], []), ["DP-1"], "by its screens without Hyprland")
+    compare(Model.covered([plain, game], [on(plain, true, "DP-2"), on(game, true, "DP-1")]), ["DP-1"])
+    compare(Model.covered([game], [on(game, false, "DP-1")]), [], "its workspace is not shown")
+    const moved = { fullscreen: true, screens: [] }
+    compare(Model.covered([moved], [on(moved, true, "DP-2")]), ["DP-2"], "its output was unplugged")
+    compare(Model.covered([moved], []), [])
+  }
+
   // An upgraded profile knows nothing of the dock: it stays off, and a pin
   // write touches nothing else in the user's file.
   function test_config() {

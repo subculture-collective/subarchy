@@ -10,6 +10,8 @@
   },
   "dock": {
     "enabled": false,
+    "edge": "bottom",
+    "outputs": {},
     "pins": []
   },
   "widgets": {}

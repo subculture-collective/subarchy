@@ -6,6 +6,11 @@ import "../services/AlertsModel.js" as Model
 TestCase {
   name: "Alerts"
 
+  // A present battery; discharging follows the power source unless given.
+  function at(percent, onBattery, discharging) {
+    return { present: true, percent: percent, onBattery: onBattery, discharging: discharging === undefined ? onBattery : discharging }
+  }
+
   function run(readings) {
     let s = Model.initial()
     const fired = []
@@ -18,40 +23,62 @@ TestCase {
   }
 
   function test_lowOncePerCrossing() {
-    compare(run([
-      { percent: 25, onBattery: true }, { percent: 20, onBattery: true }, { percent: 19, onBattery: true },
-      { percent: 21, onBattery: true }, { percent: 19, onBattery: true }
-    ]), ["", "low", "", "", ""], "a wobble around 20 % does not fire again")
+    compare(run([at(25, true), at(20, true), at(19, true), at(21, true), at(19, true)]),
+      ["", "low", "", "", ""], "a wobble around 20 % does not fire again")
   }
 
   function test_rearmsAboveHysteresis() {
-    compare(run([
-      { percent: 20, onBattery: true }, { percent: 26, onBattery: true }, { percent: 20, onBattery: true }
-    ]), ["low", "", "low"])
+    compare(run([at(20, true), at(26, true), at(20, true)]), ["low", "", "low"])
   }
 
   function test_criticalThenNotLowAgain() {
-    compare(run([
-      { percent: 15, onBattery: true }, { percent: 10, onBattery: true }, { percent: 9, onBattery: true },
-      { percent: 12, onBattery: true }, { percent: 9, onBattery: true }, { percent: 16, onBattery: true }, { percent: 10, onBattery: true }
-    ]), ["low", "critical", "", "", "", "", "critical"])
+    compare(run([at(15, true), at(10, true), at(9, true), at(12, true), at(9, true), at(16, true), at(10, true)]),
+      ["low", "critical", "", "", "", "", "critical"])
   }
 
   function test_nothingWhileCharging() {
-    compare(run([
-      { percent: 5, onBattery: false }, { percent: 5, onBattery: true }
-    ]), ["", "critical"], "plugging in re-arms; unplugging at 5 % fires")
-    compare(run([{ percent: 19, onBattery: false }]), [""])
+    compare(run([at(5, false), at(5, true)]), ["", "critical"], "plugging in re-arms; unplugging at 5 % fires")
+    compare(run([at(19, false)]), [""])
   }
 
   function test_chargeRearms() {
-    compare(run([
-      { percent: 19, onBattery: true }, { percent: 19, onBattery: false }, { percent: 19, onBattery: true }
-    ]), ["low", "", "low"])
+    compare(run([at(19, true), at(19, false), at(19, true)]), ["low", "", "low"])
+    compare(run([at(19, true), at(19, true, false), at(19, false), at(19, true)]), ["low", "", "", "low"],
+      "the power source and the battery state change one at a time")
+  }
+
+  function test_drainOnAc() {
+    compare(run([at(21, false, true), at(20, false, true), at(19, false, true), at(10, false, true), at(9, false, true)]),
+      ["", "low", "", "critical", ""])
+  }
+
+  function test_weakDockDoesNotRepeat() {
+    compare(run([at(20, false, true), at(20, false, false), at(20, false, true), at(21, false, false), at(20, false, true),
+      at(10, false, true), at(10, false, false), at(10, false, true)]),
+      ["low", "", "", "", "", "critical", "", ""], "on AC the state flaps between charging and draining")
+  }
+
+  function test_weakDockAfterUnplugged() {
+    compare(run([at(19, true), at(19, false, true), at(19, false, true)]), ["low", "", ""],
+      "plugging into a charger that cannot keep up is not a charge")
+  }
+
+  function test_recoveryOnAcRearms() {
+    compare(run([at(20, false, true), at(26, false, false), at(20, false, true)]), ["low", "", "low"])
+  }
+
+  function test_fullOnAcNeverFires() {
+    compare(run([at(5, false, false), at(100, false, false)]), ["", ""])
+  }
+
+  function test_absentBattery() {
+    const gone = { present: false, percent: 0, onBattery: false, discharging: false }
+    compare(run([gone, gone]), ["", ""])
+    compare(run([at(19, true), gone, at(19, true)]), ["low", "", ""], "an absent reading changes nothing")
   }
 
   function test_badReading() {
-    compare(run([{ percent: NaN, onBattery: true }, { percent: "x", onBattery: true }]), ["", ""])
+    compare(run([at(NaN, true), at("x", true)]), ["", ""])
   }
 
   function test_message() {

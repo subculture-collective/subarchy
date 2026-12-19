@@ -13,6 +13,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest.mock import Mock
 
 ISO = Path(__file__).parents[1] / "iso"
 sys.path.insert(0, str(ISO))
@@ -652,6 +653,25 @@ class NoticeReadback(unittest.TestCase):
     def test_echoed_command_lines_are_not_answers(self):
         echoed = 'if [ -s f ]; then echo NOTICE_OK alpha /usr/share/licenses/alpha/LICENSE; fi\n'
         self.assertEqual(len(vmlib.notice_failures(self.rows, {"alpha"}, echoed)), 2)
+
+
+class KernelRecoveryTest(unittest.TestCase):
+    def test_snapshot_requires_matching_kernel_modules_firmware_root_and_marker(self):
+        serial = Mock()
+        fields = ["6.18-lts", "linux-lts", "6.18-lts", "1", "rootflags=subvol=/@/.snapshots/7/snapshot", "before"]
+        serial.run.return_value = "\n".join(fields)
+        with contextlib.redirect_stdout(io.StringIO()):
+            install_test.check_kernel(serial, "snapshot", "linux-lts", "6.18-lts", True, "7")
+        for index, wrong in enumerate(("6.19-lts", "linux-zen", "6.17-lts", "0", "rootflags=subvol=@", "after")):
+            with self.subTest(wrong=wrong), self.assertRaises(ValueError):
+                serial.run.return_value = "\n".join(fields[:index] + [wrong] + fields[index + 1:])
+                install_test.check_kernel(serial, "snapshot", "linux-lts", "6.18-lts", True, "7")
+
+    def test_missing_fallback_modules_fail(self):
+        serial = Mock()
+        serial.run.return_value = "linux-zen 7.3-zen"
+        with self.assertRaises(ValueError):
+            install_test.kernel_releases(serial)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# subcult:summary=Turn Bluetooth LE device privacy on or off, for controllers that forget their pairing
+# subcult:args=on | off
+# subcult:values=on | off
+# subcult:examples=subcult setup bluetooth privacy on | subcult setup bluetooth privacy off
+# subcult:requires-sudo=true
+#
+# #390, after Omarchy 4.6.1's omarchy-apply-bluetooth-privacy. Without
+# BlueZ's Privacy setting the kernel does not hand out this computer's
+# identity key when it pairs over Low Energy (net/bluetooth/smp.c). Omarchy
+# reports that Xbox controllers then drop the pairing.
+#
+# With it on, the computer uses a changing address that a device paired
+# before cannot recognise, so `on` refuses while any device is known. It
+# also refuses when main.conf already has a Privacy setting, off included.
+# BlueZ reads one file and no drop-ins; `on` adds two lines to it and `off`
+# removes those two.
+# SUBCULT_TEST_ROOT: a stand-in root for tools/test/bluetooth-privacy-test.sh.
+set -euo pipefail
+
+die() { echo "subcult setup bluetooth privacy: $*" >&2; exit 1; }
+[[ $# -eq 1 && $1 == @(on|off) ]] || die "say on or off"
+[[ $EUID -ne 0 ]] || die "run it as yourself, not with sudo; it asks for sudo when it needs it"
+
+root=${SUBCULT_TEST_ROOT:-}
+conf=$root/etc/bluetooth/main.conf
+mark='# Subarchy: subcult setup bluetooth privacy on'
+later="It applies when Bluetooth next starts: reboot, or run sudo systemctl restart bluetooth (this drops connected devices)."
+
+# Prints "ours" for the two lines `on` writes and "user" for any other
+# Privacy key in [General]. BlueZ merges repeated [General] groups.
+settings() {
+  awk -v mark="$mark" '
+    /^[[:space:]]*\[/ { group = $0; gsub(/^[[:space:]]+|[[:space:]]+$/, "", group) }
+    group == "[General]" && /^[[:space:]]*Privacy[[:space:]]*=/ {
+      print (last == mark && $0 == "Privacy = device") ? "ours" : "user"
+    }
+    { last = $0 }
+  ' "$conf"
+}
+
+found=
+[[ ! -f $conf ]] || found=$(settings)
+
+if [[ $1 == off ]]; then
+  if [[ $found != *ours* ]]; then
+    echo "Nothing to undo: $conf has no setting from this command."
+    exit 0
+  fi
+  sudo sed -i --follow-symlinks "/^$mark\$/{N;/\\nPrivacy = device\$/d}" "$conf"
+  echo "Removed the Privacy setting from $conf. $later"
+  echo "Low Energy devices paired while it was on may need pairing again."
+  exit 0
+fi
+
+[[ -f $conf ]] || die "there is no $conf"
+[[ $found != *user* ]] || die "$conf already sets Privacy; change it there if you want another value"
+if [[ $found == *ours* ]]; then
+  echo "Bluetooth privacy is already on in $conf."
+  exit 0
+fi
+grep -q '^[[:space:]]*\[General\][[:space:]]*$' "$conf" || die "$conf has no [General] section"
+# BlueZ lists the role central for an adapter the kernel reports as capable
+# of Low Energy, and the kernel supports privacy on the same adapters.
+busctl --json=short --auto-start=no call org.bluez / org.freedesktop.DBus.ObjectManager GetManagedObjects 2>/dev/null |
+  jq -e '[.data[0][]["org.bluez.Adapter1"].Roles.data[]?] | index("central")' >/dev/null ||
+  die "found no Bluetooth adapter with Low Energy; is Bluetooth running?"
+known=$(sudo find "$root/var/lib/bluetooth" -mindepth 3 -maxdepth 3 -name info) ||
+  die "could not look for paired devices"
+[[ -z $known ]] || die "this computer already knows Bluetooth devices, and they may not recognise it with privacy on.
+Forget them all first, run this again, restart Bluetooth, then pair them again."
+
+sudo sed -i --follow-symlinks "0,/^[[:space:]]*\\[General\\][[:space:]]*\$/{//a\\
+$mark\\
+Privacy = device
+}" "$conf"
+echo "Added Privacy = device to $conf. $later"
+echo "Pair devices only after that. To undo: subcult setup bluetooth privacy off"

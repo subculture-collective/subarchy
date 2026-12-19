@@ -59,6 +59,17 @@ import QtQuick
 QtObject {
  id: bt
  property var device: ({name: "Fixture headphones", dbusPath: "/org/bluez/hci0/dev_AA_BB_CC_DD_EE_FF", paired: false, bonded: false, connected: false})
+ property Component peer: Component {
+  QtObject {
+   property string name
+   property string address
+   property string dbusPath: "/org/bluez/hci0/dev_" + address.replace(/:/g, "_")
+   property bool paired: false
+   property bool bonded: false
+   property bool connected: false
+  }
+ }
+ function make(name, address) { return peer.createObject(bt, {name: name, address: address}) }
  property var defaultAdapter: QtObject {
   property bool enabled: true
   property bool discovering: false
@@ -92,6 +103,9 @@ for line in sys.stdin:
     if doc["action"] == "pair":
         count += 1
         emit({"event": "pairing"})
+        if count == 4:  # a failed pairing, naming the device it was asked for
+            emit({"event": "result", "ok": False, "message": "Could not pair " + doc["device"]})
+            continue
         kind = {1: "confirmation", 2: "pin", 3: "authorization"}[count]
         prompt = {"event": "prompt", "kind": kind, "id": count}
         if kind == "confirmation":
@@ -125,4 +139,4 @@ grep -q 'PASS: Bluetooth panel' "$work/log" || { cat "$work/log"; exit 1; }
   cat "$work/log"; echo 'helper did not stop with the panel' >&2; exit 1;
 }
 if grep -Eq 'ReferenceError|TypeError|Unable to assign|Cannot assign|Failed to load configuration' "$work/log"; then cat "$work/log"; exit 1; fi
-echo 'bluetooth-panel-test: PASS (search ownership, prompts, PIN pipe, cancel and helper cleanup)'
+echo 'bluetooth-panel-test: PASS (search ownership, prompts, PIN pipe, cancel, stable rows and helper cleanup)'

@@ -198,8 +198,8 @@ fails when the table is stale.
 | `asus-proart-p14-speakers` | ASUS ProArt P14 (H7407BA) speaker firmware | Untested | `install/hardware/asus/fix-asus-proart-p14-speakers.sh`. asus-proart-p14-speaker-firmware is not in Arch's repositories; package it under packaging/aur before this fix can install it |
 | `framework16-qmk` | Framework Laptop 16: the input modules' QMK raw HID reachable by the logged-in user | Untested | `install/hardware/framework16.sh, framework/qmk-hid.sh`. qmk-hid, the tool that talks to the modules, is not in Arch's repositories; package it under packaging/aur |
 | `lenovo-yoga-pro7-bass` | Lenovo Yoga Pro 7 14IAH10: the bass speakers through the ALC287 Yoga 9 pin layout | Untested | `install/hardware/lenovo/fix-yoga-pro7-bass-speakers.sh` |
-| `dell-xps13-ptl-speakers` | Dell XPS 13 DX13260 (Panther Lake) speaker firmware | Untested | `install/hardware/dell-xps13-ptl-speaker-firmware.sh`. linux-firmware-cirrus-dx13260 is not in Arch's repositories; package it under packaging/aur before this fix can install it |
-| `dell-xps13-sidecar-amps` | Dell XPS 13 DX13260 with the sidecar amplifiers (SKU 0E53) | Untested | `install/hardware/dell-xps13-sidecar-amps.sh`. dell-xps13-sidecar-amps and its apply step are not in Arch's repositories; package them under packaging/aur first |
+| `dell-xps13-ptl-speakers` | Dell XPS 13 DX13260 (Panther Lake): the speaker amplifiers' firmware | Untested | `install/hardware/dell-xps13-ptl-speaker-firmware.sh`. the 10280e54 files are in linux-firmware-cirrus 20260910-1 and later. The kernel needs its own entry for these amplifiers: Linux 7.2 and later have it, and so does LTS from 6.18.53. linux-zen 7.3.4 and linux-lts 6.18.63 both qualify; an LTS before 6.18.53 does not |
+| `dell-xps13-sidecar-amps` | Dell XPS 13 DX13260 with SKU 0E53: the sidecar amplifiers' firmware | Untested | `install/hardware/dell-xps13-sidecar-amps.sh`. The kernel needs its own entry for these amplifiers: Linux 7.2 and later have it, and so does LTS from 6.18.53. linux-zen 7.3.4 and linux-lts 6.18.63 both qualify; an LTS before 6.18.53 does not |
 | `dell-xps-haptic-touchpad` | Dell XPS haptic touchpad driver | Untested | `install/hardware/dell-xps-touchpad-haptics.sh`. dell-xps-touchpad-haptics is not in Arch's repositories; package it under packaging/aur before this fix can install it |
 | `tuxedo-keyboard` | TUXEDO and Slimbook laptops: keyboard backlight and hotkeys (nothing is installed) | Untested | `install/hardware/fix-tuxedo-backlight.sh`. the kernel's uniwill-laptop driver lists TUXEDO's Uniwill models; linux-zen 7.3.4 has it, linux-lts 6.18.63 does not. It does not cover Clevo models or name Slimbook. The TUXEDO drivers for those are in the AUR (tuxedo-drivers-dkms) and blacklist uniwill_laptop themselves |
 | `apple-t2` | Macs with the T2 chip: the kernel, firmware and fan daemon of the t2linux project; boot modules and command line | Untested | `install/hardware/apple/fix-t2.sh`. linux-t2, apple-t2-audio-config, apple-bcm-firmware-fetcher and t2fanrd come from the t2linux repository, not Arch's; add that repository or package them first. The t2bce_vhci and hci_bcm4377 modules (boot and initramfs) belong to that kernel and are listed only once it is installed |
@@ -210,6 +210,7 @@ fails when the table is stale.
 | `surface-keyboard` | Microsoft Surface: the aggregator and keyboard modules in the initramfs | Untested | `install/hardware/fix-surface-keyboard.sh`. the machine's pinctrl module is taken from the live system when it is loaded there; otherwise add it to the list by hand |
 | `dell-power` | Dell firmware power and charging controls in the battery widget | Untested | `plugin: omarchy-dell-power-profiles 1.2.2 (behaviour only)`. the widget writes the firmware files as the user; the package's udev rule hands them to wheel |
 | `broadcom-wl` | Broadcom BCM4360 and BCM4331 Wi-Fi through the wl driver (DKMS) | Untested | `install/hardware/fix-bcm43xx.sh` |
+| `bluetooth-privacy` | Bluetooth LE controllers that forget their pairing, such as Xbox pads: BlueZ device privacy (nothing is changed) | Untested | `install/hardware/bluetooth-privacy.sh, bin/omarchy-apply-bluetooth-privacy (4.6.1)`. off unless you run `subcult setup bluetooth privacy on`, which refuses while any device is paired; `off` undoes it |
 | `synaptics-intertouch` | Synaptics touchpads over RMI4 instead of PS/2 (psmouse synaptics_intertouch) | Untested | `install/hardware/fix-synaptic-touchpad.sh`. Omarchy enables intertouch for the running session only when psmouse is not loaded, so the kernel's allowlist decides; a persistent option would force it on pads the allowlist excludes. Try `modprobe -r psmouse && modprobe psmouse synaptics_intertouch=1`, and keep it in /etc/modprobe.d by hand if it helps |
 | `elgato-camlink-4k` | Elgato Cam Link 4K as a loopback camera (v4l2loopback, exclusive caps) | Untested | `install/hardware/fix-elgato-camlink-4k.sh`. the relay that feeds the capture into the loopback device (v4l2-relayd and its unit) is not in Arch's repositories and is not ported yet |
 | `hid-apple-fkeys` | Function keys first on Apple-style keyboards (hid_apple fnmode=2) | Tested | `install/hardware/fix-fkeys.sh` |
@@ -239,8 +240,8 @@ Outside the catalogue, ADR 0050's thermald, Vulkan and wireless
 regulatory-domain items have no hardware result either.
 
 ADR 0050 also lists fixes that are noted but not installed because their
-packages are not in Arch's repositories (the IPU7 camera, qmk-hid, several
-Dell and TUXEDO drivers, `v4l2-relayd`); see its 2026-11-08 progress notes.
+packages are not in Arch's repositories (the IPU7 camera, qmk-hid, the Dell
+haptic touchpad and TUXEDO drivers, `v4l2-relayd`); see its progress notes.
 The aarch64 fixes are not ported at all.
 
 ## Checked only in a VM

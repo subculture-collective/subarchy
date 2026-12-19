@@ -3,6 +3,8 @@ package agentusage
 import (
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -163,6 +165,73 @@ func TestNoProviders(t *testing.T) {
 		if a.Found || a.Week.Total != 0 || a.Limits == nil {
 			t.Errorf("empty home: %+v", a)
 		}
+	}
+}
+
+func TestAvailabilityAndExpiredLimits(t *testing.T) {
+	h := home(t)
+	bin := t.TempDir()
+	t.Setenv("PATH", bin)
+	write(t, filepath.Join(bin, "codex"), "#!/bin/sh\n", now)
+	if err := os.Chmod(filepath.Join(bin, "codex"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cache := LoadCache("")
+	later := time.Unix(1794200000, 0)
+	r := Scan(h, &cache, later)
+	c, x := r.Agents[0], r.Agents[1]
+	if c.Installed || c.Resume || !x.Installed || !x.Resume {
+		t.Errorf("only codex is on PATH: claude %v %v, codex %v %v", c.Installed, c.Resume, x.Installed, x.Resume)
+	}
+	if !x.Limits[0].Expired || x.Limits[1].Expired || !x.LimitsAt.Equal(time.Date(2026, 11, 8, 14, 40, 0, 0, time.UTC)) {
+		t.Errorf("the first window has reset, the second has not: %+v as of %v", x.Limits, x.LimitsAt)
+	}
+	// The cache keeps what the provider wrote, not what this scan made of it.
+	if r = Scan(h, &cache, now); r.Agents[1].Limits[0].Expired {
+		t.Error("an expired mark reached the cache")
+	}
+	if r = Scan(t.TempDir(), &cache, now); !r.Agents[1].Installed || r.Agents[1].Resume {
+		t.Error("an installed agent without sessions starts but has nothing to resume")
+	}
+}
+
+func TestLaunch(t *testing.T) {
+	h := home(t)
+	bin := t.TempDir()
+	t.Setenv("PATH", bin)
+	if _, _, err := Launch(h, "codex", false); err == nil || !strings.Contains(err.Error(), "not installed") {
+		t.Errorf("a missing agent: %v", err)
+	}
+	for _, b := range []string{"claude", "codex", "plain"} {
+		write(t, filepath.Join(bin, b), "#!/bin/sh\n", now)
+		if err := os.Chmod(filepath.Join(bin, b), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	saved := providers
+	t.Cleanup(func() { providers = saved })
+	providers = append(slices.Clone(providers), provider{id: "plain", name: "Plain", bin: "plain",
+		dir: func(h string) string { return h }, match: func(string) bool { return false }})
+	check := func(id string, resume bool, want ...string) {
+		t.Helper()
+		argv, dir, err := Launch(h, id, resume)
+		if err != nil || dir != "" || !slices.Equal(argv, append([]string{filepath.Join(bin, id)}, want...)) {
+			t.Errorf("%s resume=%v: %q in %q, %v", id, resume, argv, dir, err)
+		}
+	}
+	check("claude", false)
+	check("claude", true, "--resume") // the fixture transcripts name no folder
+	check("codex", true, "resume", "--all")
+	check("plain", false)
+	if _, _, err := Launch(h, "plain", true); err == nil || !strings.Contains(err.Error(), "cannot resume") {
+		t.Errorf("no resume support: %v", err)
+	}
+	cache := LoadCache("")
+	if a := Scan(h, &cache, now).Agents[2]; !a.Installed || a.Resume {
+		t.Errorf("no resume support in the report: %+v", a)
+	}
+	if _, _, err := Launch(t.TempDir(), "codex", true); err == nil || !strings.Contains(err.Error(), "no sessions") {
+		t.Errorf("no sessions: %v", err)
 	}
 }
 

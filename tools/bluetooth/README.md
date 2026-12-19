@@ -13,6 +13,11 @@ by Quickshell is force-killed, so keep the controller outside the panel.
 Discovery is a separate, user-started 30-second operation; the panel stops
 only the discovery request it started.
 
+Nearby devices are listed in discovery order, one row per address, so a row
+does not move while others are found or named; a device that disappears moves
+the ones below it up. Devices that share a name show their address, also in
+the pairing prompt.
+
 The helper registers a `KeyboardDisplay` Agent1 and calls Device1.Pair on
 the same D-Bus connection. It never calls RequestDefaultAgent. Agent calls
 must come from the pinned BlueZ unique bus owner and match the device the
@@ -38,7 +43,9 @@ The protocol tests run a private D-Bus daemon and fake BlueZ, exercising the
 real registered Agent1 methods, replies, cancellation, sender checks and
 cleanup. The native panel test substitutes only the adapter and helper
 transport; it drives the real panel/controller through search, confirmation,
-PIN entry, cancel and destruction, including another client's discovery.
+PIN entry, cancel and destruction, including another client's discovery,
+same-name devices, focus across discovery and reordering, removal and a
+failed pairing.
 These checks do not prove physical pairing or reconnection; record those
 owner results on #75 and #217.
 

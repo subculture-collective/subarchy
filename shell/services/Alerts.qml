@@ -6,8 +6,8 @@ import Quickshell.Services.UPower
 import "AlertsModel.js" as Model
 
 // Battery alerts: low (20 %) and critical (10 %) once per crossing while
-// on battery, with hysteresis (AlertsModel). Driven by UPower's property
-// changes; nothing polls. Thermal alerts: a hot or critical trip point
+// the battery discharges, also on external power, with hysteresis
+// (AlertsModel). Driven by UPower's property changes; nothing polls. Thermal alerts: a hot or critical trip point
 // crossed, from the kernel's events through `subcult thermal watch`, a
 // process that sleeps on a netlink socket and prints a line per crossing;
 // once per excursion with a cooldown per zone. Both are sent as
@@ -72,12 +72,15 @@ Singleton {
   function reading() {
     const d = root.device
     const raw = d ? Number(d.percentage) : NaN
-    return { percent: isFinite(raw) ? Math.round(raw <= 1 ? raw * 100 : raw) : NaN, onBattery: UPower.onBattery }
+    return {
+      present: !!d && d.isPresent,
+      percent: isFinite(raw) ? Math.round(raw <= 1 ? raw * 100 : raw) : NaN,
+      discharging: !!d && d.state === UPowerDeviceState.Discharging,
+      onBattery: UPower.onBattery
+    }
   }
 
   function check() {
-    if (!root.device || !root.device.isPresent)
-      return
     const r = root.reading()
     const out = Model.step(root.state, r)
     root.state = out.state

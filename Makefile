@@ -95,6 +95,7 @@ smoke: build
 	tools/test/migration-faillock-test.sh
 	tools/test/fingerprint-setup-test.sh
 	tools/test/displaylink-setup-test.sh
+	tools/test/bluetooth-privacy-test.sh
 	tools/test/toolchain-setup-test.sh
 	tools/test/migration-taildrop-test.sh
 	tools/test/migration-linecast-test.sh
@@ -102,6 +103,8 @@ smoke: build
 	tools/test/migration-tools-test.sh
 	tools/test/migration-multilib-test.sh
 	tools/test/migration-clevo-wmi-test.sh
+	tools/test/migration-dell-dx13260-test.sh
+	tools/test/migration-fnmode-test.sh
 	tools/test/tailscale-helper-test.sh
 	tools/test/taildrop-test.sh
 	tools/test/capture-test.sh

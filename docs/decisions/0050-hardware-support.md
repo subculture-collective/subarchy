@@ -153,5 +153,16 @@ port with them.
   firmware package, because amplifier detection looks for ACPI CSC3551 and
   misses these SoundWire amplifiers. A migration installs it on an existing
   DX13260. Untested on a DX13260.
+- 2026-12-19: `hid-apple-fkeys` respects an `fnmode` set elsewhere (#389).
+  modprobe reads its files in name order and the last value wins, so
+  `hid_apple.conf` used to override a choice made in, say, `apple.conf`.
+  `subcult hw apply` now writes no file when another modprobe file sets
+  `fnmode`. On an existing install with both, a migration offers to set
+  Subarchy's unchanged file aside and rebuild the boot images. The default
+  stays function keys first; Omarchy 4.6.1 moved to media keys first.
+  Yielding is untested on a physical keyboard.
+- 2026-12-19: `bluetooth-privacy` (#390) is listed on machines with a
+  Bluetooth adapter and changes nothing by itself. It points to the opt-in
+  command described in [[0018-bluetooth|ADR 0018]]. Untested on hardware.
 
 Related: [[decision-map|Decision map]] · [[0005-firmware|ADR 0005]] · [[0006-gpu-drivers|ADR 0006]] · [[0049-installer|ADR 0049]]

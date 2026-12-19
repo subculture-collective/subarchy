@@ -16,7 +16,9 @@ import (
 	"encoding/json"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -43,19 +45,26 @@ type Limit struct {
 	UsedPercent   float64   `json:"usedPercent"`
 	WindowMinutes int       `json:"windowMinutes"`
 	ResetsAt      time.Time `json:"resetsAt"`
+	// Expired marks a window that has reset since the provider wrote it, so
+	// UsedPercent no longer holds.
+	Expired bool `json:"expired"`
 }
 
 // Agent is one provider's record.
 type Agent struct {
 	ID         string    `json:"id"`
 	Name       string    `json:"name"`
-	Found      bool      `json:"found"` // the provider's files exist
+	Found      bool      `json:"found"`     // the provider's files exist
+	Installed  bool      `json:"installed"` // its command is on PATH
+	Resume     bool      `json:"resume"`    // it can resume a session and has some
+	Local      bool      `json:"local"`     // it can be started against a local model
 	Today      Window    `json:"today"`
 	Week       Window    `json:"week"`
 	PaceHour   int       `json:"paceHour"` // tokens in the last hour
 	LastActive time.Time `json:"lastActive"`
 	Sessions   int       `json:"sessions"` // files active today
 	Limits     []Limit   `json:"limits"`
+	LimitsAt   time.Time `json:"limitsAt"` // when the provider wrote Limits
 	Plan       string    `json:"plan,omitempty"`
 }
 
@@ -63,6 +72,9 @@ type Agent struct {
 type Report struct {
 	ScannedAt time.Time `json:"scannedAt"`
 	Agents    []Agent   `json:"agents"`
+	// The user's local models, or why they could not be read.
+	Models      []LocalModel `json:"models,omitempty"`
+	ModelsError string       `json:"modelsError,omitempty"`
 }
 
 const bucketLen = 10 * time.Minute
@@ -118,21 +130,28 @@ func (c Cache) Save(path string) error {
 
 type provider struct {
 	id, name string
-	dir      func(home string) string
-	match    func(path string) bool
+	bin      string   // the command that starts it
+	resume   []string // the arguments that open its own session picker; none when it has no resume
+	// resumeDir is the folder the picker has to start in, when it matters.
+	resumeDir func(home string) string
+	// local gives the arguments that point one session at a local model; nil
+	// when the tool cannot do that without its own settings changing.
+	local func(LocalModel) []string
+	dir   func(home string) string
+	match func(path string) bool
 	// seen is the file's own set of message ids, for providers that repeat a message's usage.
 	parse func(line string, seen map[string]bool) (at time.Time, in, out int, limits []Limit, plan string, ok bool)
 }
 
 var providers = []provider{
 	{
-		id: "claude", name: "Claude Code",
+		id: "claude", name: "Claude Code", bin: "claude", resume: []string{"--resume"}, resumeDir: claudeLastDir,
 		dir:   func(home string) string { return filepath.Join(home, ".claude", "projects") },
 		match: func(p string) bool { return strings.HasSuffix(p, ".jsonl") },
 		parse: parseClaude,
 	},
 	{
-		id: "codex", name: "Codex",
+		id: "codex", name: "Codex", bin: "codex", resume: []string{"resume", "--all"}, local: codexLocal,
 		dir:   func(home string) string { return filepath.Join(home, ".codex", "sessions") },
 		match: func(p string) bool { return strings.HasSuffix(p, ".jsonl") },
 		parse: parseCodex,
@@ -149,6 +168,10 @@ func Scan(home string, cache *Cache, now time.Time) Report {
 		if st, err := os.Stat(root); err == nil && st.IsDir() {
 			a.Found = true
 		}
+		_, err := exec.LookPath(p.bin)
+		a.Installed = err == nil
+		a.Resume = a.Installed && a.Found && len(p.resume) > 0
+		a.Local = a.Installed && p.local != nil
 		var limitAt time.Time
 		dayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 		_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
@@ -187,13 +210,17 @@ func Scan(home string, cache *Cache, now time.Time) Report {
 			}
 			if len(fsum.Limits) > 0 && fsum.LimitAt.After(limitAt) {
 				limitAt = fsum.LimitAt
-				a.Limits = fsum.Limits
+				a.Limits = slices.Clone(fsum.Limits)
 				a.Plan = fsum.Plan
 			}
 			return nil
 		})
 		if a.Limits == nil {
 			a.Limits = []Limit{}
+		}
+		a.LimitsAt = limitAt
+		for i, l := range a.Limits {
+			a.Limits[i].Expired = !l.ResetsAt.IsZero() && !l.ResetsAt.After(now)
 		}
 		r.Agents = append(r.Agents, a)
 	}

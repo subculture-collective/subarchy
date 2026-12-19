@@ -3,7 +3,7 @@ title: "Decisions"
 type: index
 status: active
 created: 2026-11-06
-updated: 2026-12-18
+updated: 2026-12-19
 tags: [index, decision]
 aliases: [ADR index]
 ---
@@ -97,5 +97,6 @@ open owner decisions are in [[pending-decisions]].
 | [[0069-update-authentication\|0069]] | Authenticate system updates |
 | [[0070-lock-crash-recovery\|0070]] | Lock crash recovery |
 | [[0071-omarchy-reviews\|0071]] | Review each Omarchy minor release across the distribution |
+| [[0072-inference-runtime\|0072]] | Optional local inference runtime (proposed) |
 
 Related: [[home|Docs home]]

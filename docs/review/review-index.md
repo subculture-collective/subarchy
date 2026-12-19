@@ -3,7 +3,7 @@ title: "Review"
 type: index
 status: active
 created: 2026-11-06
-updated: 2026-11-28
+updated: 2026-12-19
 tags: [index, review]
 aliases: [Review checklist]
 ---
@@ -31,6 +31,7 @@ review can be a yes/no pass.
 | [[release-licence-notices\|Release licence notice audit]] | #241 notice repair, checked package bytes and remaining final-image/owner limits under #84 |
 | [[release-notes-0.0.0\|Release notes 0.0.0]] | Draft for #84 (checklist Q21): tested hardware, untested ports, limitations and what is not in the release; tag-time fields still empty |
 | [[release-procedure\|Release procedure]] | Tag-time steps for #351: rename, `SHA256SUMS`, signing on soyuz, public key places and the object-storage upload |
+| [[inference-runtime-measurements\|Inference runtime measurements]] | #382: whether to offer a local model runtime, and which; the questions are in [[0072-inference-runtime\|ADR 0072]] |
 
 ## How to review
 

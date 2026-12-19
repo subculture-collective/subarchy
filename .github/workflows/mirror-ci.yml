@@ -122,6 +122,11 @@ jobs:
           path: build/shell-headless-logs/
           retention-days: 3
           if-no-files-found: warn
+      - name: Recording level meter on a real PipeWire
+        # Needs the runner user the headless shell step makes.
+        run: |
+          pacman -S --noconfirm --needed pipewire pipewire-audio wireplumber
+          su runner -c 'CI=1 tools/test/mic-meter-test.sh'
 
   mirror-gate:
     name: Mirror CI gate

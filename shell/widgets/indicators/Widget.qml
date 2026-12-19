@@ -67,6 +67,16 @@ BarWidget {
       tooltip: "Screen shared or recorded"
     }
 
+    // The microphone's level, only while a recording takes it.
+    IconButton {
+      readonly property var source: Screencasts.metered
+      readonly property bool muted: source && source.audio ? source.audio.muted : false
+      visible: source !== null
+      glyph: muted ? Glyphs.microphone(true) : Model.level(Screencasts.level)
+      color: muted ? Theme.warning : Theme.error
+      tooltip: Model.meterTooltip(source, muted)
+    }
+
     IconButton {
       glyph: Glyphs.idleInhibit
       color: KeepAwake.enabled ? Theme.accent : Theme.muted

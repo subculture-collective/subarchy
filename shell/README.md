@@ -64,7 +64,7 @@ IPC: `quickshell ipc -p /usr/share/subcult/shell show` lists the targets
 (`subcult.shell status`, `subcult.osd flash <volume|brightness|capslock|workspace>`,
 `subcult.altswitch next|prev|commit|cancel|state`,
 `subcult.launcher open|close|toggle|clearHistory|search <query>|type <query>|enter|hotkey <alias>|state`,
-`subcult.screencasts setRecording true|false`).
+`subcult.screencasts setRecording true|false|setMicrophone true|false|state`).
 Tests and scripts use it. The key bindings do not, except through
 `subcult capture recording` (Alt+Print), which sets the screen mark with
 `subcult.screencasts setRecording`.
@@ -110,7 +110,12 @@ later (a monitor plugged in, a reloaded widget) shows it too; a capture
 already running when the shell starts is missed. gpu-screen-recorder reads
 the screen through KMS, which neither PipeWire nor Hyprland sees, so
 `subcult capture recording` (Alt+Print) sets the mark over IPC
-(`subcult.screencasts setRecording`) while it records.
+(`subcult.screencasts setRecording`) while it records. With `--audio` it
+also calls `setMicrophone`, and the indicators show the level of the default
+microphone, the source the recorder follows: a bar that rises with the sound,
+or a struck-through microphone while muted. One peak monitor serves every
+bar. It keeps no audio and exists only during such a recording; it ends with
+the recording or with the source.
 ## Motion
 
 One setting, `~/.config/subcult/motion.json` with `{"mode": "auto"}`, `"on"`

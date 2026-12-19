@@ -67,6 +67,19 @@ function marks(links, captures) {
   return m
 }
 
+// The recording microphone's level as one block character, an eighth each;
+// peak is 0 to 1.
+function level(peak) {
+  const n = Math.round((Number(peak) || 0) * 7)
+  return "\u2581\u2582\u2583\u2584\u2585\u2586\u2587\u2588"[Math.min(7, Math.max(0, n))]
+}
+
+function meterTooltip(source, muted) {
+  if (!source)
+    return ""
+  return "Recording " + (source.description || source.name || "") + (muted ? " (muted)" : "")
+}
+
 // The number of open compositor capture sessions after a Hyprland
 // `screencast` event's data ("1,0" starts one, "0,0" ends one).
 function screencasts(count, data) {

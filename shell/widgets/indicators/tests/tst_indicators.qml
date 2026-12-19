@@ -69,4 +69,19 @@ TestCase {
     compare(Model.screencasts(1, ""), 1, "unknown data changes nothing")
     compare(Model.screencasts(undefined, "1,0"), 1)
   }
+
+  // One block per eighth of the peak; silence still shows a mark.
+  function test_level() {
+    compare(Model.level(0), "\u2581")
+    compare(Model.level(0.5), "\u2585")
+    compare(Model.level(1), "\u2588")
+    compare(Model.level(1.4), "\u2588", "a peak over 1 after volume compensation")
+    compare(Model.level(undefined), "\u2581")
+  }
+
+  function test_meterTooltip() {
+    compare(Model.meterTooltip({ name: "alsa_input.usb", description: "USB Mic" }, false), "Recording USB Mic")
+    compare(Model.meterTooltip({ name: "alsa_input.usb" }, true), "Recording alsa_input.usb (muted)")
+    compare(Model.meterTooltip(null, false), "")
+  }
 }

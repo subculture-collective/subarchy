@@ -24,6 +24,7 @@ import (
 
 var routes = []dispatch.Described{
 	{Words: []string{"ht3", "status"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--json"}, "*": {"--json"}},
 		Summary: "Show a connected TOZO HT3's battery and noise mode", Args: "<address> [--json]",
 		Examples: []string{"subcult ht3 status AA:BB:CC:DD:EE:FF"}}},
 	{Words: []string{"ht3", "watch"}, Metadata: dispatch.Metadata{

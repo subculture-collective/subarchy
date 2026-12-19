@@ -25,23 +25,30 @@ type cli struct {
 // routes describes the subcommands to the dispatcher (dispatch.MetadataFlag).
 var routes = []dispatch.Described{
 	{Words: []string{"app", "list"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--role", "--json"}, "--role": nil},
 		Summary: "List the app catalogue", Args: "[--role ROLE] [--json]",
 		Examples: []string{"subcult app list", "subcult app list --role browser"}}},
 	{Words: []string{"app", "show"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--json"}, "*": {"--json"}},
 		Summary: "Show one app", Args: "<id> [--json]", Examples: []string{"subcult app show vlc"}}},
 	{Words: []string{"app", "install"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--dry-run"}, "*": {"--dry-run"}},
 		Summary: "Install apps from the catalogue", Args: "<id>... [--dry-run]", RequiresSudo: true,
 		Examples: []string{"subcult app install steam lutris", "subcult app install freecad --dry-run"}}},
 	{Words: []string{"app", "remove"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--dry-run"}, "*": {"--dry-run"}},
 		Summary: "Remove apps installed from the catalogue", Args: "<id>... [--dry-run]", RequiresSudo: true, Dangerous: true,
 		Examples: []string{"subcult app remove steam"}}},
 	{Words: []string{"app", "default"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--dry-run"}, "*": {"--dry-run"}},
 		Summary: "Show or set the default app per role", Args: "[<role> [<id>]] [--dry-run]",
 		Examples: []string{"subcult app default", "subcult app default browser", "subcult app default browser chromium"}}},
 	{Words: []string{"app", "ask"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--json"}},
 		Summary: "Ask the default agent one question and print its answer; --json names the agent", Args: "<question>... | --json",
 		Examples: []string{"subcult app ask what does zram do", "subcult app ask --json"}}},
 	{Words: []string{"app", "webapp"}, Metadata: dispatch.Metadata{
+		Values:   map[string][]string{"": {"install", "remove"}},
 		Summary:  "Open a site as an app (a Chromium app window with its own desktop entry)",
 		Args:     "install <name> <url> [--icon FILE] | remove <name>",
 		Examples: []string{"subcult app webapp install \"Google Maps\" maps.google.com", "subcult app webapp remove \"Google Maps\""}}},

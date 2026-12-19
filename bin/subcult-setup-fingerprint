@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # subcult:summary=Enroll a fingerprint so the lock screen takes a touch, or remove yours
 # subcult:args=[remove]
+# subcult:values=remove
 # subcult:examples=subcult setup fingerprint | subcult setup fingerprint remove
 # subcult:requires-sudo=true
 #

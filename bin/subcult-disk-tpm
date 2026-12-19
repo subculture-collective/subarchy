@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # subcult:summary=Unlock the disk with the TPM instead of typing the passphrase
 # subcult:args=enable | disable | status
+# subcult:values=enable | disable | status
 # subcult:requires-sudo=true
 # subcult:examples=sudo subcult disk tpm enable | sudo subcult disk tpm status
 #

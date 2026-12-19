@@ -83,7 +83,7 @@ description: Working on Subarchy: repository layout, make targets, rebuilding pi
 <p>That rewrites <code>shell/widgets/index.json</code>, which the shell reads at start, and <code>make verify</code> fails until it is current. Add the plugin's wording to <code>tools/site/plugins.json</code> so it gets a page. Read next: <code>shell/README.md</code> and the plugin API decision record, ADR 0068.</p>
 
 <h2 id="shell">Shell keys and IPC</h2>
-<p>Keys reach the shell as Hyprland global shortcuts with the app id <code>subcult</code>, so a key press starts no process. The names: <code>launcher-toggle</code>, <code>clipboard</code>, <code>alias.<var>name</var></code>, <code>altswitch-next</code>, <code>altswitch-prev</code>, <code>altswitch-commit</code>, <code>brightness-up</code>, <code>brightness-down</code>, <code>capslock</code>.</p>
+<p>Keys reach the shell as Hyprland global shortcuts with the app id <code>subcult</code>, so a key press starts no process. The names: <code>launcher-toggle</code>, <code>clipboard</code>, <code>alias.<var>name</var></code>, <code>altswitch-next</code>, <code>altswitch-prev</code>, <code>altswitch-commit</code>, <code>overview</code>, <code>overview-close</code>, <code>brightness-up</code>, <code>brightness-down</code>, <code>capslock</code>.</p>
 <div class="cmd"><code>quickshell ipc -p /usr/share/subcult/shell show</code></div>
 <p>That lists the IPC targets, such as <code>subcult.launcher</code> and <code>subcult.osd</code>. Tests and scripts use them; the key bindings do not. Read next: <code>shell/README.md</code>.</p>
 

@@ -36,7 +36,7 @@
 </div></header>
 <div class="wrap docs">
 <div class="rail"><button type="button" class="side-toggle" data-side-toggle aria-controls="docs-side" hidden>hide</button>
-<nav class="side" id="docs-side" aria-label="Docs"><details class="toc"><summary>Docs pages</summary><ol><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/keys/" aria-current="page">Keys</a><ol class="sections"><li><a href="#apps">Apps</a></li><li><a href="#windows">Windows</a></li><li><a href="#workspaces">Workspaces</a></li><li><a href="#mouse">Mouse</a></li><li><a href="#capture">Capture</a></li><li><a href="#system">System</a></li><li><a href="#media">Media</a></li><li><a href="#launcher">Launcher prefixes</a></li><li><a href="#custom">Add your own</a></li></ol></li><li><a href="/docs/commands/">Commands</a></li><li><a href="/docs/shell/">Shell aliases</a></li><li><a href="/docs/look/">Theme and fonts</a></li><li><a href="/docs/updates/">Updates and recovery</a></li><li><a href="/docs/glossary/">Glossary</a></li><li><a href="/docs/developers/">Developers</a></li></ol></details></nav></div>
+<nav class="side" id="docs-side" aria-label="Docs"><details class="toc"><summary>Docs pages</summary><ol><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/keys/" aria-current="page">Keys</a><ol class="sections"><li><a href="#apps">Apps</a></li><li><a href="#windows">Windows</a></li><li><a href="#workspaces">Workspaces</a></li><li><a href="#mouse">Mouse</a></li><li><a href="#touchpad">Touchpad</a></li><li><a href="#capture">Capture</a></li><li><a href="#system">System</a></li><li><a href="#media">Media</a></li><li><a href="#launcher">Launcher prefixes</a></li><li><a href="#custom">Add your own</a></li></ol></li><li><a href="/docs/commands/">Commands</a></li><li><a href="/docs/shell/">Shell aliases</a></li><li><a href="/docs/look/">Theme and fonts</a></li><li><a href="/docs/updates/">Updates and recovery</a></li><li><a href="/docs/glossary/">Glossary</a></li><li><a href="/docs/developers/">Developers</a></li></ol></details></nav></div>
 <main id="main">
 <p class="crumbs"><a href="/docs/">Docs</a> / Keys</p>
 <h1>Keys</h1>
@@ -77,6 +77,14 @@
 <tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <em>left drag</em></span></th><td>Move a window</td></tr>
 <tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <em>right drag</em></span></th><td>Resize a window</td></tr>
 </tbody></table></section>
+
+<section class="chart" aria-labelledby="touchpad"><h2 id="touchpad">Touchpad</h2>
+<table><caption class="sr">Touchpad gestures</caption><tbody>
+<tr><th scope="row">Three fingers left or right</th><td>The next or previous workspace</td></tr>
+<tr><th scope="row">Three fingers up</th><td>Every open window; click or tap one to go to it</td></tr>
+<tr><th scope="row">Three fingers down</th><td>Close that list</td></tr>
+</tbody></table>
+<p class="muted small">To turn them off, add <code>sub.gestures_off()</code> to <code>~/.config/hypr/hyprland.lua</code>. To replace one, add your own <code>hl.gesture</code> there on the same fingers and direction; <code>action = "unset"</code> removes one. Delete the line to get the default back.</p></section>
 
 <section class="chart" aria-labelledby="capture"><h2 id="capture">Capture</h2>
 <table><caption class="sr">Screenshot and recording keys</caption><tbody>

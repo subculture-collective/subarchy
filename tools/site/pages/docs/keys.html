@@ -42,6 +42,14 @@ description: Every default Subarchy key binding in one chart: apps, windows, wor
 <tr><th scope="row">{{Super+_right drag_}}</th><td>Resize a window</td></tr>
 </tbody></table></section>
 
+<section class="chart" aria-labelledby="touchpad"><h2 id="touchpad">Touchpad</h2>
+<table><caption class="sr">Touchpad gestures</caption><tbody>
+<tr><th scope="row">Three fingers left or right</th><td>The next or previous workspace</td></tr>
+<tr><th scope="row">Three fingers up</th><td>Every open window; click or tap one to go to it</td></tr>
+<tr><th scope="row">Three fingers down</th><td>Close that list</td></tr>
+</tbody></table>
+<p class="muted small">To turn them off, add <code>sub.gestures_off()</code> to <code>~/.config/hypr/hyprland.lua</code>. To replace one, add your own <code>hl.gesture</code> there on the same fingers and direction; <code>action = "unset"</code> removes one. Delete the line to get the default back.</p></section>
+
 <section class="chart" aria-labelledby="capture"><h2 id="capture">Capture</h2>
 <table><caption class="sr">Screenshot and recording keys</caption><tbody>
 <tr><th scope="row">{{Print}}</th><td>Screenshot: drag a region, or click a window or display</td></tr>

@@ -26,6 +26,9 @@ type Fix struct {
 	// build adds files that depend on the machine (the live system's loaded
 	// modules, say); Fixes merges them into Files.
 	build func(Machine) map[string]string
+	// yields names a file under a root that already makes this fix's
+	// setting; Apply then keeps that file and writes none of its own.
+	yields func(root string) string
 }
 
 // Intel radios whose Wi-Fi 7 (EHT) mode fails; 802.11be is turned off.
@@ -56,6 +59,11 @@ var (
 const vendorBroadcom = 0x14e4
 
 var broadcomWLRadios = map[uint16]bool{0x43a0: true, 0x4331: true}
+
+// The kernel half of the DX13260's speakers: sof_sdw's sidecar amplifier
+// entries for 1028:0e53 and 1028:0e54 (commit efd80de2de9d).
+const dellSidecarKernel = "The kernel needs its own entry for these amplifiers: Linux 7.2 and later have it, and so does LTS from 6.18.53. " +
+	"linux-zen 7.3.4 and linux-lts 6.18.63 both qualify; an LTS before 6.18.53 does not"
 
 // matches answers one of the matching questions (match.go) by name.
 func matches(m Machine, question string) bool {
@@ -209,15 +217,18 @@ var catalogue = []Fix{
 		applies: func(m Machine) bool { return m.Match("Yoga Pro 7 14IAH10") },
 	},
 	{
-		Name: "dell-xps13-ptl-speakers", Summary: "Dell XPS 13 DX13260 (Panther Lake) speaker firmware",
-		Source:  "install/hardware/dell-xps13-ptl-speaker-firmware.sh",
-		Note:    "linux-firmware-cirrus-dx13260 is not in Arch's repositories; package it under packaging/aur before this fix can install it",
+		// #388: CS35L56 amplifiers on SoundWire, which Detect's CirrusAmp
+		// (ACPI CSC3551) does not see. Firmware and kernel support are
+		// separate, and each installed kernel needs its own.
+		Name: "dell-xps13-ptl-speakers", Summary: "Dell XPS 13 DX13260 (Panther Lake): the speaker amplifiers' firmware",
+		Source: "install/hardware/dell-xps13-ptl-speaker-firmware.sh", Packages: []string{"linux-firmware-cirrus"},
+		Note:    "the 10280e54 files are in linux-firmware-cirrus 20260910-1 and later. " + dellSidecarKernel,
 		applies: func(m Machine) bool { return m.Match("DX13260") && isPantherLake(m) },
 	},
 	{
-		Name: "dell-xps13-sidecar-amps", Summary: "Dell XPS 13 DX13260 with the sidecar amplifiers (SKU 0E53)",
-		Source:  "install/hardware/dell-xps13-sidecar-amps.sh",
-		Note:    "dell-xps13-sidecar-amps and its apply step are not in Arch's repositories; package them under packaging/aur first",
+		Name: "dell-xps13-sidecar-amps", Summary: "Dell XPS 13 DX13260 with SKU 0E53: the sidecar amplifiers' firmware",
+		Source: "install/hardware/dell-xps13-sidecar-amps.sh", Packages: []string{"linux-firmware-cirrus"},
+		Note:    dellSidecarKernel,
 		applies: func(m Machine) bool { return m.Match("DX13260") && strings.EqualFold(m.Facts.ProductSKU, "0E53") },
 	},
 	{
@@ -227,10 +238,13 @@ var catalogue = []Fix{
 		applies: func(m Machine) bool { return matches(m, "dell-xps-haptic-touchpad") },
 	},
 	{
-		Name: "tuxedo-keyboard", Summary: "TUXEDO and Slimbook laptops: the Clevo WMI module out of the way of the TUXEDO drivers",
+		// #386: Omarchy 4.5.0 also blacklisted clevo_xsm_wmi here, to make way
+		// for the TUXEDO drivers. Those are not installed, and Arch's kernels
+		// have no clevo_xsm_wmi, so no file is written.
+		Name: "tuxedo-keyboard", Summary: "TUXEDO and Slimbook laptops: keyboard backlight and hotkeys (nothing is installed)",
 		Source: "install/hardware/fix-tuxedo-backlight.sh",
-		Files:  map[string]string{"etc/modprobe.d/blacklist-clevo-xsm-wmi.conf": "# Subarchy hardware fix tuxedo-keyboard (ADR 0050)\nblacklist clevo_xsm_wmi\n"},
-		Note:   "tuxedo-drivers-nocompatcheck-dkms is not in Arch's repositories; package it under packaging/aur before the keyboard backlight works",
+		Note: "the kernel's uniwill-laptop driver lists TUXEDO's Uniwill models; linux-zen 7.3.4 has it, linux-lts 6.18.63 does not. " +
+			"It does not cover Clevo models or name Slimbook. The TUXEDO drivers for those are in the AUR (tuxedo-drivers-dkms) and blacklist uniwill_laptop themselves",
 		applies: func(m Machine) bool {
 			v := strings.ToLower(m.Facts.SysVendor)
 			return strings.Contains(v, "tuxedo") || strings.Contains(v, "slimbook")
@@ -349,7 +363,40 @@ var catalogue = []Fix{
 		Source: "install/hardware/fix-fkeys.sh", Tested: true, // every VM run exercises it
 		Files:   map[string]string{"etc/modprobe.d/hid_apple.conf": "# Subarchy hardware fix hid-apple-fkeys (ADR 0050)\noptions hid_apple fnmode=2\n"},
 		applies: func(m Machine) bool { return m.Facts.Arch == "x86_64" },
+		yields:  fnmodeFile,
 	},
+}
+
+// fnmodeFile is the first modprobe file under root, besides the fix's own,
+// that sets hid_apple's fnmode (#389). Like modprobe, it reads *.conf from
+// these directories and only the first file of each name.
+func fnmodeFile(root string) string {
+	seen := map[string]bool{}
+	for _, dir := range []string{"etc", "run", "usr/local/lib", "usr/lib"} {
+		for _, name := range names(glob(root, dir+"/modprobe.d/*.conf")) {
+			if seen[name] {
+				continue
+			}
+			seen[name] = true
+			p := dir + "/modprobe.d/" + name
+			if p == "etc/modprobe.d/hid_apple.conf" {
+				continue
+			}
+			b, _ := os.ReadFile(filepath.Join(root, p))
+			for _, line := range strings.Split(strings.ReplaceAll(string(b), "\\\n", ""), "\n") {
+				w := strings.Fields(line)
+				if len(w) < 3 || w[0] != "options" || strings.ReplaceAll(w[1], "-", "_") != "hid_apple" {
+					continue
+				}
+				for _, opt := range w[2:] {
+					if strings.HasPrefix(opt, "fnmode=") {
+						return p
+					}
+				}
+			}
+		}
+	}
+	return ""
 }
 
 // AllFixes is the catalogue.
@@ -398,7 +445,8 @@ func ours(content string) bool {
 // holds the content is left alone. A file whose first line lacks the
 // Header is the user's and is kept. A file that still carries the Header
 // is replaced, edits included: to keep an edited fix file, remove its
-// Header line (or the "#" key in a JSON file).
+// Header line (or the "#" key in a JSON file). A fix that yields to another
+// file's setting writes nothing, and that file is returned as kept.
 func Apply(root string, fixes []Fix) (written, kept []string, err error) {
 	for _, f := range fixes {
 		paths := make([]string, 0, len(f.Files))
@@ -414,6 +462,12 @@ func Apply(root string, fixes []Fix) (written, kept []string, err error) {
 				}
 				if !ours(string(old)) {
 					kept = append(kept, p)
+					continue
+				}
+			}
+			if f.yields != nil {
+				if other := f.yields(root); other != "" {
+					kept = append(kept, other)
 					continue
 				}
 			}

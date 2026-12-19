@@ -343,7 +343,7 @@ func TestFixesVendors(t *testing.T) {
 		{"TUXEDO", map[string]string{
 			"proc/cpuinfo":                "vendor_id\t: GenuineIntel\nmodel\t\t: 186\n",
 			"sys/class/dmi/id/sys_vendor": "TUXEDO\n", "sys/class/dmi/id/product_name": "TUXEDO InfinityBook Pro 14\n",
-		}, []string{"tuxedo-keyboard"}, "etc/modprobe.d/blacklist-clevo-xsm-wmi.conf"},
+		}, []string{"tuxedo-keyboard"}, ""},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -371,6 +371,144 @@ func TestFixesVendors(t *testing.T) {
 	for _, f := range Fixes(m) {
 		if strings.HasPrefix(f.Name, "asus-") || strings.HasPrefix(f.Name, "dell-") || strings.HasPrefix(f.Name, "lenovo-") || f.Name == "tuxedo-keyboard" || f.Name == "framework16-qmk" {
 			t.Errorf("vendor fix %s on a plain machine", f.Name)
+		}
+	}
+}
+
+// #389: an fnmode set in another modprobe file is the user's choice. modprobe
+// reads the files in name order and the last value wins, so hid_apple.conf
+// would override one that sorts before it.
+func TestFnmodeYieldsToOtherFiles(t *testing.T) {
+	m, err := Detect(fixtureRoot(t, map[string]string{"proc/cpuinfo": "vendor_id\t: AuthenticAMD\n"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.Facts.Arch != "x86_64" {
+		t.Skip("the fix is for x86_64")
+	}
+	const ours = "etc/modprobe.d/hid_apple.conf"
+	content := Header + " hid-apple-fkeys (ADR 0050)\noptions hid_apple fnmode=2\n"
+	tests := []struct {
+		name, path, text string
+		yields           bool
+	}{
+		{"media keys first", "etc/modprobe.d/apple.conf", "options hid_apple fnmode=1\n", true},
+		{"a later file", "etc/modprobe.d/keyboard.conf", "options hid_apple fnmode=1\n", true},
+		{"dash, other option first", "etc/modprobe.d/apple.conf", "  options\thid-apple iso_layout=0 fnmode=0\n", true},
+		{"continued line", "etc/modprobe.d/apple.conf", "options hid_apple \\\n  fnmode=1\n", true},
+		{"a package's file", "usr/lib/modprobe.d/apple.conf", "options hid_apple fnmode=1\n", true},
+		{"a package's file of the same name", "usr/lib/modprobe.d/hid_apple.conf", "options hid_apple fnmode=1\n", true},
+		{"comment", "etc/modprobe.d/apple.conf", "# options hid_apple fnmode=1\n", false},
+		{"other option", "etc/modprobe.d/apple.conf", "options hid_apple swap_opt_cmd=1\n", false},
+		{"other module", "etc/modprobe.d/apple.conf", "options hid_appletb_kbd fnmode=1\n", false},
+		{"not a .conf file", "etc/modprobe.d/apple.conf.bak", "options hid_apple fnmode=1\n", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := fixtureRoot(t, map[string]string{tt.path: tt.text})
+			for range 2 {
+				written, kept, err := Apply(root, Fixes(m))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if contains(kept, tt.path) != tt.yields || (tt.yields && len(written) != 0) {
+					t.Errorf("wrote %v, kept %v", written, kept)
+				}
+				if _, err := os.Stat(filepath.Join(root, ours)); (err != nil) != tt.yields {
+					t.Errorf("%s: %v", ours, err)
+				}
+			}
+			if b, _ := os.ReadFile(filepath.Join(root, tt.path)); string(b) != tt.text {
+				t.Errorf("%s was changed: %q", tt.path, b)
+			}
+			// With the other file gone, the default comes back.
+			if err := os.Remove(filepath.Join(root, tt.path)); err != nil {
+				t.Fatal(err)
+			}
+			if _, _, err := Apply(root, Fixes(m)); err != nil {
+				t.Fatal(err)
+			}
+			if b, _ := os.ReadFile(filepath.Join(root, ours)); string(b) != content {
+				t.Errorf("default not written: %q", b)
+			}
+		})
+	}
+	// A file masked by one of the same name in /etc is not read by modprobe.
+	root := fixtureRoot(t, map[string]string{
+		"etc/modprobe.d/apple.conf":     "# nothing\n",
+		"usr/lib/modprobe.d/apple.conf": "options hid_apple fnmode=1\n",
+	})
+	if written, _, _ := Apply(root, Fixes(m)); !contains(written, ours) {
+		t.Errorf("a masked file counted: wrote %v", written)
+	}
+}
+
+// #388: the DX13260's amplifiers are on SoundWire, so amplifier detection
+// (ACPI CSC3551) does not select their firmware; the two fixes do.
+func TestFixesDellDX13260(t *testing.T) {
+	const speakers, sidecar, firmware = "dell-xps13-ptl-speakers", "dell-xps13-sidecar-amps", "linux-firmware-cirrus"
+	tests := []struct {
+		name, model, product, sku string
+		speakers, sidecar         bool
+	}{
+		{"Panther Lake", "204", "XPS 13 DX13260", "0E54", true, false},
+		{"Wildcat Lake, sidecar SKU", "213", "XPS 13 DX13260", "0E53", false, true},
+		{"sidecar SKU in lower case", "213", "XPS 13 DX13260", "0e53", false, true},
+		{"Wildcat Lake, another SKU", "213", "XPS 13 DX13260", "0E530", false, false},
+		{"another Panther Lake XPS", "204", "XPS 14 DA14260", "0E53", false, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m, err := Detect(fixtureRoot(t, map[string]string{
+				"proc/cpuinfo":                "vendor_id\t: GenuineIntel\nmodel\t\t: " + tt.model + "\n",
+				"sys/class/dmi/id/sys_vendor": "Dell Inc.\n", "sys/class/dmi/id/product_name": tt.product + "\n", "sys/class/dmi/id/product_sku": tt.sku + "\n",
+			}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if m.CirrusAmp {
+				t.Fatal("the fixture has no ACPI amplifier")
+			}
+			got := fixNames(Fixes(m))
+			if contains(got, speakers) != tt.speakers || contains(got, sidecar) != tt.sidecar {
+				t.Errorf("fixes: %v", got)
+			}
+			if contains(Select(m).Packages, firmware) != (tt.speakers || tt.sidecar) {
+				t.Errorf("packages: %v", Select(m).Packages)
+			}
+		})
+	}
+}
+
+// #386: TUXEDO and Slimbook machines get the note and no blacklist. A file
+// already there, the user's or an earlier Subarchy's, is not touched.
+func TestNoClevoBlacklist(t *testing.T) {
+	for _, vendor := range []string{"TUXEDO", "SLIMBOOK", "Acme"} {
+		m, err := Detect(fixtureRoot(t, map[string]string{
+			"proc/cpuinfo":                "vendor_id\t: GenuineIntel\nmodel\t\t: 186\n",
+			"sys/class/dmi/id/sys_vendor": vendor + "\n",
+		}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := contains(fixNames(Fixes(m)), "tuxedo-keyboard"); got != (vendor != "Acme") {
+			t.Errorf("%s: tuxedo-keyboard listed = %v", vendor, got)
+		}
+		const path = "etc/modprobe.d/blacklist-clevo-xsm-wmi.conf"
+		target := t.TempDir()
+		if _, _, err := Apply(target, Fixes(m)); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.Stat(filepath.Join(target, path)); err == nil {
+			t.Errorf("%s: the Clevo WMI blacklist was written", vendor)
+		}
+		old := Header + " tuxedo-keyboard (ADR 0050)\nblacklist clevo_xsm_wmi\n"
+		target = fixtureRoot(t, map[string]string{path: old})
+		if _, _, err := Apply(target, Fixes(m)); err != nil {
+			t.Fatal(err)
+		}
+		if b, _ := os.ReadFile(filepath.Join(target, path)); string(b) != old {
+			t.Errorf("%s: an existing file was changed: %q", vendor, b)
 		}
 	}
 }

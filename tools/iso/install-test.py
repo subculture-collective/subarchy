@@ -39,6 +39,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from typing import NamedTuple
 
 from vmlib import ANSI, OVMF_CODE, OVMF_VARS, Serial, colours_in, distinct_colours, has_colour, install_list_packages, load_notice_matrix, notice_commands, notice_failures, notice_paths, qemu_command, screendump, send_keys, system_state_ok, type_text
 
@@ -1436,28 +1437,123 @@ finally:
 DOWN, ENTER = "\x1b[B", "\r"
 
 
-def boot_snapshot(disk: Path, vars_file: Path) -> bool:
-    """Boot the newest snapshot's linux-zen entry from the Limine menu.
+class Recovery(NamedTuple):
+    secure: bool
+    snapshot: str
+    before: dict[str, str]
 
-    Menu with the Subarchy directory open: 1 Subarchy, 2 linux-zen (default),
-    3 linux-lts, 4 Snapshots (closed). The keys open Snapshots, then the
-    first snapshot, and boot its first kernel.
-    """
-    cmd = qemu_command(vars_file, "-drive", f"file={disk},if=virtio,format=qcow2")
-    proc, serial, log = start(cmd, VM / "snapshot-serial.log")
+
+def kernel_releases(serial: Serial) -> dict[str, str]:
+    out = serial.run('for f in /usr/lib/modules/*/pkgbase; do echo "$(cat "$f") $(basename "$(dirname "$f")")"; done')
+    versions = dict(re.findall(r"^(linux-zen|linux-lts) (\S+)$", out, re.M))
+    if versions.keys() != {"linux-zen", "linux-lts"}:
+        raise ValueError("missing Zen or LTS modules")
+    return versions
+
+
+def check_kernel(serial: Serial, route: str, kernel: str, release: str, secure: bool, snapshot: str = "") -> None:
+    """Check the running kernel, a real module's vermagic, root and firmware together."""
+    out = serial.run(
+        'k=$(uname -r); d=/usr/lib/modules/$k; echo "$k"; cat "$d/pkgbase";'
+        ' modinfo -F vermagic "$(find "$d/kernel" -name "*.ko*" -print -quit)" | cut -d" " -f1;'
+        f' od -An -tu1 -j4 -N1 {SB_VAR} | tr -d " ";'
+        ' tr " " "\\n" </proc/cmdline | grep "^rootflags=subvol=";'
+        ' cat /etc/subarchy-recovery-marker'
+    )
+    subvol = f"/@/.snapshots/{snapshot}/snapshot" if snapshot else "/@"
+    marker = "after" if route == "upgraded" else "before"
+    expected = [release, kernel, release, str(int(secure)), f"rootflags=subvol={subvol}", marker]
+    if out.replace("rootflags=subvol=@", "rootflags=subvol=/@").splitlines() != expected:
+        raise ValueError(f"{route}: expected {expected}, got {out.splitlines()}")
+    print(f"recovery: {route} {kernel} {release} vermagic={release} SecureBoot={int(secure)} subvol={subvol} marker={marker}")
+
+
+def overlay(base: Path, firmware: Path, name: str) -> tuple[Path, Path]:
+    disk, nvram = VM / f"{name}.qcow2", VM / f"{name}.fd"
+    disk.unlink(missing_ok=True)
+    subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-F", "qcow2", "-b", str(base), str(disk)], check=True)
+    shutil.copyfile(firmware, nvram)
+    return disk, nvram
+
+
+def kernel_recovery(base: Path, firmware: Path, archive: str, secure: bool) -> bool:
+    name = "recovery-on" if secure else "recovery-off"
+    disk, nvram = overlay(base, firmware, name)
+    cmd = qemu_command(nvram, "-drive", f"file={disk},if=virtio,format=qcow2")
+    proc, serial, log = start(cmd, VM / f"{name}.log")
+    sudo = f"echo {PASSWORD} | sudo -S -p ''"
     try:
-        serial.expect(re.compile(rb'starting Boot[0-9A-Fa-f]+ "Subarchy"'), 60)
-        time.sleep(1.5)  # let Limine draw its menu
-        for key in (DOWN, DOWN, ENTER, DOWN, ENTER, DOWN, ENTER):
-            serial.send(key)
-            time.sleep(0.3)
-        serial.expect(re.compile(rb"assphrase for"), 180)
-        serial.send(PASSPHRASE + "\n")
-        serial.expect(re.compile(rb"login: "), 180)
-        serial.send(USER + "\n")
-        serial.expect(re.compile(rb"Password: "), 30)
-        serial.send(PASSWORD + "\n")
-        serial.claim_prompt(60)
+        unlock_and_login(serial)
+        if secure:
+            if "ENROLLED" not in serial.run(f"{sudo} subcult secureboot setup && echo ENROLLED", timeout=600):
+                raise ValueError("Secure Boot setup failed")
+            serial.send(f"{sudo} reboot\n")
+            unlock_and_login(serial)
+        before = kernel_releases(serial)
+        serial.run(f"{sudo} -v")  # sudo's first-use lecture would precede the snapshot number
+        snap = serial.run(
+            f"{sudo} sh -c 'echo before >/etc/subarchy-recovery-marker'"
+            " && sudo snapper -c root create -p -d kernel-recovery"
+        ).strip()
+        if not snap.isdigit():
+            raise ValueError("snapshot creation failed")
+        check_kernel(serial, "original", "linux-zen", before["linux-zen"], secure)
+        # Keep the installed channel configuration intact. Require signed packages.
+        config = ("[options]\\nArchitecture = auto\\nSigLevel = Required DatabaseOptional\\n"
+                  + "".join(f"[{repo}]\\nServer = https://archive.archlinux.org/repos/{archive}/$repo/os/$arch\\n"
+                            for repo in ("core", "extra")))
+        result = serial.run(
+            "sleep 5 && sudo limine-snapper-sync >/dev/null 2>&1"
+            " && sudo sh -c 'echo after >/etc/subarchy-recovery-marker; touch /etc/subarchy-after-snapshot'"
+            f" && printf '%b' '{config}' >/tmp/recovery.conf"
+            " && sudo pacman --config /tmp/recovery.conf -Sy --noconfirm --noprogressbar linux-zen linux-lts"
+            " && echo UPGRADED", timeout=1200,
+        )
+        if "UPGRADED" not in result:
+            raise ValueError("kernel transaction failed")
+        after = kernel_releases(serial)
+        if any(after[k] == before[k] for k in before):
+            raise ValueError("choose an archive with two different kernel releases")
+        serial.send(f"{sudo} reboot\n")
+        unlock_and_login(serial)
+        check_kernel(serial, "upgraded", "linux-zen", after["linux-zen"], secure)
+        serial.send(f"{sudo} reboot\n")
+        limine_select(serial, (DOWN, ENTER))
+        unlock_and_login(serial)
+        check_kernel(serial, "upgraded", "linux-lts", after["linux-lts"], secure)
+        serial.send(f"{sudo} poweroff\n")
+    except (TimeoutError, ValueError):
+        proc.kill()
+        raise
+    finally:
+        stop(proc, log)
+    # Both recovery routes start from the same post-upgrade ESP and NVRAM.
+    for kernel in ("linux-zen", "linux-lts"):
+        branch = f"{name}-{kernel}"
+        copy, variables = overlay(disk, nvram, branch)
+        if not boot_snapshot(copy, variables, kernel, Recovery(secure, snap, before)):
+            return False
+    return True
+
+
+def limine_select(serial: Serial, keys: tuple[str, ...]) -> None:
+    serial.expect(re.compile(rb'starting Boot[0-9A-Fa-f]+ "Subarchy"'), 60)
+    time.sleep(1.5)  # let Limine draw its menu
+    for key in keys:
+        serial.send(key)
+        time.sleep(0.3)
+
+
+def boot_snapshot(disk: Path, vars_file: Path, kernel: str = "linux-zen", recovery: Recovery | None = None) -> bool:
+    """Open Snapshots from the default Zen entry, then the newest snapshot."""
+    cmd = qemu_command(vars_file, "-drive", f"file={disk},if=virtio,format=qcow2")
+    proc, serial, log = start(cmd, VM / f"{disk.stem}-snapshot-serial.log" if recovery else VM / "snapshot-serial.log")
+    try:
+        entry = (DOWN,) if kernel == "linux-zen" else (DOWN, DOWN)
+        limine_select(serial, (DOWN, DOWN, ENTER, DOWN, ENTER, *entry, ENTER))
+        unlock_and_login(serial)
+        if recovery:
+            check_kernel(serial, "snapshot", kernel, recovery.before[kernel], recovery.secure, recovery.snapshot)
         cmdline = serial.run("cat /proc/cmdline")
         root = serial.run("findmnt -no FSTYPE /")
         state = serial.run("systemctl is-system-running --wait", timeout=120).strip()
@@ -1473,23 +1569,18 @@ def boot_snapshot(disk: Path, vars_file: Path) -> bool:
             " | sudo limine-snapper-sync --restore\n"
         )
         restore = ANSI.sub("", serial.expect(re.compile(rb"Restore complete"), 600).decode(errors="replace"))
-        serial.expect(re.compile(rb"assphrase for"), 240)
-        serial.send(PASSPHRASE + "\n")
-        serial.expect(re.compile(rb"login: "), 180)
-        serial.send(USER + "\n")
-        serial.expect(re.compile(rb"Password: "), 30)
-        serial.send(PASSWORD + "\n")
-        serial.claim_prompt(60)
+        unlock_and_login(serial)
+        if recovery:
+            check_kernel(serial, "restored", "linux-zen", recovery.before["linux-zen"], recovery.secure)
         restored = serial.run(
             "test -e /etc/subarchy-after-snapshot && echo MARKER_PRESENT || echo MARKER_GONE;"
             " findmnt -no OPTIONS / | tr , '\\n' | grep subvol=; systemctl is-system-running --wait",
             timeout=120,
         )
         serial.send(f"echo {PASSWORD} | sudo -S -p '' poweroff\n")
-    except TimeoutError as e:
+    except (ValueError, TimeoutError) as e:
         proc.kill()
-        print(f"install-test: FAIL booting the snapshot, timed out {e}", file=sys.stderr)
-        print(serial.tail(), file=sys.stderr)
+        print(f"install-test: FAIL booting the snapshot, {e}", file=sys.stderr)
         return False
     finally:
         stop(proc, log)
@@ -1807,7 +1898,10 @@ def main() -> int:
     ap.add_argument("--timeout-install", type=float, default=2400)
     ap.add_argument("--offline", action="store_true", help="install with the guest's network off (needs --guided)")
     ap.add_argument("--net", action="store_true", help="install from the network-install image, online (needs --guided)")
+    ap.add_argument("--kernel-recovery", metavar="YYYY/MM/DD", help="run recovery against a later Arch archive after installation")
     args = ap.parse_args()
+    if args.kernel_recovery and not re.fullmatch(r"[0-9]{4}/[0-9]{2}/[0-9]{2}", args.kernel_recovery):
+        ap.error("--kernel-recovery expects YYYY/MM/DD")
     if args.offline and not args.guided:
         ap.error("--offline needs --guided: the image's own setup and repository")
     if args.net and (not args.guided or args.offline):
@@ -1820,6 +1914,12 @@ def main() -> int:
     write_config()
     if not args.skip_install and not install(args.iso, disk, vars_file, args.timeout_install, args.guided, args.offline, args.net):
         return 1
+    if args.kernel_recovery:
+        try:
+            return 0 if all(kernel_recovery(disk, vars_file, args.kernel_recovery, mode) for mode in (False, True)) else 1
+        except (TimeoutError, ValueError) as e:
+            print(f"install-test: FAIL kernel recovery: {e}", file=sys.stderr)
+            return 1
     # A failed check in one stage does not skip the others.
     ok = boot(disk, vars_file, args.guided and not args.offline and not args.net)
     ok = boot_snapshot(disk, vars_file) and ok

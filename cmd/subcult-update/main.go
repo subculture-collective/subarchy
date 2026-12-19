@@ -244,6 +244,11 @@ func (a *app) privileged(ctx context.Context, step string) int {
 		}
 		return 0
 	}
+	if strings.HasPrefix(step, "upgrade") {
+		if err := update.CheckKeyring(ctx, a.runner, a.stdout, a.sleep); err != nil {
+			return a.fail(err)
+		}
+	}
 	if err := a.runner.Run(ctx, argv...); err != nil {
 		return a.fail(err)
 	}

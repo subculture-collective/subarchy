@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 26
 created: 2026-11-06
-updated: 2026-11-28
+updated: 2026-12-19
 tags: [decision, adr, packages, updates]
 aliases: [ADR 0026, P3, Update model, Channels]
 ---
@@ -211,5 +211,14 @@ delays stable updates rather than breaking them.
   should read: the snapshot advances weekly, and each new date reaches
   stable with the next week's promotion, so stable's Arch packages are 8 to
   15 days old. Not yet run on Gitea.
+- 2026-12-19: the root upgrade step checks pacman's keyring before it starts
+  pacman (#380, `internal/update/keyring.go`). It waits up to five minutes
+  for a running `archlinux-keyring-wkd-sync` and 30 seconds for a GnuPG
+  lock, then stops and names the holder. It also stops on a stray
+  `pubring.kbx` that hides the trusted keys, and prints the commands that
+  rebuild the keyring. It deletes nothing and leaves the timer and
+  `SigLevel` alone; pacman still rejects a bad signature itself. A sync
+  that starts after the check is not caught. Evidence is in
+  [[omarchy-461-security]].
 
 Related: [[decision-map|Decision map]] · [[0025-package-repository|ADR 0025]] · [[0011-snapshots|ADR 0011]]

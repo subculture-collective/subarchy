@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
+import Quickshell
 import Quickshell.Bluetooth
 import qs.Commons
 import qs.Ui
@@ -14,8 +15,9 @@ PanelBase {
   id: panel
 
   readonly property var adapter: Bluetooth.defaultAdapter // qmllint disable unresolved-type
-  readonly property var devices: adapter && adapter.devices ? Model.paired(adapter.devices.values) : []
-  readonly property var nearby: adapter && adapter.devices ? Model.nearby(adapter.devices.values) : []
+  readonly property var known: adapter && adapter.devices ? adapter.devices.values : []
+  readonly property var devices: Model.paired(known)
+  readonly property var nearby: Model.nearby(known)
   readonly property var pairing: BluetoothPairing
   property bool searching: false
   property var scanAdapter: null
@@ -44,7 +46,7 @@ PanelBase {
 
   function pairDevice(device) {
     const path = device.dbusPath
-    const name = Model.label(device)
+    const name = Model.title(device, panel.known)
     panel.stopSearch()
     BluetoothPairing.pair(path, name)
   }
@@ -162,7 +164,8 @@ PanelBase {
           }
           Text {
             width: parent.width
-            text: [Model.stateText(row.modelData), Model.batteryText(row.modelData)].filter(s => s !== "").join(" · ")
+            text: [Model.stateText(row.modelData), Model.batteryText(row.modelData),
+              Model.shared(row.modelData, panel.known) ? row.modelData.address : ""].filter(s => s !== "").join(" · ")
             textFormat: Text.PlainText
             elide: Text.ElideRight
             color: Theme.subtext
@@ -211,24 +214,44 @@ PanelBase {
       width: parent.width
       height: visible ? Math.min(220, contentHeight) : 0
       clip: true
-      model: panel.searching ? panel.nearby : []
+      // No current item: the view would hand it the focus when rows move.
+      currentIndex: -1
+      // Rows are kept by address, so focus stays with its device as others
+      // come, go or move.
+      model: ScriptModel {
+        objectProp: "address"
+        values: panel.searching ? panel.nearby : []
+      }
       ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
       delegate: Item {
         id: candidate
         required property var modelData
         width: nearbyList.width
         height: 44
-        Text {
+        Column {
           anchors.left: parent.left
           anchors.right: pairButton.left
           anchors.rightMargin: 8
           anchors.verticalCenter: parent.verticalCenter
-          text: Model.label(candidate.modelData)
-          textFormat: Text.PlainText
-          elide: Text.ElideRight
-          color: Theme.text
-          font.family: Style.uiFontFamily
-          font.pixelSize: Style.fontSize
+          Text {
+            width: parent.width
+            text: Model.label(candidate.modelData)
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            color: Theme.text
+            font.family: Style.uiFontFamily
+            font.pixelSize: Style.fontSize
+          }
+          Text {
+            visible: Model.shared(candidate.modelData, panel.known)
+            width: parent.width
+            text: candidate.modelData.address || ""
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            color: Theme.subtext
+            font.family: Style.uiFontFamily
+            font.pixelSize: Style.fontSize - 2
+          }
         }
         ActionButton {
           id: pairButton
@@ -238,7 +261,7 @@ PanelBase {
           width: 126
           text: "Pair and trust"
           enabled: BluetoothPairing.ready && !BluetoothPairing.busy
-          Accessible.name: "Pair and trust " + Model.label(candidate.modelData)
+          Accessible.name: "Pair and trust " + Model.title(candidate.modelData, panel.known)
           onClicked: panel.pairDevice(candidate.modelData)
         }
       }

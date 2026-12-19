@@ -168,7 +168,7 @@ What it builds:
 | Containers | Docker with compose and buildx; `docker.socket` enabled so the daemon starts on demand; the user is not in the `docker` group (`sudo subcult docker sudoless` grants it behind a warning), and lazydocker (`subcult docker tui`, the launcher's lazydocker entry) reaches the daemon through a polkit prompt; `ufw-docker` rules added at first boot by `subcult-ufw-docker.service` | 0055, 0019 |
 | Tailscale | `tailscale` installed, `tailscaled` enabled; nobody is signed in until the user signs in from the bar's Tailscale panel (or `sudo tailscale up`). No account is tailscaled's operator: the panel goes through a root helper under the polkit action `tv.subcult.tailscale`. The installer enables `subcult-taildrop@<user>.service`, which saves files sent with Taildrop to the user's `~/Downloads` | 0058, 0062 |
 | Shell setup | the user's `~/.zshrc` and `~/.bashrc` source `/usr/share/subcult/default/shell/zshrc` and `bashrc`: aliases, functions, starship with Subarchy's prompt, atuin (Ctrl-R), zoxide, fzf keys, mise | 0041 |
-| Services | ufw (incoming denied; LocalSend's 53317 tcp and udp open), AppArmor, systemd-resolved with Quad9 DoT, Avahi, power-profiles-daemon, thermald on Intel, BlueZ, Plymouth | 0013, 0018-0021, 0063 |
+| Services | ufw (incoming denied; LocalSend's 53317 tcp and udp open), AppArmor, systemd-resolved with Quad9 DoT, Avahi, power-profiles-daemon, thermald on Intel (not on ThinkPads with DYTC lap mode), BlueZ, Plymouth | 0013, 0018-0021, 0063 |
 | Command-line tools | `packages/cli.txt`: the app list's command-line and terminal apps (shell tools, starship, atuin, btop, yazi, lazygit, tmux, forge clients, media tools, Codex and OpenCode) | 0041, 0044 |
 | Desktop | `packages/desktop.txt`: SDDM, Hyprland under uwsm, portals, PipeWire, kitty, fonts, and the app list's preinstalled desktop apps; the user's `~/.config/hypr/hyprland.lua` | 0017, 0029-0033, 0040 |
 | Boot entries | firmware entries named Limine or Subarchy whose partition no longer exists (left by an earlier install on a disk since wiped) are removed; other systems' entries are not touched | 0007 |
@@ -254,3 +254,30 @@ CI runs that form with the guest's network off after every ISO build
 only that the keyboard is followed by the time zone, without the network
 page. The Go tests drive that page against a fake iwd, and
 `tools/test/installer-check-test.sh` checks the connection file.
+
+### Recovery across kernel upgrades (#379)
+
+With a net ISO and its matching build/repo, run this from the checkout
+in the same disposable KVM environment as the install suite. Use an Arch
+archive date newer than default/pacman/snapshot with different releases
+of both kernels. For the 2026/11/15 image, use:
+
+```sh
+python3 -u tools/iso/install-test.py --guided --net --kernel-recovery 2026/12/01 build/iso/subarchy-net-*.iso
+```
+
+This runs the recovery matrix in place of the usual post-install checks.
+Add `--skip-install` to reuse a freshly installed test disk in firmware
+setup mode. Each run replaces the recovery overlays in build/vm. Both
+firmware modes need network access to fetch signed kernel packages.
+
+The test takes a snapshot before upgrading Zen and LTS. It boots both
+new kernels, then uses independent copies of the upgraded disk to boot each
+old kernel from the snapshot and restore it over `@`. The default entry
+must boot the original Zen kernel and show the pre-upgrade marker.
+With Secure Boot on, enrollment precedes snapshot creation. This test
+does not cover unsigned snapshots taken before enrollment.
+
+Keep the lines starting with `recovery:` for kernel versions, module
+vermagic, firmware state, subvolume and marker. Keep raw serial logs
+private because they contain disposable guest credentials.

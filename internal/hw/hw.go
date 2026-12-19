@@ -154,7 +154,7 @@ func Catalog() []string {
 // Select picks packages for the machine.
 func Select(m Machine) Selection {
 	set := map[string]bool{}
-	var notes []string
+	var services, notes []string
 	add := func(pkgs ...string) {
 		for _, p := range pkgs {
 			set[p] = true
@@ -163,6 +163,11 @@ func Select(m Machine) Selection {
 	switch m.CPUVendor {
 	case "GenuineIntel":
 		add("intel-ucode", "thermald") // thermald: ADR 0021
+		if m.Facts.LapMode {
+			notes = append(notes, "ThinkPad with DYTC lap mode: the firmware manages heat, so thermald is installed but not enabled")
+		} else {
+			services = append(services, "thermald")
+		}
 	case "AuthenticAMD":
 		add("amd-ucode")
 	}
@@ -204,7 +209,6 @@ func Select(m Machine) Selection {
 	if m.CirrusAmp {
 		add("linux-firmware-cirrus")
 	}
-	var services []string
 	// The hardware fixes (fixes.go): their packages and services ride along.
 	for _, f := range Fixes(m) {
 		add(f.Packages...)

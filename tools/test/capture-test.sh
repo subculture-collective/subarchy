@@ -12,7 +12,7 @@
 # pick takes nothing.
 #
 # Recording: a whole display records by name (turned too), a region by
-# geometry, with
+# geometry, one over 4K physical pixels is scaled down to fit it, with
 # both audio sources on --audio; the MP4 lands in Videos; the shell's screen
 # mark goes on and off again; a running recorder is stopped with SIGINT.
 set -euo pipefail
@@ -220,6 +220,52 @@ monitors 0
 record '10,20 300x200' --audio
 [[ $(<"$work/gsr-args") == "-w region -region 300x200+10+20 "*" -a default_output|default_input -ac aac" ]] ||
   fail "region recording: $(<"$work/gsr-args")"
+
+# Captures larger than 4K in physical pixels are scaled to fit it; -s scales
+# smaller ones up, so they must not get it.
+screens() { # "name x y width height scale transform"...
+  local rows=() name x y width height scale transform
+  for row in "$@"; do
+    read -r name x y width height scale transform <<<"$row"
+    rows+=("{\"name\":\"$name\",\"x\":$x,\"y\":$y,\"width\":$width,\"height\":$height,\"scale\":$scale,\"transform\":$transform,\"focused\":true,\"activeWorkspace\":{\"id\":9,\"name\":\"9\"},\"specialWorkspace\":{\"name\":\"\"}}")
+  done
+  local IFS=,
+  echo "[${rows[*]}]" >"$work/monitors.json"
+}
+sized() { # want-size ("" for none) slurp-output what args...
+  local want=$1 pick=$2 what=$3 got=""
+  shift 3
+  record "$pick" "$@"
+  [[ $(<"$work/gsr-args") =~ (^|\ )-s\ ([0-9]+x[0-9]+) ]] && got=${BASH_REMATCH[2]}
+  [[ $got == "$want" ]] || fail "$what: scaled to '$got', want '$want' ($(<"$work/gsr-args"))"
+}
+
+screens "DP-2 0 0 5120 2880 2 0"
+sized 3840x2160 '50,50 1x1' "a scaled 5K display"
+[[ $(<"$work/gsr-args") == "-w DP-2 -s 3840x2160 -k auto "* ]] || fail "5K arguments: $(<"$work/gsr-args")"
+sized 3840x2160 '50,50 1x1' "a scaled 5K display with audio" --audio
+[[ $(<"$work/gsr-args") == *" -a default_output|default_input -ac aac" ]] || fail "5K audio: $(<"$work/gsr-args")"
+sized 3840x2160 '10,10 2000x1200' "a large region on a scaled display"
+sized '' '10,10 300x200' "a small region on a scaled display"
+
+screens "DP-2 0 0 5120 2880 2 1"
+sized 2160x3840 '50,50 1x1' "a portrait 5K display"
+sized 2160x3840 '10,10 1200x2400' "a tall region"
+
+screens "DP-2 0 0 1920 1080 1 0"
+sized '' '50,50 1x1' "a 1080p display"
+sized '' '50,50 1x1' "a 1080p display with audio" --audio
+screens "DP-2 0 0 3840 2160 1 0"
+sized '' '50,50 1x1' "a 4K display"
+screens "DP-2 0 0 4096 2160 1 0"
+sized 3840x2160 '50,50 1x1' "a DCI 4K display"
+
+# A region across two displays is recorded from the one under its centre.
+screens "DP-2 0 0 5120 2880 2 0" "DP-1 2560 0 1920 1080 1 0"
+sized '' '2000,10 2100x1000' "a mixed region centred on the 1x display"
+sized 3840x2160 '1000,10 2100x1000' "a mixed region centred on the 2x display"
+sized '' '2600,10 1x1' "a click on the second display"
+monitors 0
 
 # A running recorder is stopped with SIGINT, and nothing new starts.
 : >"$work/pkill"

@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 21
 created: 2026-11-06
-updated: 2026-11-06
+updated: 2026-12-19
 tags: [decision, adr, system, power]
 aliases: [ADR 0021, S7, Power]
 ---
@@ -80,5 +80,15 @@ Decision map item S7. Accepted 2026-11-06.
   change; nothing polls. Tested against a fake sysfs tree
   (`tools/test/dell-power-test.sh` and the headless shell check); no Dell
   was at hand.
+- 2026-12-19: new installs do not enable thermald on an Intel ThinkPad that
+  has `/sys/devices/platform/thinkpad_acpi/dytc_lapmode` (#387). Its firmware
+  manages heat, and thermald 2.5.13 refuses to start there unless the owner
+  supplies a matching `thermal-conf.xml` or `--ignore-cpuid-check`. The
+  package stays installed, and `sudo systemctl enable --now thermald` turns
+  the service on. Existing installs are left as they are: the refusal is exit
+  status 2, which the unit counts as success. Because thermald looks only at
+  its start, it could still run where `thinkpad_acpi` loads later;
+  `sudo systemctl disable --now thermald` prevents that. Untested on a
+  ThinkPad.
 
 Related: [[decision-map|Decision map]] · [[0014-swap-hibernation|ADR 0014]]

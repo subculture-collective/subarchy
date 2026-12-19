@@ -20,6 +20,7 @@ import (
 
 var routes = []dispatch.Described{
 	{Words: []string{"agent", "usage"}, Metadata: dispatch.Metadata{
+		Values:   map[string][]string{"": {"--json"}},
 		Summary:  "Show the coding agents' token use today and this week, their pace and rate limits",
 		Args:     "[--json]",
 		Examples: []string{"subcult agent usage", "subcult agent usage --json"}}},

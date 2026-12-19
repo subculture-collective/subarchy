@@ -82,13 +82,47 @@ func TestSelectDisplayLink(t *testing.T) {
 			t.Errorf("packages %v lack %s", sel.Packages, want)
 		}
 	}
-	if !slices.Equal(sel.Services, []string{"displaylink"}) {
+	if !slices.Equal(sel.Services, []string{"thermald", "displaylink"}) {
 		t.Errorf("services = %v", sel.Services)
 	}
 	plain := fixture{cpu: "GenuineIntel", usb: [][3]uint32{{0x046d, 0xc52b, 0x00}}}
 	m2, _ := Detect(plain.write(t))
-	if sel2 := Select(m2); m2.DisplayLink() || len(sel2.Services) != 0 || slices.Contains(sel2.Packages, "displaylink") {
+	if sel2 := Select(m2); m2.DisplayLink() || slices.Contains(sel2.Services, "displaylink") || slices.Contains(sel2.Packages, "displaylink") {
 		t.Errorf("a Logitech receiver is not DisplayLink: %+v", sel2)
+	}
+}
+
+// #387: thermald is enabled on Intel CPUs, except where the firmware of a
+// ThinkPad manages heat itself (DYTC lap mode). The package stays either way.
+func TestThermaldService(t *testing.T) {
+	const lapmode = "sys/devices/platform/thinkpad_acpi/dytc_lapmode"
+	tests := []struct {
+		name, cpu, file   string
+		packaged, enabled bool
+	}{
+		{"Intel", "GenuineIntel", "", true, true},
+		{"Intel ThinkPad without lap mode", "GenuineIntel", "sys/devices/platform/thinkpad_acpi/hotkey_mask", true, true},
+		{"Intel ThinkPad, lap mode off", "GenuineIntel", lapmode, true, false},
+		{"AMD", "AuthenticAMD", "", false, false},
+		{"AMD ThinkPad with lap mode", "AuthenticAMD", lapmode, false, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			root := fixture{cpu: tt.cpu}.write(t)
+			if tt.file != "" {
+				put(t, root, tt.file, "0\n")
+			}
+			sel := Select(detect(t, root))
+			if got := slices.Contains(sel.Packages, "thermald"); got != tt.packaged {
+				t.Errorf("package selected = %v", got)
+			}
+			if got := slices.Contains(sel.Services, "thermald"); got != tt.enabled {
+				t.Errorf("service enabled = %v", got)
+			}
+			if got := strings.Contains(strings.Join(sel.Notes, "\n"), "thermald"); got != (tt.packaged && !tt.enabled) {
+				t.Errorf("notes: %q", sel.Notes)
+			}
+		})
 	}
 }
 

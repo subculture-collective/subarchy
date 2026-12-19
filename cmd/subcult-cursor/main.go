@@ -28,6 +28,7 @@ var routes = []dispatch.Described{
 		Summary:  "Rebuild the cursor in the chosen theme colour and apply it",
 		Examples: []string{"subcult cursor apply"}}},
 	{Words: []string{"cursor", "set"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--role", "--size"}, "--role": nil, "--size": {"24", "32", "48"}},
 		Summary: "Choose the cursor colour (a palette role) and size", Args: "[--role <role>] [--size 24|32|48]",
 		Examples: []string{"subcult cursor set --role green", "subcult cursor set --size 32"}}},
 	{Words: []string{"cursor", "build"}, Metadata: dispatch.Metadata{

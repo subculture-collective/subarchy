@@ -147,7 +147,7 @@ fprintd-list = "fprintd is an optdepend of subarchy; the lock screen offers fing
 fprintd-verify = "fprintd is an optdepend of subarchy; subcult setup fingerprint installs it on a machine with a reader"
 gsettings = "subcult cursor sets GTK's cursor theme only where gsettings (glib2) is installed"
 gws = "Google calendar sources need the Google Workspace CLI, which the user installs (docs/calendar-sync.md)"
-mise = "per-user tool versions (ADR 0028): the shell setup, subcult update and subcult app use it only where it is installed"
+mise = "per-user tool versions (ADR 0028): the shell setup, subcult update and subcult app use it only where it is installed, and subcult setup toolchain installs it"
 z = "a shell function that `zoxide init` defines; the cd alias that calls it exists only where zoxide is installed"
 
 # package = commands shipped code calls in a form the scanner cannot read,

@@ -28,6 +28,7 @@ var routes = []dispatch.Described{
 	{Words: []string{"dns"}, Metadata: dispatch.Metadata{
 		Summary: "Show each active connection's DNS trust and the DNS servers in use", Examples: []string{"subcult dns"}}},
 	{Words: []string{"dns", "set"}, Metadata: dispatch.Metadata{
+		Values:   map[string][]string{"": {"untrusted", "trusted"}, "untrusted": {"--connection", "--dns", "--no-check"}, "trusted": {"--connection", "--dns", "--no-check"}, "--connection": nil, "--dns": nil},
 		Summary:  "Switch connections between untrusted (Quad9 over TLS) and trusted (the network's DNS or your own)",
 		Args:     "<untrusted|trusted> [--connection <name>] [--dns <addr[#tls-name],...>] [--no-check]",
 		Examples: []string{"subcult dns set untrusted", "subcult dns set trusted --connection Home --dns 10.0.0.200,10.0.0.57"}}},

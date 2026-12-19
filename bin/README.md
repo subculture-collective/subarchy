@@ -12,6 +12,7 @@ the launcher and the user manual read:
 #!/usr/bin/env bash
 # subcult:summary=Apply a theme
 # subcult:args=<theme-id>
+# subcult:values=--dry-run     # optional: words to offer on Tab, see below
 # subcult:examples=subcult theme set subcult-minimal | subcult theme list
 # subcult:requires-sudo=true    # optional
 # subcult:dangerous=true        # optional: the launcher asks before running it
@@ -21,6 +22,24 @@ the launcher and the user manual read:
 
 Only comment lines before the first line of code are read. The dispatcher is
 `cmd/subcult` and `internal/dispatch`.
+
+## Argument completion
+
+The shell completions ask `subcult complete <words...>`, which reads the
+header and prints one value per line; the command is not run. Declare only
+fixed words. The name before `=` says when the list applies, and flags typed
+earlier do not count:
+
+```bash
+# subcult:values=probe | set                # the first argument
+# subcult:values set=quiet | cool           # after "set"
+# subcult:values *=--dry-run                # after anything else
+# subcult:values --size=24 | 32             # what the --size flag takes
+# subcult:values --name=                    # a flag that takes any value
+```
+
+Where nothing is listed, the shell completes file names. Compiled commands
+report the same map as `"values"`.
 
 ## Compiled commands
 

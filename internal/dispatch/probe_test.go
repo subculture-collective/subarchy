@@ -15,7 +15,7 @@ const fakeEnv = "SUBCULT_DISPATCH_FAKE"
 func TestMain(m *testing.M) {
 	if os.Getenv(fakeEnv) == "1" && len(os.Args) > 1 && os.Args[1] == MetadataFlag {
 		fmt.Print(`[
-		  {"words":["app","list"],"summary":"List apps"},
+		  {"words":["app","list"],"summary":"List apps","values":{"":["--json"]}},
 		  {"words":["app","install"],"summary":"Install an app","requires_sudo":true},
 		  {"words":["theme","set"],"summary":"Not mine"}
 		]`)
@@ -65,6 +65,9 @@ func TestCompiledCommandRoutes(t *testing.T) {
 	}
 	if c.Binary != "subcult-app" || !reflect.DeepEqual(c.ArgPrefix, []string{"install"}) || !reflect.DeepEqual(rest, []string{"zen"}) || !c.RequiresSudo {
 		t.Fatalf("got %+v rest %v", c, rest)
+	}
+	if got := reg.Complete([]string{"app", "list"}); !reflect.DeepEqual(got, []string{"--json"}) {
+		t.Fatalf("compiled command values: %q", got)
 	}
 	var argv []string
 	app := &App{Registry: reg, Stdout: io.Discard, Stderr: io.Discard, Exec: func(_ string, a []string) error { argv = a; return nil }}

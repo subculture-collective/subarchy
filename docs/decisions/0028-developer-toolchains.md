@@ -39,3 +39,15 @@ has `mise` (2026.10.17 on 2026-11-06), which avoids a rebuild.
 - `sputnik` already runs 63 tools through mise.
 
 Related: [[decision-map|Decision map]] · [[0027-third-party-software|ADR 0027]]
+
+## Progress, 2026-12-19
+
+`subcult setup toolchain` (#405) sets up one project. It previews the tools
+and versions with mise's dry runs, then installs the project's pins and adds
+any tools named on the command line; a tool the project already pins keeps
+that version. It writes only the project's config and changes no `PATH`, and
+refuses to run in the home folder, where mise would write the global config.
+Where mise is missing it runs `sudo pacman -S --needed mise`, which shows the
+version and asks. Its previews run mise without a terminal, because mise
+2026.12.12 on a terminal trusts a project's config for any command, `ls`
+included.

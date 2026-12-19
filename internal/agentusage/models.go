@@ -96,8 +96,9 @@ func onlyLocal(addrs []netip.Addr) bool {
 }
 
 // Check asks the endpoint for its models, and fails when it is not on this
-// machine or the tailnet, does not answer, refuses the key or lacks the
-// model. It sends no prompt, uses no proxy and follows no redirect.
+// machine or the tailnet, does not answer, refuses the key, lacks the model
+// or runs it in Ollama's cloud. It sends no prompt, uses no proxy and
+// follows no redirect.
 func (m LocalModel) Check(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
@@ -112,47 +113,78 @@ func (m LocalModel) Check(ctx context.Context) error {
 	if !onlyLocal(addrs) {
 		return fmt.Errorf("%s is neither this machine nor on the tailnet", u.Hostname())
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, m.URL+"/models", nil)
-	if err != nil {
-		return err
-	}
+	var key string
 	if m.Key {
-		key, err := exec.CommandContext(ctx, "secret-tool", m.keyArgs()...).Output()
-		if err != nil || len(key) == 0 {
+		out, err := exec.CommandContext(ctx, "secret-tool", m.keyArgs()...).Output()
+		if err != nil || len(out) == 0 {
 			return fmt.Errorf("no key for %q in the keyring (secret-tool store --label 'Model %s' service subcult-agent-model model '%s')", m.Name, m.Name, m.Name)
 		}
-		req.Header.Set("Authorization", "Bearer "+strings.TrimSpace(string(key)))
+		key = strings.TrimSpace(string(out))
 	}
 	client := http.Client{
 		Transport:     &http.Transport{DisableKeepAlives: true},
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
-	resp, err := client.Do(req)
-	if err != nil {
-		return fmt.Errorf("%s does not answer", m.URL)
-	}
-	defer resp.Body.Close()
-	switch resp.StatusCode {
-	case http.StatusOK:
-	case http.StatusUnauthorized, http.StatusForbidden:
-		return fmt.Errorf("%s refused access (HTTP %d); check the model's key", m.URL, resp.StatusCode)
-	default:
-		return fmt.Errorf("%s/models answered HTTP %d, not a model list", m.URL, resp.StatusCode)
+	get := func(url string, into any) (status int, err error) {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+		if err != nil {
+			return 0, err
+		}
+		if key != "" {
+			req.Header.Set("Authorization", "Bearer "+key)
+		}
+		resp, err := client.Do(req)
+		if err != nil {
+			return 0, fmt.Errorf("%s does not answer", m.URL)
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode == http.StatusOK && json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(into) != nil {
+			err = fmt.Errorf("%s did not answer with a model list", url)
+		}
+		return resp.StatusCode, err
 	}
 	var list struct {
 		Data []struct {
 			ID string `json:"id"`
 		} `json:"data"`
 	}
-	if json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&list) != nil {
-		return fmt.Errorf("%s/models did not answer with a model list", m.URL)
+	status, err := get(m.URL+"/models", &list)
+	if err != nil {
+		return err
 	}
+	switch status {
+	case http.StatusOK:
+	case http.StatusUnauthorized, http.StatusForbidden:
+		return fmt.Errorf("%s refused access (HTTP %d); check the model's key", m.URL, status)
+	default:
+		return fmt.Errorf("%s/models answered HTTP %d, not a model list", m.URL, status)
+	}
+	found := false
 	for _, d := range list.Data {
-		if d.ID == m.Model {
-			return nil
-		}
+		found = found || d.ID == m.Model
 	}
-	return fmt.Errorf("%s has no model %q", m.URL, m.Model)
+	if !found {
+		return fmt.Errorf("%s has no model %q", m.URL, m.Model)
+	}
+	// Ollama passes prompts for its cloud models on to ollama.com. Its own
+	// API says which those are; other servers do not have that path.
+	cloud := strings.HasSuffix(m.Model, ":cloud") || strings.HasSuffix(m.Model, "-cloud")
+	var ollama struct {
+		Models []struct {
+			Name       string `json:"name"`
+			RemoteHost string `json:"remote_host"`
+		} `json:"models"`
+	}
+	if _, err := get(strings.TrimSuffix(m.URL, "/v1")+"/api/tags", &ollama); err != nil {
+		return err
+	}
+	for _, o := range ollama.Models {
+		cloud = cloud || o.Name == m.Model && o.RemoteHost != ""
+	}
+	if cloud {
+		return fmt.Errorf("%q is a cloud model: %s would send your prompts on to another server", m.Model, m.URL)
+	}
+	return nil
 }
 
 func (m LocalModel) keyArgs() []string {

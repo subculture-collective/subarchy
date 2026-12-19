@@ -26,6 +26,10 @@ model = "your-model:tag"             # as the server's /models lists it
 The server has to offer the OpenAI Responses API (`/responses`) and a model
 list (`/models`) under `url`. The host has to resolve only to this machine
 or to Tailscale addresses; LAN and public addresses are refused.
+Ollama's cloud models are refused as well, because a local Ollama sends their
+prompts on to ollama.com. Subarchy recognises them by Ollama's own model list
+and by names ending in `cloud`; it cannot tell when another kind of server
+forwards prompts.
 
 If the server wants a key, add `key = true` to the entry and store the key
 in the keyring:

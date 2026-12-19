@@ -191,8 +191,11 @@ func TestLaunchLocalModel(t *testing.T) {
 	if !strings.Contains(started, "127.0.0.1,example.org") || strings.Contains(out, "s3cret") {
 		t.Errorf("the proxy exemption, and no key anywhere: %q", out)
 	}
-	if n, first := len(requests), <-requests; n != 1 || first != "GET /v1/models Bearer s3cret" {
-		t.Errorf("%d requests, first %q", n, first)
+	if n := len(requests); n != 2 {
+		t.Fatalf("%d requests, want the two model lists", n)
+	}
+	if first, second := <-requests, <-requests; first != "GET /v1/models Bearer s3cret" || second != "GET /api/tags Bearer s3cret" {
+		t.Errorf("requests %q, %q", first, second)
 	}
 	for _, c := range []struct {
 		name, stdin, want string

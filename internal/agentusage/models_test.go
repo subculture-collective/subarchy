@@ -99,6 +99,42 @@ func TestCheck(t *testing.T) {
 	}
 }
 
+// An Ollama on this machine passes a cloud model's prompts on to ollama.com.
+func TestCheckRefusesCloudModels(t *testing.T) {
+	tags := `{"models":[{"name":"local"},{"name":"renamed","remote_host":"https://ollama.com:443"}]}`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v1/models", "/other/v1/models":
+			_, _ = w.Write([]byte(`{"data":[{"id":"local"},{"id":"renamed"},{"id":"big:cloud"},{"id":"big:120b-cloud"}]}`))
+		case "/api/tags":
+			_, _ = w.Write([]byte(tags))
+		default: // not Ollama
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+	for _, c := range []struct {
+		path, model string
+		refused     bool
+	}{
+		{"/v1", "local", false},
+		{"/v1", "renamed", true},
+		{"/v1", "big:cloud", true},
+		{"/other/v1", "big:120b-cloud", true},
+		{"/other/v1", "local", false},
+	} {
+		err := LocalModel{Name: "desk", URL: srv.URL + c.path, Model: c.model}.Check(context.Background())
+		if refused := err != nil && strings.Contains(err.Error(), "cloud model"); refused != c.refused || !refused && err != nil {
+			t.Errorf("%s %s: %v", c.path, c.model, err)
+		}
+	}
+	// An Ollama that does not say where its models run is not trusted.
+	tags = "<html>"
+	if err := (LocalModel{Name: "desk", URL: srv.URL + "/v1", Model: "local"}).Check(context.Background()); err == nil {
+		t.Error("accepted an unreadable model list")
+	}
+}
+
 func TestCodexLocal(t *testing.T) {
 	m := LocalModel{Name: `the "desk"`, URL: "http://desk:11434/v1", Model: "m", Key: true}
 	// Codex reads each -c value as TOML.

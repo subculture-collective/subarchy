@@ -312,6 +312,23 @@ func TestUsageErrors(t *testing.T) {
 	}
 }
 
+// pacman must not start on a keyring its install scripts would hang on.
+func TestPrivilegedUpgradeStopsOnBusyKeyring(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "pubring.gpg.lock"), []byte("         1\narchiso\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	r := &fakeRunner{series: map[string][]string{"pacman-conf GPGDir": {dir + "\n"}}}
+	a, _, errOut := newApp(t, r)
+	a.euid = 0
+	if code := a.main(context.Background(), []string{"privileged", "upgrade"}); code != 1 || !strings.Contains(errOut.String(), "keyring is busy") {
+		t.Errorf("exit %d, %q", code, errOut)
+	}
+	if len(r.ran) != 0 {
+		t.Errorf("ran %q", r.ran)
+	}
+}
+
 func TestPrivileged(t *testing.T) {
 	r := &fakeRunner{out: "12\n"}
 	a, out, errOut := newApp(t, r)

@@ -20,6 +20,17 @@ ShellRoot {
     }
     return null
   }
+  property var fixtures: ({})
+  property var focused: null
+  function findAll(item, name, out) {
+    if (item.objectName === name) out.push(item)
+    for (const child of item.children || []) findAll(child, name, out)
+    return out
+  }
+  // Nearby rows as drawn, top to bottom.
+  function rows() { return findAll(test.panel, "pairDevice", []).sort((a, b) => a.parent.y - b.parent.y) }
+  function names() { return rows().map(b => b.Accessible.name.replace("Pair and trust ", "")).join(", ") }
+  function row(name) { return rows().find(b => b.Accessible.name === "Pair and trust " + name) }
   function capture(name, next) {
     test.step = -1
     test.check(test.panel.grabToImage(result => {
@@ -114,8 +125,65 @@ ShellRoot {
       case 9:
         if (agent.busy) return
         test.check(agent.message === "Pairing canceled.", "cancel was not reported")
-        adapter.enabled = false
+        test.fixtures = {
+          speaker: Bluetooth.make("Speaker", "00:00:00:00:00:01"), alpha: Bluetooth.make("Alpha", "00:00:00:00:00:04"),
+          budsA: Bluetooth.make("Buds", "00:00:00:00:00:02"), budsB: Bluetooth.make("Buds", "00:00:00:00:00:03")
+        }
+        adapter.devices.values = [test.fixtures.speaker, test.fixtures.budsB, test.fixtures.budsA]
+        test.find(panel, "searchDevices").clicked()
+        test.step = 20
+        break
+      case 20:
+        test.check(test.names() === "Speaker, Buds (00:00:00:00:00:03), Buds (00:00:00:00:00:02)", "rows: " + test.names())
+        test.focused = test.row("Buds (00:00:00:00:00:02)")
+        test.focused.forceActiveFocus()
+        test.check(test.focused.activeFocus, "the row took no focus")
+        test.capture("same-names.png", () => {
+          // A repeated event, and a new device that sorts first by name.
+          const f = test.fixtures
+          adapter.devices.values = [f.speaker, f.budsB, f.budsA, f.budsA, f.alpha]
+          test.step = 21
+        })
+        break
+      case 21:
+        test.check(test.names() === "Speaker, Buds (00:00:00:00:00:03), Buds (00:00:00:00:00:02), Alpha", "rows after discovery: " + test.names())
+        test.check(test.focused.activeFocus, "discovery took the focus")
+        adapter.devices.values = [test.fixtures.alpha, test.fixtures.budsA, test.fixtures.speaker, test.fixtures.budsB]
         test.step++
+        break
+      case 22:
+        test.check(test.row("Buds (00:00:00:00:00:02)") === test.focused && test.focused.activeFocus, "reordering replaced the focused row")
+        adapter.devices.values = [test.fixtures.alpha, test.fixtures.budsA, test.fixtures.budsB]
+        test.step++
+        break
+      case 23:
+        test.check(test.focused.activeFocus, "removing another device took the focus")
+        adapter.devices.values = [test.fixtures.alpha, test.fixtures.budsB]
+        test.step++
+        break
+      case 24:
+        test.check(test.names() === "Alpha, Buds", "rows after removal: " + test.names())
+        test.check(test.rows().every(b => !b.activeFocus), "focus moved to another device's button")
+        adapter.devices.values = [test.fixtures.alpha, test.fixtures.budsB, test.fixtures.budsA]
+        test.step++
+        break
+      case 25:
+        test.row("Buds (00:00:00:00:00:03)").clicked()
+        test.check(agent.deviceName === "Buds (00:00:00:00:00:03)", "pairing names " + agent.deviceName)
+        test.step++
+        break
+      case 26:
+        if (agent.busy) return
+        test.check(agent.message === "Could not pair /org/bluez/hci0/dev_00_00_00_00_00_03", "wrong target: " + agent.message)
+        test.find(panel, "searchDevices").clicked()
+        test.step++
+        break
+      case 27:
+        test.check(test.names() === "Alpha, Buds (00:00:00:00:00:03), Buds (00:00:00:00:00:02)", "rows after a failed pairing: " + test.names())
+        panel.stopSearch()
+        adapter.devices.values = [Bluetooth.device]
+        adapter.enabled = false
+        test.step = 10
         break
       case 10:
         if (agent.ready) return

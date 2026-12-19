@@ -7,13 +7,32 @@ function paired(list) {
   return out
 }
 
+// Discovery order, one row per address. Sorting by name would move rows
+// under the pointer while a search is still finding and naming devices.
 function nearby(list) {
-  return (list || []).filter(d => d && typeof d === "object" && !d.paired && !d.bonded && label(d) !== "")
-    .sort((a, b) => label(a).localeCompare(label(b)))
+  const seen = {}
+  return (list || []).filter(d => {
+    if (!d || typeof d !== "object" || d.paired || d.bonded || label(d) === "" || seen[d.address])
+      return false
+    if (d.address)
+      seen[d.address] = true
+    return true
+  })
 }
 
 function label(d) {
   return String((d && (d.name || d.deviceName)) || d && d.address || "")
+}
+
+// Whether another device in the list carries the same name.
+function shared(d, list) {
+  const name = label(d)
+  return (list || []).some(o => o && o.address !== d.address && label(o) === name)
+}
+
+// The name, with the address when the name alone does not say which device.
+function title(d, list) {
+  return shared(d, list) ? label(d) + " (" + d.address + ")" : label(d)
 }
 
 // BluetoothDeviceState values as Quickshell numbers them.

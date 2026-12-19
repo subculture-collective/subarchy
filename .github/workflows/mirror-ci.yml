@@ -72,7 +72,7 @@ jobs:
         # shell-rc-test drops zsh silently, so it must report both shells.
         run: |
           su builder -c 'export XDG_RUNTIME_DIR=$(mktemp -d); chmod 700 "$XDG_RUNTIME_DIR"; set -e
-            for t in hypr-motion-test hypr-theme-test nvim-theme-test fontconfig-test shell-rc-test; do
+            for t in hypr-motion-test hypr-gesture-test hypr-theme-test nvim-theme-test fontconfig-test shell-rc-test; do
               out=$(tools/test/$t.sh); echo "$out"; [[ $out != *skipped* ]]
               [[ $t != shell-rc-test || $out == *"(2 shells)"* ]]
             done
@@ -122,6 +122,11 @@ jobs:
           path: build/shell-headless-logs/
           retention-days: 3
           if-no-files-found: warn
+      - name: Recording level meter on a real PipeWire
+        # Needs the runner user the headless shell step makes.
+        run: |
+          pacman -S --noconfirm --needed pipewire pipewire-audio wireplumber
+          su runner -c 'CI=1 tools/test/mic-meter-test.sh'
 
   mirror-gate:
     name: Mirror CI gate

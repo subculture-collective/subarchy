@@ -119,6 +119,28 @@
    "dangerous": false
   },
   {
+   "route": "subcult battery",
+   "group": "battery",
+   "args": "[--json]",
+   "summary": "Show battery health and the charge used over recent sleeps",
+   "examples": [
+    "subcult battery"
+   ],
+   "requires_sudo": false,
+   "dangerous": false
+  },
+  {
+   "route": "subcult battery clear",
+   "group": "battery",
+   "args": "",
+   "summary": "Delete the recorded sleep history",
+   "examples": [
+    "subcult battery clear"
+   ],
+   "requires_sudo": false,
+   "dangerous": false
+  },
+  {
    "route": "subcult calendar list",
    "group": "calendar",
    "args": "[--json]",

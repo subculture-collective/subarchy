@@ -77,9 +77,50 @@ function rateText(changeRate, state) {
   return sign + w.toFixed(1) + " W"
 }
 
-function healthText(healthPercentage) {
-  const h = Number(healthPercentage) || 0
-  return h > 0 ? "Health " + Math.round(h) + " %" : ""
+// What `subcult battery --json` printed, or null. Readings the firmware
+// does not give are null in it, and "unknown" on screen.
+function report(text) {
+  try {
+    const r = JSON.parse(text)
+    if (!r || typeof r.present !== "boolean")
+      return null
+    return { health: r.health, sleeps: r.sleeps || [] }
+  } catch (err) {
+    return null
+  }
+}
+
+// "" until the report is there.
+function healthText(report) {
+  if (!report)
+    return ""
+  return typeof report.health === "number" ? "Health " + Math.round(report.health) + " %" : "Health unknown"
+}
+
+function sleepHours(sleep) {
+  const h = sleep.after ? (Date.parse(sleep.after.time) - Date.parse(sleep.before.time)) / 3600000 : 0
+  return h > 0 ? h : 0
+}
+
+// "" when no wake was seen or the clock was set back meanwhile.
+function sleepLength(sleep) {
+  return duration(sleepHours(sleep) * 3600)
+}
+
+// The charge change over a sleep. The rate needs an hour without a charger.
+function sleepText(sleep) {
+  if (!sleep.after)
+    return "No wake recorded"
+  const before = sleep.before.percent
+  const after = sleep.after.percent
+  if (typeof before !== "number" || typeof after !== "number")
+    return "Unknown"
+  const change = Math.round((after - before) * 10) / 10
+  const text = change === 0 ? "No change" : (change > 0 ? "+" : "−") + Math.abs(change) + " %"
+  if (sleep.before.external || sleep.after.external)
+    return text + ", charger"
+  const hours = sleepHours(sleep)
+  return change < 0 && hours >= 1 ? text + ", " + (-change / hours).toFixed(1) + " %/h" : text
 }
 
 // The profile choices, in order; performance only where the hardware has it.

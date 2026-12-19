@@ -16,15 +16,16 @@
 # user-dirs.dirs says otherwise); a notification says where, and a click
 # plays it. gpu-screen-recorder reads the screen through KMS, which neither
 # Hyprland nor PipeWire sees, so this tells the shell to show the screen
-# mark while it runs.
+# mark while it runs, with the microphone's level on --audio.
 set -euo pipefail
 
 recorder='^gpu-screen-recorder'
 log=${XDG_RUNTIME_DIR:-/tmp}/subcult-recording.log
 
-# The shell's screen mark; nothing happens when the shell is not running.
+# The shell's screen mark and microphone level; nothing happens when the
+# shell is not running. `setRecording false` clears both.
 mark() {
-  quickshell ipc -p /usr/share/subcult/shell call subcult.screencasts setRecording "$1" >/dev/null 2>&1 || true
+  quickshell ipc -p /usr/share/subcult/shell call subcult.screencasts "$@" >/dev/null 2>&1 || true
 }
 
 if pgrep -f "$recorder" >/dev/null; then
@@ -89,7 +90,7 @@ file=$out/screenrecording-$(date +%Y-%m-%d_%H-%M-%S-%3N).mp4
   status=0
   gpu-screen-recorder "${target[@]}" -k auto -f 60 -fm cfr -fallback-cpu-encoding yes \
     -o "$file" "${audio[@]}" 2>"$log" || status=$?
-  mark false
+  mark setRecording false
   if ((status == 0)) && [[ -s $file ]]; then
     action=$(notify-send -a "Screen recording" -t 10000 -A default=Play \
       "Screen recording saved" "Click to play ${file##*/}") || true
@@ -105,8 +106,9 @@ job=$!
 # it stopped in between.
 for _ in {1..100}; do
   if [[ -f $file ]]; then
-    mark true
-    pgrep -f "$recorder" >/dev/null || mark false
+    mark setRecording true
+    [[ ${#audio[@]} -eq 0 ]] || mark setMicrophone true
+    pgrep -f "$recorder" >/dev/null || mark setRecording false
     break
   fi
   kill -0 "$job" 2>/dev/null || break

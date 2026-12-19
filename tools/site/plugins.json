@@ -65,6 +65,12 @@
    "about": ["A monitor mark whose tooltip names the output, so you can tell bars apart with several screens. It also shows on minimal bars.", "Click it to arrange the monitors: drag them, or move them with the arrow keys, then preview. The old arrangement comes back after 15 seconds unless you choose Keep, which saves the new one for these monitors."],
    "settings": {}
   },
+  "camera": {
+   "category": "tools",
+   "summary": "Brightness, exposure, focus and the other controls a camera has.",
+   "about": ["Click it, choose a camera, and the panel shows the adjustments that camera reports, with a reset to its defaults.", "A camera is open only while the panel is, and nothing is captured."],
+   "settings": {}
+  },
   "downloads": {
    "category": "tools",
    "summary": "Download video and audio with yt-dlp from the bar.",

@@ -71,4 +71,10 @@ TestCase {
     const order = Model.order(Model.byFocus(tops), [])
     compare(order[Model.start(order, 1)], "a")
   }
+
+  // The overview highlights the window in use.
+  function test_overviewStartsOnTheCurrentWindow() {
+    compare(Model.start(["a", "b", "c"], 0), 0)
+    compare(Model.start([], 0), -1)
+  }
 }

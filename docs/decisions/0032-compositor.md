@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 32
 created: 2026-11-06
-updated: 2026-11-15
+updated: 2026-12-19
 tags: [decision, adr, session]
 aliases: [ADR 0032, L4, Hyprland]
 ---
@@ -62,5 +62,10 @@ topology-aware `monitors.lua`, and the dock workspace watcher.
   and the update widget use that terminal class. Bar panels are centred
   by their own host on the initiating output, with a scrolling viewport
   when their content exceeds the available screen space.
+
+- 2026-12-19 (#402): three-finger touchpad gestures
+  (`default/hypr/gestures.lua`). Sideways changes workspace; up and down
+  open and close the window switcher as an overview. The user's own
+  `hl.gesture` replaces a default and `sub.gestures_off()` removes them.
 
 Related: [[decision-map|Decision map]] · [[0031-session-manager|ADR 0031]] · [[0033-portals|ADR 0033]]

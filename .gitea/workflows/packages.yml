@@ -124,6 +124,7 @@ jobs:
             build/iso-boot.log
             build/iso/*.sha256
             build/iso/*.kernel
+            build/iso/*.manifest.json
             build/iso/*.pkglist.txt
             build/vm/*-serial.log
             build/vm/*.png
@@ -139,5 +140,6 @@ jobs:
             build/iso/*.iso
             build/iso/*.sha256
             build/iso/*.kernel
+            build/iso/*.manifest.json
           retention-days: 2
           if-no-files-found: error

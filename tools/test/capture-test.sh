@@ -14,7 +14,8 @@
 # Recording: a whole display records by name (turned too), a region by
 # geometry, one over 4K physical pixels is scaled down to fit it, with
 # both audio sources on --audio; the MP4 lands in Videos; the shell's screen
-# mark goes on and off again; a running recorder is stopped with SIGINT.
+# mark goes on and off again, with the microphone's meter on --audio only; a
+# running recorder is stopped with SIGINT.
 set -euo pipefail
 
 root=$(git rev-parse --show-toplevel)
@@ -206,9 +207,12 @@ record '50,800 1x1'
   fail "display recording: $(<"$work/gsr-args")"
 grep -q 'Screen recording saved' "$work/notes" || fail "recording note: $(<"$work/notes")"
 ipc='-p /usr/share/subcult/shell call subcult.screencasts setRecording'
+mic='-p /usr/share/subcult/shell call subcult.screencasts setMicrophone'
 await "$work/ipc" "the screen mark was not set"
 grep -qx "ipc $ipc true" "$work/ipc" || fail "the screen mark was not set: $(<"$work/ipc")"
 [[ $(tail -n1 "$work/ipc") == "ipc $ipc false" ]] || fail "the screen mark was left on: $(<"$work/ipc")"
+# A silent recording never asks for the microphone's level.
+grep -q setMicrophone "$work/ipc" && fail "a silent recording metered the microphone: $(<"$work/ipc")"
 
 # A whole portrait display records by name too.
 monitors 1
@@ -218,6 +222,8 @@ monitors 0
 
 # A region by geometry, with the desktop and the microphone.
 record '10,20 300x200' --audio
+[[ $(grep -A1 -x "ipc $ipc true" "$work/ipc") == "ipc $ipc true"$'\n'"ipc $mic true" && $(tail -n1 "$work/ipc") == "ipc $ipc false" ]] ||
+  fail "the microphone's meter: $(<"$work/ipc")"
 [[ $(<"$work/gsr-args") == "-w region -region 300x200+10+20 "*" -a default_output|default_input -ac aac" ]] ||
   fail "region recording: $(<"$work/gsr-args")"
 

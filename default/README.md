@@ -9,7 +9,7 @@ this directory to `/usr/share/subcult/default/`. Omarchy counterpart:
 |---|---|
 | `apps.toml` | App catalogue read by `subcult app` (ADR 0044) |
 | `mimeapps.list` | Default apps by MIME type (→ `/etc/xdg/mimeapps.list`), generated from `apps.toml` by `SUBARCHY_UPDATE=1 go test ./internal/apps`; a user's `~/.config/mimeapps.list`, which `subcult app default` writes, overrides it (#353) |
-| `hypr/` | Hyprland Lua defaults (ADR 0032). `user-hyprland.lua` is the user's `~/.config/hypr/hyprland.lua` as the installer writes it: it runs `bootstrap.lua`, loads `subcult.lua`, then the user's overrides. Helpers live in the global `sub` table (`sub.bind`, `sub.launch`, `sub.alias` for a launcher alias's hotkey). |
+| `hypr/` | Hyprland Lua defaults (ADR 0032). `user-hyprland.lua` is the user's `~/.config/hypr/hyprland.lua` as the installer writes it: it runs `bootstrap.lua`, loads `subcult.lua`, then the user's overrides. Helpers live in the global `sub` table (`sub.bind`, `sub.launch`, `sub.alias` for a launcher alias's hotkey). `gestures.lua` sets the three-finger touchpad gestures: the user's own `hl.gesture` on the same fingers and direction replaces one, and `sub.gestures_off()` removes them. |
 | `theme/subcult-minimal.json` | The default theme, `subcult-minimal`, in Pult's palette-file format (schema 1, 26 roles, ANSI 0–15, terminal specials); what `pult apply` reads (ADR 0037) |
 | `theme/subarchy.toml` | The Pult profile the installer applies for a new user (`pult apply -profile`): the default theme, every installed app |
 | `theme/palette.json` | The shell's palette, generated from `subcult-minimal.json` by `tools/theme/gen-palette.py` (`make verify` checks they agree); the user's `~/.config/subcult/theme/palette.json` overrides roles |

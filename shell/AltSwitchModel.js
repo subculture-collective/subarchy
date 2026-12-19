@@ -45,11 +45,11 @@ function next(order, index, step) {
 }
 
 // Where a switch starts: the window used before this one, or (going
-// backwards) the oldest.
+// backwards) the oldest. A step of 0, the overview, starts on this one.
 function start(order, step) {
   if (!order || order.length === 0)
     return -1
-  if (order.length === 1)
+  if (order.length === 1 || step === 0)
     return 0
   return step > 0 ? 1 : order.length - 1
 }

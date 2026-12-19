@@ -51,7 +51,7 @@ to build the ISO before there is a download is on the Developers page.
 | The command tables | `tools/site/commands.json`, from `subcult commands --json`; refresh it with `make site-commands` |
 | Shell aliases, functions and keys | [default/shell/](../default/shell/) `aliases.sh`, `functions.sh` and `zshrc` |
 | Switching themes | `pult help`, and the Pult profile in [default/theme/subarchy.toml](../default/theme/subarchy.toml) |
-| Widget names and the count of 27 | the folders in [shell/widgets/](../shell/widgets/) |
+| Widget names and the count of 28 | the folders in [shell/widgets/](../shell/widgets/) |
 | Bar and palette paths | [shell-and-look-design](../docs/plans/shell-and-look-design.md) |
 
 ## Plugins pages

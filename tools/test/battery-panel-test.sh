@@ -49,7 +49,7 @@ printf 'module TestPower\nsingleton UPower 1.0 UPower.qml\nsingleton PowerProfil
 cat >"$work/imports/TestPower/UPower.qml" <<'QML'
 pragma Singleton
 import QtQuick
-QtObject { property var displayDevice: ({isPresent:true, isLaptopBattery:true, percentage:0.73, state:2, timeToEmpty:9000, timeToFull:0, changeRate:9.5, healthPercentage:94}) }
+QtObject { property var displayDevice: ({isPresent:true, isLaptopBattery:true, percentage:0.73, state:2, timeToEmpty:9000, timeToFull:0, changeRate:9.5, healthPercentage:0}) }
 QML
 cat >"$work/imports/TestPower/PowerProfiles.qml" <<'QML'
 pragma Singleton
@@ -82,6 +82,27 @@ cp "$root/default/shell/bar.json" "$work/system/default/shell/"
 printf '{"enable":["subcult.dell-power"]}\n' >"$work/etc/shell/bar.json"
 printf '{"primary":"DP-3","widgets":{"subcult.clock":{"zone":"UTC"}},"layout":{"right":["subcult.battery","subcult.dell-power"]}}\n' >"$work/home/.config/subcult/shell/bar.json"
 cp "$root/tools/test/battery-panel.qml" "$shell/shell.qml"
+# The panel's `subcult battery`: prints $work/battery.json; clear empties it.
+mkdir "$work/bin"
+cat >"$work/bin/subcult" <<'SH'
+#!/usr/bin/env bash
+case "$*" in
+  "battery --json") cat "$BATTERY_PANEL_TEST/battery.json" ;;
+  "battery clear") echo '{"present":true,"health":null,"sleeps":[]}' >"$BATTERY_PANEL_TEST/battery.json" ;;
+  *) exit 1 ;;
+esac
+SH
+chmod +x "$work/bin/subcult"
+cat >"$work/battery.json" <<'JSON'
+{"present":true,"health":94.2,"sleeps":[
+ {"before":{"time":"2026-12-18T22:10:00Z","percent":82.4,"external":false},"after":{"time":"2026-12-19T05:40:00Z","percent":78.1,"external":false}},
+ {"before":{"time":"2026-12-17T21:05:00Z","percent":40,"external":true},"after":{"time":"2026-12-18T06:05:00Z","percent":100,"external":true}},
+ {"before":{"time":"2026-12-16T23:00:00Z","percent":55,"external":false},"after":{"time":"2026-12-17T07:00:00Z","percent":null,"external":null}},
+ {"before":{"time":"2026-12-15T23:30:00Z","percent":9,"external":false},"after":null},
+ {"before":{"time":"2026-12-15T12:00:00Z","percent":61,"external":false},"after":{"time":"2026-12-15T12:20:00Z","percent":61,"external":false}},
+ {"before":{"time":"2026-12-14T12:00:00Z","percent":61,"external":false},"after":{"time":"2026-12-14T12:20:00Z","percent":60,"external":false}}]}
+JSON
+export PATH="$work/bin:$PATH"
 export BATTERY_PANEL_TEST="$work" HOME="$work/home" SUBCULT_PATH="$work/system" SUBCULT_ETC="$work/etc"
 export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software XDG_RUNTIME_DIR="$work/run" QML_IMPORT_PATH="$work/imports"
 status=0
@@ -99,4 +120,4 @@ with open(sys.argv[1]) as stream:
 assert doc["primary"] == "DP-3" and doc["widgets"]["subcult.clock"]["zone"] == "UTC", doc
 assert doc["widgets"]["subcult.battery"] == {"chargeDisplay":"icon-percentage", "profileDisplay":"icon-text"}, doc
 CHECK
-echo 'battery-panel-test: PASS (six displays, persistence, Dell/custom controls, absent battery, fallback and error states)'
+echo 'battery-panel-test: PASS (six displays, persistence, Dell/custom controls, absent battery, fallback and error states, health, sleep history and clearing)'

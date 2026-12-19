@@ -14,7 +14,12 @@ import "Commons/HyprDispatch.js" as Dispatch
 // release); they arrive in key order on the shell's own connection, so a
 // quick tap cannot commit before the first step. The IPC handler stays for
 // tests. It remembers focus from Hyprland's events; the window list is read
-// only while switching. A card shows the app's icon, class and title.
+// only while switching. A card shows the app's icon, class and title, and a
+// click or tap switches to it.
+//
+// The same list is the window overview of the three-finger swipe
+// (default/hypr/gestures.lua): up opens it on the current window, down
+// closes it.
 PanelWindow { // qmllint disable uncreatable-type
   id: sw
 
@@ -78,6 +83,23 @@ PanelWindow { // qmllint disable uncreatable-type
     sw.order = []
   }
 
+  GlobalShortcut {
+    appid: "subcult"
+    name: "overview"
+    description: "Window overview: open"
+    onPressed: {
+      if (sw.index < 0)
+        sw.step(0)
+    }
+  }
+
+  GlobalShortcut {
+    appid: "subcult"
+    name: "overview-close"
+    description: "Window overview: close"
+    onPressed: sw.cancel()
+  }
+
   // A global-shortcut bind reports the key press and, later, its release.
   // Next and prev step on the press only. The Alt release bind reports a
   // release (or a press, from `hyprctl dispatch` and on Alt's next press),
@@ -109,6 +131,10 @@ PanelWindow { // qmllint disable uncreatable-type
     function next(): void { sw.step(1) }
     function prev(): void { sw.step(-1) }
     function commit(): void { sw.commit() }
+    function overview(): void {
+      if (sw.index < 0)
+        sw.step(0)
+    }
     function cancel(): void { sw.cancel() }
     // Whether the switcher is open and the window the shell last saw
     // focused, so a test can wait for the shell instead of sleeping.
@@ -130,7 +156,8 @@ PanelWindow { // qmllint disable uncreatable-type
       orientation: ListView.Horizontal
       spacing: Style.spacing
       clip: true
-      interactive: false
+      // More cards than fit scroll under a touchpad or finger.
+      boundsBehavior: Flickable.StopAtBounds
       model: sw.order
       currentIndex: sw.index
       highlightFollowsCurrentItem: true
@@ -151,6 +178,14 @@ PanelWindow { // qmllint disable uncreatable-type
         color: index === sw.index ? Theme.selection : Theme.base
         border.width: 1
         border.color: index === sw.index ? Theme.accent : Theme.surface
+
+        MouseArea {
+          anchors.fill: parent
+          onClicked: {
+            sw.index = card.index
+            sw.commit()
+          }
+        }
 
         IconImage {
           id: icon

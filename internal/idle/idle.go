@@ -54,11 +54,13 @@ func Render(s Settings) string {
 	b.WriteString("# Edit the settings, not this file.\n\n")
 	b.WriteString("general {\n")
 	b.WriteString("    lock_cmd = systemctl --user start subcult-lock.service\n")
-	b.WriteString("    before_sleep_cmd = loginctl lock-session\n")
+	// The battery history's two readings (internal/battery) ride along: in
+	// the background before the lock, and last after the display.
+	b.WriteString("    before_sleep_cmd = subcult-battery sleep & loginctl lock-session\n")
 	// Auto inhibition recognizes hyprlock by name; our separate locker needs
 	// the explicit lock-notify mode so sleep waits until its surface is ready.
 	b.WriteString("    inhibit_sleep = 3\n")
-	b.WriteString("    after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'\n")
+	b.WriteString("    after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'; subcult-battery wake\n")
 	b.WriteString("    ignore_dbus_inhibit = false\n")
 	b.WriteString("}\n")
 	if s.LockAfterMinutes > 0 {

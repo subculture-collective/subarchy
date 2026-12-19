@@ -19,8 +19,9 @@ contract: [ADR 0068](../docs/decisions/0068-shell-plugin-api-v0.md).
 | `widgets/weather/` | Weather (plan 2): current conditions from Open-Meteo every 15 min on AC and 30 on battery; the forecast, sun, moon and tides from `linecast --json` (its own package, in `install/packages/desktop.txt`) every 2 h on AC and 6 on battery, and when the panel opens with old data. Nothing is fetched until the panel sets a location (`linecast --search` behind the panel's box); `services/Weather.qml` holds the data for the widget and panel |
 | `widgets/n8n/` | n8n (plan 2): active workflows and recent failed runs from the server's REST API, every minute on AC and five on battery; hidden until `server` is set (the panel's field); the API key comes from the keyring at every check (`secret-tool store --label='n8n API key' service subcult-n8n`) and reaches curl through a config on stdin, never a command line |
 | `widgets/ht3/` | TOZO HT3 headphones (plan 2): in the bar only while an HT3 is connected over Bluetooth (BlueZ events, nothing polls). Opening its panel starts `subcult ht3 watch <address>` through `services/Ht3.qml`; the helper reads battery and noise mode over the headset's RFCOMM control channel (the protocol in `PROTOCOL.md` of the owner's omarchy-plugin-ht3), asks again every 30 s, and stops when the panel closes. A device counts as an HT3 when its alias or remote name contains both `HT3` and `TOZO`, as in the owner's plugin. Audio stays connected. The panel's Normal, ANC and Transparency buttons send the SET from `PROTOCOL.md` through the helper's stdin; the panel shows a mode only after the helper's GET readback reports it. Its volume bar moves only the HT3's own PipeWire output, chosen by the exact Bluetooth address in its node name, up to 100 %, and never changes the default output. No EQ (issue #153). `subcult ht3 status <address>` reads once from a terminal |
+| `widgets/camera/` | Off by default: the controls a camera reports (brightness, exposure, white balance, focus, power line frequency), with a reset to its defaults; add `subcult.camera` to the bar layout. Opening the panel starts `subcult camera watch`, which lists cameras from sysfs and udev without opening one. Clicking a camera opens it; choosing another, closing the panel or unplugging it releases it, since closing the panel ends the helper. The helper talks to the kernel's V4L2 API (`internal/camera`), so `v4l-utils` is not needed, and sleeps between requests. It never starts a stream. Changes stay in the camera until it is unplugged or reset; nothing is saved. Read-only controls, buttons and strings are left out |
 | `widgets/agents/` | Off by default: the coding agents' usage from `subcult agent usage --json` (Claude Code and Codex local files, no network), every 10 min on AC and 30 on battery while in the bar; tightest limit or tokens today in the bar, the rest in its panel, with buttons that start an installed agent or open its session picker (`subcult agent launch`), or start Codex against a local or tailnet model ([guide](../docs/agent-local-models.md)); add `subcult.agents` to the bar layout |
-| `widgets/battery/` | Battery charge, power profile and Dell charging controls in one panel. Choose **Battery: Icon / Icon and percentage** and **Power profile: Off / Icon / Icon and text** under **Bar display**; choices persist in the widget's `chargeDisplay` and `profileDisplay` settings. Dell firmware adds Quiet/Cool and charging modes, including Custom start/stop thresholds; other hardware uses power-profiles-daemon |
+| `widgets/battery/` | Battery charge, power profile and Dell charging controls in one panel. Choose **Battery: Icon / Icon and percentage** and **Power profile: Off / Icon / Icon and text** under **Bar display**; choices persist in the widget's `chargeDisplay` and `profileDisplay` settings. Dell firmware adds Quiet/Cool and charging modes, including Custom start/stop thresholds; other hardware uses power-profiles-daemon. The panel also shows battery health and the charge used over the last five sleeps ([Battery history](#battery-history)) |
 | `widgets/dell-power/` | Compatibility entry for the combined battery widget. Legacy layouts resolve this ID to `subcult.battery` without rewriting user files or showing both widgets. `subcult hw apply` now enables Battery on supported Dell machines; `services/DellPower.qml` retains the event-driven firmware state |
 | `widgets/downloads/` | Off by default: yt-dlp downloads from the bar (paste a URL in its panel, or `subcult.downloads add <url>` over IPC); the widget stays in the bar when idle; `services/Downloads.qml` runs one at a time and nothing while idle |
 | `widgets/tailscale/` | Tailscale ([ADR 0058](../docs/decisions/0058-tailscale.md)): `tailscale status --json` every minute on AC and five on battery, and when the panel opens. Its timer shares the clock's minute boundary and realigns after a power-source change; the saved-account list is read for the panel, actions and sign-in, not the idle bar timer. The panel turns it on and off, signs in (the link opens in the browser), adds another account and switches between the saved ones (`tailscale switch --list --json`; one connected at a time), lists the machines (a click copies the address, right click the DNS name), picks an exit node (the local network stays reachable) and sends files with Taildrop (`subcult tailscale send`, through the portal's file picker). Changes go through `pkexec /usr/lib/subcult/tailscale-helper` (polkit action `tv.subcult.tailscale`, no password in the active session; [ADR 0062](../docs/decisions/0062-privilege-policy.md)). Received files land in `~/Downloads` through the system unit `subcult-taildrop@<user>.service`. `services/Tailscale.qml` holds the state; `subcult.tailscale refresh`, `signIn`, `cancelSignIn`, `state` (with the number of saved accounts) over IPC |
@@ -57,14 +58,14 @@ Keys reach the shell as Hyprland global shortcuts with the appid `subcult`:
 `default/hypr/bindings.lua` binds them with `hl.dsp.global("subcult:<name>")`
 and Quickshell `GlobalShortcut` objects receive them, so a key press starts
 no process. The names are `launcher-toggle`, `clipboard`, `alias.<name>`, `altswitch-next`,
-`altswitch-prev`, `altswitch-commit`, `brightness-up`, `brightness-down` and `capslock`; `hyprctl dispatch
+`altswitch-prev`, `altswitch-commit`, `overview`, `overview-close`, `brightness-up`, `brightness-down` and `capslock`; `hyprctl dispatch
 'hl.dsp.global("subcult:altswitch-next")'` sends one by hand.
 
 IPC: `quickshell ipc -p /usr/share/subcult/shell show` lists the targets
 (`subcult.shell status`, `subcult.osd flash <volume|brightness|capslock|workspace>`,
-`subcult.altswitch next|prev|commit|cancel|state`,
+`subcult.altswitch next|prev|commit|overview|cancel|state`,
 `subcult.launcher open|close|toggle|clearHistory|search <query>|type <query>|enter|hotkey <alias>|state`,
-`subcult.screencasts setRecording true|false`).
+`subcult.screencasts setRecording true|false|setMicrophone true|false|state`).
 Tests and scripts use it. The key bindings do not, except through
 `subcult capture recording` (Alt+Print), which sets the screen mark with
 `subcult.screencasts setRecording`.
@@ -91,6 +92,28 @@ cooldown of 20 minutes (hot) or 5 minutes (critical). `subcult thermal zones`
 lists the zones and trips a machine defines. The governor's `passive` and
 `active` trips are ignored.
 
+## Battery history
+
+The battery panel shows the capacity health (full charge against the
+design) and, for each recent sleep, its length, the charge change and, for
+an hour or more without a charger, the drain per hour. `subcult battery`
+prints the same with every recorded sleep. A value the firmware does not
+report reads "unknown"; a sleep the machine did not wake from (empty battery,
+restart) reads "no wake recorded".
+
+- **Source:** hypridle listens for logind's `PrepareForSleep` already, for
+  the lock. The same two hooks run `subcult-battery sleep` and
+  `subcult-battery wake`, which read `/sys/class/power_supply` once and
+  exit. Idle cost: no process, timer or wakeup. If the idle service is
+  stopped, nothing is recorded. Suspends under a minute are dropped.
+- **File:** `~/.local/state/subcult/battery.json` (or under
+  `$XDG_STATE_HOME`), mode 0600. It holds times, charge percentages and
+  whether a charger was connected, and is never sent anywhere.
+- **Retention:** the last 30 sleeps, none older than 30 days. Older ones are
+  deleted at the next sleep, wake or opening of the panel.
+- **Clearing:** "Clear history" in the panel or `subcult battery clear`
+  deletes the file. There is no switch to stop recording.
+
 ## Privacy marks
 
 The indicators show, in the error colour, a microphone, a camera and a
@@ -110,7 +133,12 @@ later (a monitor plugged in, a reloaded widget) shows it too; a capture
 already running when the shell starts is missed. gpu-screen-recorder reads
 the screen through KMS, which neither PipeWire nor Hyprland sees, so
 `subcult capture recording` (Alt+Print) sets the mark over IPC
-(`subcult.screencasts setRecording`) while it records.
+(`subcult.screencasts setRecording`) while it records. With `--audio` it
+also calls `setMicrophone`, and the indicators show the level of the default
+microphone, the source the recorder follows: a bar that rises with the sound,
+or a struck-through microphone while muted. One peak monitor serves every
+bar. It keeps no audio and exists only during such a recording; it ends with
+the recording or with the source.
 ## Motion
 
 One setting, `~/.config/subcult/motion.json` with `{"mode": "auto"}`, `"on"`

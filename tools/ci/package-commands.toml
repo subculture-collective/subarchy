@@ -15,15 +15,15 @@
 
 # Always installed: the packages Arch's base metapackage depends on
 # (`pacman -Si base`, 2026-11-28), since install/packages/base.txt names
-# base, and dbus and kbd, which systemd depends on. The live image installs
-# base too.
+# base, and dbus and kbd, which systemd depends on, and gnupg, which pacman
+# depends on. The live image installs base too.
 base = [
   "archlinux-keyring", "bash", "bzip2", "coreutils", "file", "filesystem",
   "findutils", "gawk", "gcc-libs", "gettext", "glibc", "grep", "gzip",
   "iproute2", "iputils", "licenses", "pacman", "pciutils", "procps-ng",
   "psmisc", "sed", "shadow", "systemd", "systemd-sysvcompat", "tar",
   "util-linux", "xz",
-  "dbus", "kbd",
+  "dbus", "kbd", "gnupg",
 ]
 
 # Packages a system needs although no shipped file calls a command from
@@ -66,6 +66,7 @@ fontconfig = ["fc-cache", "fc-list", "fc-match", "fc-query"]
 fzf = ["fzf"]
 gawk = ["awk"]
 git = ["git"]
+gnupg = ["gpg"]
 glibc = ["getent", "locale-gen"]
 gptfdisk = ["sgdisk"]
 gpu-screen-recorder = ["gpu-screen-recorder"]
@@ -96,7 +97,7 @@ openai-codex = ["codex"]
 opencode = ["opencode"]
 openssh = ["scp", "ssh"]
 openssl = ["openssl"]
-pacman = ["pacman", "pacman-key"]
+pacman = ["pacman", "pacman-conf", "pacman-key"]
 pacman-contrib = ["checkupdates", "paccache"]
 polkit = ["pkexec"]
 power-profiles-daemon = ["powerprofilesctl"]

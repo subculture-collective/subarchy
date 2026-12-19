@@ -123,7 +123,7 @@ ufw = ["ufw"]
 ufw-docker = ["ufw-docker"]
 util-linux = [
   "dmesg", "findmnt", "flock", "hwclock", "kill", "lsblk", "mount", "runuser",
-  "setpriv", "umount", "unshare", "wipefs",
+  "setpriv", "setsid", "umount", "unshare", "wipefs",
 ]
 uwsm = ["uwsm", "uwsm-app"]
 voxtype-bin = ["voxtype"]

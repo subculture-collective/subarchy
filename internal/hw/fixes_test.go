@@ -506,6 +506,58 @@ func TestBluetoothPrivacyIsOnlyOffered(t *testing.T) {
 	}
 }
 
+// #391: intel-lpmd is selected for exactly the models the packaged daemon
+// accepts (id_table in src/lpmd_cpu.c, 0.1.0). It exits on any other.
+func TestFixesIntelLPMDModels(t *testing.T) {
+	tests := []struct {
+		name, vendor, model string
+		battery, want       bool
+	}{
+		{"Alder Lake-S", "GenuineIntel", "151", true, true},
+		{"Alder Lake", "GenuineIntel", "154", true, true},
+		{"Meteor Lake-H", "GenuineIntel", "170", true, true},
+		{"Meteor Lake", "GenuineIntel", "172", true, true},
+		{"Raptor Lake", "GenuineIntel", "183", true, true},
+		{"Raptor Lake-P", "GenuineIntel", "186", true, true},
+		{"Lunar Lake", "GenuineIntel", "189", true, true},
+		{"Raptor Lake-S", "GenuineIntel", "191", true, true},
+		{"Panther Lake", "GenuineIntel", "204", true, true},
+		{"Arrow Lake-U, not in 0.1.0", "GenuineIntel", "181", true, false},
+		{"Arrow Lake-H, not in 0.1.0", "GenuineIntel", "197", true, false},
+		{"Wildcat Lake, not in 0.1.0", "GenuineIntel", "213", true, false},
+		{"Arrow Lake-S, never listed", "GenuineIntel", "198", true, false},
+		{"no battery", "GenuineIntel", "172", false, false},
+		{"another vendor", "AuthenticAMD", "172", true, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			files := map[string]string{"proc/cpuinfo": "vendor_id\t: " + tt.vendor + "\nmodel\t\t: " + tt.model + "\n"}
+			if tt.battery {
+				files["sys/class/power_supply/BAT0/type"] = "Battery\n"
+			}
+			m, err := Detect(fixtureRoot(t, files))
+			if err != nil {
+				t.Fatal(err)
+			}
+			sel := Select(m)
+			if contains(sel.Packages, "intel-lpmd") != tt.want || contains(sel.Services, "intel_lpmd") != tt.want {
+				t.Errorf("packages %v, services %v", sel.Packages, sel.Services)
+			}
+		})
+	}
+	// Those left out are named in the release notes' table.
+	for _, f := range AllFixes() {
+		if f.Name != "intel-lpmd" {
+			continue
+		}
+		for _, model := range []string{"181", "197", "213"} {
+			if !strings.Contains(f.Note, model) {
+				t.Errorf("the note does not record model %s: %q", model, f.Note)
+			}
+		}
+	}
+}
+
 // #386: TUXEDO and Slimbook machines get the note and no blacklist. A file
 // already there, the user's or an earlier Subarchy's, is not touched.
 func TestNoClevoBlacklist(t *testing.T) {

@@ -186,7 +186,7 @@ fails when the table is stale.
 |---|---|---|---|
 | `intel-wifi7-eht` | Turn Wi-Fi 7 (802.11be) off on Intel radios that fail with it | Untested | `install/hardware/intel/fix-wifi7-eht.sh` |
 | `intel-fred` | Flexible Return and Event Delivery on Panther Lake (kernel command line fred=on) | Untested | `install/hardware/intel/fred.sh` |
-| `intel-lpmd` | Intel Low Power Mode Daemon on the Intel laptops it supports | Untested | `install/hardware/intel/lpmd.sh` |
+| `intel-lpmd` | Intel Low Power Mode Daemon on the Intel laptops it supports | Untested | `install/hardware/intel/lpmd.sh`. Arrow Lake-U and H (models 181 and 197) and Wildcat Lake (213) are left out: intel-lpmd 0.1.0 in the pinned snapshot exits on them, and 0.1.1 is the first release with support |
 | `intel-video` | Intel video acceleration: the oneVPL dispatcher and runtime beside the media driver | Untested | `install/hardware/intel/video-acceleration.sh` |
 | `intel-ipu7-camera` | Intel IPU7 camera (OmniVision OV08F4 sensor) | Untested | `install/hardware/intel/ipu7-camera.sh`. intel-ipu7-camera is not in Arch's repositories; package it under packaging/aur before this fix can install it |
 | `nvidia-modeset` | NVIDIA open driver: kernel modesetting and the modules in the initramfs | Untested | `install/hardware/nvidia.sh` |

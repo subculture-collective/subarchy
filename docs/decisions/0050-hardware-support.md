@@ -164,5 +164,14 @@ port with them.
 - 2026-12-19: `bluetooth-privacy` (#390) is listed on machines with a
   Bluetooth adapter and changes nothing by itself. It points to the opt-in
   command described in [[0018-bluetooth|ADR 0018]]. Untested on hardware.
+- 2026-12-19: `intel-lpmd` stays off on CPU models 181 and 197 (Arrow Lake-U
+  and H) and 213 (Wildcat Lake), which Omarchy 4.6.1 added (#391). The pinned
+  snapshot (2026-11-15) has intel-lpmd 0.1.0-4. Its source and its binary
+  list nine models, the same nine Subarchy selects, and the daemon exits on
+  any other. 0.1.1, released 2026-12-09, is the first with the three. Add
+  them when the snapshot carries it, after measuring idle draw and wake
+  latency on such a laptop. Every configuration file in 0.1.0-4 also sets
+  low power mode to off for all three power profiles, so check whether the
+  service saves anything on the models already selected. None was tested.
 
 Related: [[decision-map|Decision map]] · [[0005-firmware|ADR 0005]] · [[0006-gpu-drivers|ADR 0006]] · [[0049-installer|ADR 0049]]

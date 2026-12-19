@@ -34,8 +34,9 @@ type Fix struct {
 // Intel radios whose Wi-Fi 7 (EHT) mode fails; 802.11be is turned off.
 var intelEHTRadios = map[uint16]bool{0xe440: true, 0x272b: true}
 
-// Intel CPU models (family 6) Omarchy runs intel-lpmd on: Alder Lake,
-// Raptor Lake, Meteor Lake, Lunar Lake and Panther Lake parts.
+// Intel CPU models (family 6) the packaged intel-lpmd 0.1.0 accepts: Alder
+// Lake, Raptor Lake, Meteor Lake, Lunar Lake and Panther Lake parts. Omarchy
+// 4.6.1 adds 181, 197 and 213, which the daemon refuses before 0.1.1 (#391).
 var intelLPMDModels = map[int]bool{151: true, 154: true, 170: true, 172: true, 183: true, 186: true, 189: true, 191: true, 204: true}
 
 const intelPantherLake = 204
@@ -125,6 +126,7 @@ var catalogue = []Fix{
 	{
 		Name: "intel-lpmd", Summary: "Intel Low Power Mode Daemon on the Intel laptops it supports",
 		Source: "install/hardware/intel/lpmd.sh", Packages: []string{"intel-lpmd"}, Services: []string{"intel_lpmd"},
+		Note: "Arrow Lake-U and H (models 181 and 197) and Wildcat Lake (213) are left out: intel-lpmd 0.1.0 in the pinned snapshot exits on them, and 0.1.1 is the first release with support",
 		applies: func(m Machine) bool {
 			return m.CPUVendor == "GenuineIntel" && m.Facts.Battery && intelLPMDModels[m.Facts.CPUModel]
 		},

@@ -5,6 +5,8 @@
 //
 //	# subcult:summary=Apply a theme
 //	# subcult:args=<theme-id>
+//	# subcult:values=probe | set
+//	# subcult:values set=quiet | cool
 //	# subcult:examples=subcult theme set subcult-minimal | subcult theme list
 //	# subcult:hidden=true
 //	# subcult:requires-sudo=true
@@ -38,6 +40,22 @@ type Metadata struct {
 	// Silent marks a command with no output to read; the launcher runs it
 	// without a terminal.
 	Silent bool `json:"silent"`
+	// Values lists the fixed words to offer as arguments, keyed by the words
+	// already typed after the route, without flags: "" for the first, "set"
+	// after "set", "*" after anything else. A key starting with "-" lists
+	// what that flag takes; empty means any value.
+	Values map[string][]string `json:"values,omitempty"`
+}
+
+// splitList splits a header value at "|", dropping empty entries.
+func splitList(value string) []string {
+	var out []string
+	for _, item := range strings.Split(value, "|") {
+		if item = strings.TrimSpace(item); item != "" {
+			out = append(out, item)
+		}
+	}
+	return out
 }
 
 // ReadMetadata parses the metadata header of the file at path. Binary files
@@ -80,17 +98,21 @@ func ParseMetadata(r io.Reader) (Metadata, error) {
 			continue
 		}
 		value = strings.TrimSpace(value)
+		// "values <typed words>" carries its lookup key in the name.
+		if words := strings.Fields(key); len(words) > 0 && words[0] == "values" {
+			if m.Values == nil {
+				m.Values = map[string][]string{}
+			}
+			m.Values[strings.Join(words[1:], " ")] = splitList(value)
+			continue
+		}
 		switch strings.TrimSpace(key) {
 		case "summary":
 			m.Summary = value
 		case "args":
 			m.Args = value
 		case "examples":
-			for _, ex := range strings.Split(value, "|") {
-				if ex = strings.TrimSpace(ex); ex != "" {
-					m.Examples = append(m.Examples, ex)
-				}
-			}
+			m.Examples = append(m.Examples, splitList(value)...)
 		case "hidden":
 			m.Hidden = value == "true"
 		case "requires-sudo":

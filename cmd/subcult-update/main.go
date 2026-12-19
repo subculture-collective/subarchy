@@ -26,13 +26,16 @@ import (
 
 var routes = []dispatch.Described{
 	{Words: []string{"update"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--yes", "--no-snapshot", "--dry-run"}},
 		Summary: "Update the system: snapshot, packages, migrations, cleanup",
 		Args:    "[--yes] [--no-snapshot] [--dry-run]", RequiresSudo: true,
 		Examples: []string{"subcult update", "subcult update --dry-run"}}},
 	{Words: []string{"update", "check"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--quiet", "--state"}},
 		Summary: "Count available package updates without installing them, retrying a failed fetch",
 		Args:    "[--quiet] [--state]", Examples: []string{"subcult update check"}}},
 	{Words: []string{"update", "migrate"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--pending", "--mark-all"}, "--pending": nil, "--mark-all": nil},
 		Summary: "Run pending migrations, or list them with --pending",
 		Args:    "[--pending | --mark-all]", Examples: []string{"subcult update migrate --pending"}}},
 	{Words: []string{"update", "privileged"}, Metadata: dispatch.Metadata{
@@ -240,6 +243,11 @@ func (a *app) privileged(ctx context.Context, step string) int {
 			return a.fail(err)
 		}
 		return 0
+	}
+	if strings.HasPrefix(step, "upgrade") {
+		if err := update.CheckKeyring(ctx, a.runner, a.stdout, a.sleep); err != nil {
+			return a.fail(err)
+		}
 	}
 	if err := a.runner.Run(ctx, argv...); err != nil {
 		return a.fail(err)

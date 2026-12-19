@@ -41,9 +41,11 @@ import (
 
 var routes = []dispatch.Described{
 	{Words: []string{"calendar", "sync"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--force"}},
 		Summary: "Sync the configured CalDAV, iCal and Google calendars into the cache", Args: "[--force]",
 		Examples: []string{"subcult calendar sync", "subcult calendar sync --force"}}},
 	{Words: []string{"calendar", "list"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--json"}},
 		Summary: "Show the cached events", Args: "[--json]",
 		Examples: []string{"subcult calendar list"}}},
 	{Words: []string{"calendar", "status"}, Metadata: dispatch.Metadata{

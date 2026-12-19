@@ -58,7 +58,7 @@ rm -f -- "$gen"
 
 # An install from the mirrors that fails (an old image, a package signed with
 # a key newer than its keyring) is tried again from the image's repository
-# alone; a repository that is not on the image has no second try.
+# alone; without one, the same servers are asked up to three times.
 # This is the full image: it carries a repository.
 image_repo=$(mktemp -d)
 echo db >"$image_repo/subarchy.db"
@@ -66,6 +66,7 @@ step() { :; }
 mirrors_reachable() { return 0; }
 subcult-hw() { echo amd-ucode; }
 calls=$(mktemp)
+retry_wait=0
 here=$root/install
 conf[DISK]=$image_repo/sentinel
 echo untouched >"${conf[DISK]}"
@@ -133,11 +134,19 @@ mkdir "$image_repo/partial"
 cp "$image_repo/child.pkg.tar.zst" "$image_repo/partial/"
 (partial_repo=1; conf[SUBARCHY_REPO]=file://$image_repo/partial; preflight_packages; pacstrap_packages) >/dev/null 2>&1 &&
   fail "a partial repository was used as a complete fallback"
-[[ $(<"$calls") == mirrors ]] || fail "partial override needs online resolution"
+[[ $(sort -u "$calls") == mirrors ]] || fail "partial override needs online resolution"
 : >"$calls"
 conf[SUBARCHY_REPO]=https://packages.example/subarchy
 (preflight_packages; pacstrap_packages) >/dev/null 2>&1 && fail "a failed install without the image's repository was reported as done"
-[[ $(tr '\n' ' ' <"$calls") == "mirrors " ]] || fail "pacstrap calls without the image's repository: $(tr '\n' ' ' <"$calls")"
+[[ $(tr '\n' ' ' <"$calls") == "mirrors mirrors mirrors " ]] || fail "pacstrap calls without the image's repository: $(tr '\n' ' ' <"$calls")"
+: >"$calls"
+# One dropped download is not the end of a network install.
+(
+  pacstrap() { echo try >>"$calls"; (($(wc -l <"$calls") > 1)); }
+  preflight_packages
+  pacstrap_packages
+) >/dev/null 2>&1 || fail "a network install was not tried again after a dropped download"
+[[ $(wc -l <"$calls") == 2 ]] || fail "a network install went on after it succeeded"
 : >"$calls"
 (conf[OFFLINE]=1; preflight_packages; pacstrap_packages) >/dev/null 2>&1 || fail "OFFLINE override failed"
 [[ $(<"$calls") == image ]] || fail "OFFLINE used the archive"
@@ -197,7 +206,7 @@ out=$( (check_sources) 2>&1) && fail "a bad snapshot date was accepted"
 [[ $out == *"no Arch snapshot date"* ]] || fail "snapshot message: $out"
 echo 2026/11/15 >"$snapshot_file"
 # pacman's configuration: Arch from the archive at the snapshot, the
-# registry with signatures required, no mirrorlist; no second try.
+# registry with signatures required, no mirrorlist; three tries in all.
 snapshot=2026/11/15
 conf[SUBARCHY_REPO]='https://git.subcult.tv/api/packages/subculture-collective/arch/stable/$arch'
 pc=$(pacman_conf 1 2>/dev/null)
@@ -209,7 +218,7 @@ done
 mirrors_reachable() { fail "asked the mirrors again after check_sources"; }
 here=$root/install
 out=$( (preflight_packages; pacstrap_packages) 2>&1) && fail "a failed network install was reported as done"
-[[ $(tr '\n' ' ' <"$calls") == "mirrors " ]] || fail "network install pacstrap calls: $(tr '\n' ' ' <"$calls")"
+[[ $(tr '\n' ' ' <"$calls") == "mirrors mirrors mirrors " ]] || fail "network install pacstrap calls: $(tr '\n' ' ' <"$calls")"
 [[ $out == *"installing from the network: Subarchy's packages from https://git.subcult.tv/"*"snapshot of 2026/11/15"* ]] ||
   fail "network install message: $out"
 # The full image online installs from the same snapshot the system then

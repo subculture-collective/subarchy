@@ -37,11 +37,13 @@ const releaseBase = "https://github.com/ryanoasis/nerd-fonts/releases/download"
 
 var routes = []dispatch.Described{
 	{Words: []string{"font", "list"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--all"}},
 		Summary: "List the curated fonts, what is installed and what each role uses", Args: "[--all]",
 		Examples: []string{"subcult font list", "subcult font list --all"}}},
 	{Words: []string{"font", "current"}, Metadata: dispatch.Metadata{
 		Summary: "Show the family behind each font role", Examples: []string{"subcult font current"}}},
 	{Words: []string{"font", "set"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--ui", "--serif", "--force"}, "*": {"--ui", "--serif", "--force"}},
 		Summary: "Use a font for the terminal and shell (or --ui, --serif)", Args: "<family> [--ui|--serif] [--force]", RequiresSudo: true,
 		Examples: []string{`subcult font set "SpaceMono Nerd Font"`, `subcult font set --serif "Source Serif 4"`}}},
 	{Words: []string{"font", "install"}, Metadata: dispatch.Metadata{

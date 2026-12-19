@@ -29,6 +29,7 @@ import (
 
 var routes = []dispatch.Described{
 	{Words: []string{"theme", "apply-system"}, Metadata: dispatch.Metadata{
+		Values:       map[string][]string{"": {"--dry-run", "--elevate"}, "--elevate": {"pkexec", "sudo"}},
 		Summary:      "Apply the user's palette to SDDM, Plymouth, Limine and Chromium's policy (asks for the password)",
 		Args:         "[--dry-run] [--elevate pkexec|sudo]",
 		RequiresSudo: true,
@@ -40,10 +41,12 @@ var routes = []dispatch.Described{
 		Summary:  "Show which art set the boot, login and lock screens use, and the sets there are",
 		Examples: []string{"subcult theme screens"}}},
 	{Words: []string{"theme", "screens", "set"}, Metadata: dispatch.Metadata{
+		Values:   map[string][]string{"": {"--boot", "--login", "--lock"}, "--boot": nil, "--login": nil, "--lock": nil},
 		Summary:  "Choose the art set for the boot, login or lock screen",
 		Args:     "[--boot SET] [--login SET] [--lock SET]",
 		Examples: []string{"subcult theme screens set --boot subarchy --login subcult", "subcult theme screens set --lock subarchy"}}},
 	{Words: []string{"theme", "screens", "add"}, Metadata: dispatch.Metadata{
+		Values:       map[string][]string{"": {"--replace"}},
 		Summary:      "Add an art set for this machine from a folder of boot.png, login.png, lock.png and title.txt",
 		Args:         "<name> <folder>",
 		RequiresSudo: true,

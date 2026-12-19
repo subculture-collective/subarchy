@@ -28,7 +28,8 @@ cleanup() {
 }
 trap cleanup EXIT
 export XDG_RUNTIME_DIR=$work/run HOME=$work/home XDG_CONFIG_HOME=$work/home/.config XDG_STATE_HOME=$work/home/.local/state
-mkdir -p -m 700 "$XDG_RUNTIME_DIR" "$HOME"
+mkdir -p "$HOME"
+mkdir -m 700 "$XDG_RUNTIME_DIR"
 
 pipewire >"$work/pipewire.log" 2>&1 &
 pids+=($!)

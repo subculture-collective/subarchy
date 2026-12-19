@@ -41,6 +41,13 @@ ShellRoot {
     id: launcher
   }
 
+  // Off by default: nothing of the dock exists until the config enables it.
+  LazyLoader {
+    id: dockLoader
+    active: !!Config.bar.dock && Config.bar.dock.enabled === true
+    Dock {}
+  }
+
   // Battery alerts: a singleton with nothing to show; referenced here so
   // it exists for the session.
   readonly property bool alertsReady: Alerts.state !== null
@@ -107,6 +114,7 @@ ShellRoot {
 
         workspaceLabels: Object.keys(Workspaces.names).reduce((acc, id) => { acc[id] = Workspaces.label(Number(id)); return acc }, {}),
         launcher: launcher.open,
+        dock: dockLoader.item !== null,
         intervals: Power.report()
       })
     }

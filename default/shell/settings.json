@@ -5,6 +5,7 @@
     {"id": "bar.center", "group": "Bar layout", "label": "Centre", "kind": "widgets", "file": "shell/bar.json", "path": ["layout", "center"]},
     {"id": "bar.right", "group": "Bar layout", "label": "Right", "kind": "widgets", "file": "shell/bar.json", "path": ["layout", "right"]},
     {"id": "bar.minimal", "group": "Bar layout", "label": "Minimal bars", "kind": "widgets", "file": "shell/bar.json", "path": ["layout", "minimal"]},
+    {"id": "dock.enabled", "group": "Dock", "label": "Show the dock", "kind": "choice", "choices": [false, true], "file": "shell/bar.json", "path": ["dock", "enabled"], "default": false},
     {"id": "font.mono", "group": "Fonts", "label": "Terminal and shell", "kind": "font", "role": "monospace", "flags": []},
     {"id": "font.ui", "group": "Fonts", "label": "Interface", "kind": "font", "role": "sans-serif", "flags": ["--ui"]},
     {"id": "font.serif", "group": "Fonts", "label": "Serif", "kind": "font", "role": "serif", "flags": ["--serif"]},

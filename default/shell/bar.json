@@ -8,5 +8,9 @@
       "subcult.tailscale", "subcult.network", "subcult.notifications", "subcult.battery"],
     "minimal": ["subcult.workspaces", "subcult.display"]
   },
+  "dock": {
+    "enabled": false,
+    "pins": []
+  },
   "widgets": {}
 }

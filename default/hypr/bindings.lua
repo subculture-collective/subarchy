@@ -82,6 +82,9 @@ sub.bind("Caps_Lock", "Caps Lock indicator", shell_key("capslock"),
 sub.bind("SUPER + SPACE", "Launcher", shell_key("launcher-toggle"))
 sub.bind("SUPER + CTRL + V", "Clipboard history", shell_key("clipboard"))
 
+-- The keyboard to the dock and back; does nothing while the dock is off.
+sub.bind("SUPER + D", "Dock", shell_key("dock-focus"))
+
 -- Alt-Tab across all workspaces, most recent first (the shell's switcher).
 sub.bind("ALT + TAB", "Next window", shell_key("altswitch-next"))
 sub.bind("ALT + SHIFT + TAB", "Previous window", shell_key("altswitch-prev"))

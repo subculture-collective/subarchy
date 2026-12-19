@@ -40,6 +40,15 @@ Singleton {
   // everything else as it is (the scoped write of ADR 0068). The new
   // config applies at once; the file watch catches up after.
   function set(widgetId, key, value) {
+    return root.save(user => ConfigModel.withWidgetSetting(user, widgetId, key, value))
+  }
+
+  // The same for one key of the dock.
+  function setDock(key, value) {
+    return root.save(user => ConfigModel.withDockSetting(user, key, value))
+  }
+
+  function save(change) {
     let user = {}
     try {
       const t = userFile.text
@@ -48,7 +57,7 @@ Singleton {
       console.warn("subcult shell config: not saving over a broken", userPath)
       return false
     }
-    userFile.setText(JSON.stringify(ConfigModel.withWidgetSetting(user, widgetId, key, value), null, 2) + "\n")
+    userFile.setText(JSON.stringify(change(user), null, 2) + "\n")
     return true
   }
 

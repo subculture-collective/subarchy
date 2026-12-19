@@ -7,7 +7,8 @@
 # popup and the OSD are drawn on screen and gone once hidden; a palette and
 # a bar config written after start apply without a restart; outputs that
 # appear and disappear gain and lose a bar; a broken bar config and a
-# palette with one bad role fall back with one warning.
+# palette with one bad role fall back with one warning; the dock leaves
+# nothing while it is off.
 # Usage: tools/test/shell-headless.sh path/to/shell
 set -euo pipefail
 
@@ -38,7 +39,7 @@ keep_logs() {
     [[ -f $work/$log.log ]] || continue
     cp -- "$work/$log.log" "$dest/" || return 1
   done
-  for shot in "$work"/launcher-*.png; do
+  for shot in "$work"/{launcher,dock}-*.png; do
     [[ -f $shot ]] || continue
     cp -- "$shot" "$dest/" || return 1
   done
@@ -1230,6 +1231,144 @@ swaymsg -q output HEADLESS-2 unplug
 sleep 2
 st=$(status "$home1")
 [[ $(json 'len(d["bars"])') == 1 ]] || fail "after unplugging an output: $st"
+
+# The dock (off by default): nothing of it exists until the config turns it
+# on, and turning it off gives back the screen it took.
+dockbox() { # crop on HEADLESS-1 -> what is drawn there over the background, WxH+X+Y, or none
+  shot HEADLESS-1
+  [[ $(magick "$work/shot.png" -crop "$1" +repage -format %k info:) == 1 ]] && { echo none; return; }
+  magick "$work/shot.png" -crop "$1" +repage -format %@ info:
+}
+under=1280x774+0+26 strip=1280x48+0+752
+usable() { # output -> its usable area, "x y width height"
+  swaymsg -t get_workspaces | python3 -c "import json,sys; print(*(' '.join(str(w['rect'][k]) for k in ('x', 'y', 'width', 'height')) for w in json.load(sys.stdin) if w['output'] == sys.argv[1] and w['visible']))" "$1"
+}
+dock() { HOME=$home1 quickshell ipc -p "$shell" call subcult.dock "$@" 2>&1; }
+dockitems() { # the dock's apps: id, + when pinned, window count
+  dock state | python3 -c "import json,sys; print(*(i['id'] + '+' * i['pinned'] + str(i['windows']) for i in json.load(sys.stdin)['items']))" 2>/dev/null || true
+}
+focused() { # the focused window's title
+  swaymsg -t get_tree | python3 -c "
+import json, sys
+def walk(n):
+    yield n
+    for c in n['nodes'] + n['floating_nodes']: yield from walk(c)
+print(*(n['name'] for n in walk(json.load(sys.stdin)) if n.get('focused') and n.get('pid')))"
+}
+until_is() { # expected command... -> waits up to 10 s for the output
+  local want=$1; shift
+  for _ in $(seq 40); do [[ $("$@") == "$want" ]] && return 0; sleep 0.25; done
+  fail "$* gave '$("$@")', not '$want'"
+}
+window() { # app id, title: opens a window of that app
+  mkdir -p "$work/win-$2"
+  printf '//@ pragma AppId %s\nimport Quickshell\nFloatingWindow { title: "%s"; color: "#203040" }\n' "$1" "$2" >"$work/win-$2/shell.qml"
+  HOME=$work/win-home quickshell -p "$work/win-$2" >"$work/win-$2.log" 2>&1 &
+  pids+=($!)
+  win_pid=$!
+}
+mkdir -p "$work/win-home"
+for app in one two; do
+  printf '[Desktop Entry]\nType=Application\nName=Dock App %s\nExec=true\nIcon=utilities-terminal\n' "$app" \
+    >"$home1/.local/share/applications/subarchy-dock-$app.desktop"
+done
+full=$(usable HEADLESS-1)
+st=$(status "$home1")
+[[ $(json 'd["dock"]') == False && $(dockbox $under) == none && $full == "0 26 1280 774" ]] ||
+  fail "the dock is not off by default: $(dockbox $under) usable=$full $st"
+[[ $(dock state) != *items* ]] || fail "a dock that is off answers IPC"
+timers=$(json 'sorted(d["intervals"])')
+config="$home1/.config/subcult/shell/bar.json"
+cp "$config" "$work/bar-before-dock.json"
+dockconfig() { # the dock's config: JSON
+  python3 -c "import json,sys; d=json.load(open(sys.argv[1])); d['dock']=json.loads(sys.argv[3]); json.dump(d, open(sys.argv[2], 'w'))" \
+    "$work/bar-before-dock.json" "$config" "$1"
+}
+# On without a pin or a window there is nothing to show or reserve.
+dockconfig '{"enabled": true}'
+until_is "" dockitems
+[[ $(dockbox $under) == none && $(usable HEADLESS-1) == "$full" ]] || fail "an empty dock takes space"
+# Pins show without windows, an uninstalled one not at all.
+dockconfig '{"enabled": true, "pins": ["subarchy-dock-two", "not-installed"]}'
+until_is "subarchy-dock-two+0" dockitems
+until_is 48x48+616+726 dockbox $under
+until_is "0 26 1280 726" usable HEADLESS-1
+if command -v wtype >/dev/null; then
+  # The shell's focus requests name the input device it last heard from, so
+  # it needs one key press before any click sent over IPC.
+  dock focusKeys >/dev/null
+  sleep 0.5
+  wtype -s 300 -k Escape
+  # Two windows of one app, on two workspaces, share an item; the pin keeps
+  # its place.
+  window subarchy-dock-one first
+  until_is "subarchy-dock-two+0 subarchy-dock-one1" dockitems
+  swaymsg workspace 2 >/dev/null
+  window subarchy-dock-one second
+  second=$win_pid
+  until_is "subarchy-dock-two+0 subarchy-dock-one2" dockitems
+  until_is 96x48+592+0 dockbox $strip
+  until_is second focused
+  shot HEADLESS-1; cp "$work/shot.png" "$work/dock-running.png"
+  # A click goes to the app's other window on the other workspace, again and
+  # it comes back; from an empty workspace it goes to the window used last.
+  dock click subarchy-dock-one left
+  until_is first focused
+  dock click subarchy-dock-one left
+  until_is second focused
+  swaymsg workspace 3 >/dev/null
+  until_is "" focused
+  dock click subarchy-dock-one left
+  until_is second focused
+  # A click on an app with no window launches it; a middle click launches
+  # another of one that has.
+  : >"$home1/uwsm-log"
+  dock click subarchy-dock-two left
+  dock click subarchy-dock-one middle
+  until_is $'-- subarchy-dock-one.desktop\n-- subarchy-dock-two.desktop' sort "$home1/uwsm-log"
+  until_is second focused
+  # A right click pins; nothing else in the user's file changes.
+  dock click subarchy-dock-one right
+  until_is "subarchy-dock-two+0 subarchy-dock-one+2" dockitems
+  python3 - "$work/bar-before-dock.json" "$config" <<'PY' || fail "the pin was not a scoped write: $(cat "$config")"
+import json, sys
+before, after = (json.load(open(p)) for p in sys.argv[1:])
+assert after.pop("dock") == {"enabled": True, "pins": ["subarchy-dock-two", "not-installed", "subarchy-dock-one"]}
+assert before == after
+PY
+  # The same from the keyboard: the dock starts on the focused app, Enter goes
+  # to its other window and Escape gives the keyboard back.
+  dock focusKeys >/dev/null
+  sleep 0.5
+  [[ $(dock state) == *'"keys":"HEADLESS-1","current":"subarchy-dock-one"'* ]] || fail "the dock did not take the keyboard: $(dock state)"
+  shot HEADLESS-1; cp "$work/shot.png" "$work/dock-keys.png"
+  wtype -s 300 -k Return
+  until_is first focused
+  dock focusKeys >/dev/null
+  sleep 0.5
+  wtype -s 300 -k Left -k p
+  until_is "subarchy-dock-one+2" dockitems
+  wtype -s 300 -k Escape
+  until_is first focused
+  [[ $(dock state) == *'"keys":""'* ]] || fail "Escape did not leave the dock: $(dock state)"
+  # A pin outlives its windows, and the last window's end removes an app that
+  # is not pinned.
+  kill "$second"
+  until_is "subarchy-dock-one+1" dockitems
+else
+  echo "shell-headless: wtype not installed, dock windows skipped"
+fi
+# Off: the surface, the IPC target and the reserved space are gone and no
+# timer was added on the way.
+cp "$work/bar-before-dock.json" "$config"
+until_is "$full" usable HEADLESS-1
+st=$(status "$home1")
+[[ $(json 'd["dock"]') == False && $(dock state) != *items* ]] || fail "the dock stayed after it was turned off: $st"
+[[ $(json 'sorted(d["intervals"])') == "$timers" ]] || fail "the dock left a timer: $st"
+swaymsg workspace 4 >/dev/null
+until_is none dockbox $under
+pkill -f "quickshell -p $work/win-" || true
+swaymsg workspace 1 >/dev/null
 check_log "$work/qs1.log"
 # Stopping dbus-run-session leaves its child running; stop the shell itself.
 HOME=$home1 quickshell kill -p "$shell" >/dev/null 2>&1 || fail "could not stop the first shell"

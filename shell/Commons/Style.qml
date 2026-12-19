@@ -14,6 +14,8 @@ Singleton {
   readonly property int fontSize: 11
   readonly property int spacing: 8
   readonly property int padding: 6
+  readonly property int dockHeight: 48
+  readonly property int dockIconSize: 32
 
   property string fontFamily: "monospace"
   property string uiFontFamily: "sans-serif"

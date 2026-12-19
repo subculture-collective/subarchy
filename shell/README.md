@@ -9,7 +9,7 @@ contract: [ADR 0068](../docs/decisions/0068-shell-plugin-api-v0.md).
 
 | Path | Holds |
 |---|---|
-| `shell.qml` | Root: one bar and one background per output, notifications, OSD, polkit dialog, Alt-Tab, launcher, the `subcult.shell` IPC handler |
+| `shell.qml` | Root: one bar and one background per output, notifications, OSD, polkit dialog, Alt-Tab, launcher, the optional dock, the `subcult.shell` IPC handler |
 | `Commons/` | `Theme`, `Power`, `Config`, `Style`, `Clock`, `WidgetIndex`, `KeepAwake`, `Panels`, `Workspaces` and `Motion` singletons; the `WatchedFile` and `OverlayScreen` components; pure models (`*Model.js`); `Glyphs.js` and `HyprDispatch.js` |
 | `Ui/` | `BarWidget`, `PanelBase` and `WidgetTimer` (the widget contract), `IconButton`, `Tooltip` |
 | `PanelOverlay.qml` | The click-out panel host: one widget's `Panel.qml` at a time, centred on its bar's output, with scrolling when the content exceeds the screen; a click outside or Escape closes it |
@@ -58,14 +58,15 @@ Keys reach the shell as Hyprland global shortcuts with the appid `subcult`:
 `default/hypr/bindings.lua` binds them with `hl.dsp.global("subcult:<name>")`
 and Quickshell `GlobalShortcut` objects receive them, so a key press starts
 no process. The names are `launcher-toggle`, `clipboard`, `alias.<name>`, `altswitch-next`,
-`altswitch-prev`, `altswitch-commit`, `overview`, `overview-close`, `brightness-up`, `brightness-down` and `capslock`; `hyprctl dispatch
+`altswitch-prev`, `altswitch-commit`, `dock-focus`, `overview`, `overview-close`, `brightness-up`, `brightness-down` and `capslock`; `hyprctl dispatch
 'hl.dsp.global("subcult:altswitch-next")'` sends one by hand.
 
 IPC: `quickshell ipc -p /usr/share/subcult/shell show` lists the targets
 (`subcult.shell status`, `subcult.osd flash <volume|brightness|capslock|workspace>`,
 `subcult.altswitch next|prev|commit|overview|cancel|state`,
 `subcult.launcher open|close|toggle|clearHistory|search <query>|type <query>|enter|hotkey <alias>|state`,
-`subcult.screencasts setRecording true|false|setMicrophone true|false|state`).
+`subcult.screencasts setRecording true|false|setMicrophone true|false|state`,
+`subcult.dock focusKeys|click <id> <left|middle|right>|state` while the dock is on).
 Tests and scripts use it. The key bindings do not, except through
 `subcult capture recording` (Alt+Print), which sets the screen mark with
 `subcult.screencasts setRecording`.
@@ -159,6 +160,31 @@ month panel: a dot marks days with events, a click lists that day. The file
 is watched, so a sync changes the bar at once; the label follows the shared
 minute clock. `subcult.shell widgetProperty subcult.calendar label` over
 IPC returns the label (tests).
+
+## Dock
+
+Off by default. Turn it on under Dock in the settings panel, or with
+`"dock": {"enabled": true}` in `~/.config/subcult/shell/bar.json`. `Dock.qml`
+is loaded only then: while the dock is off it has no surface, key, IPC target
+or reserved space.
+
+The dock sits at the bottom of every output and shows the pinned apps in
+their own order, then every other app with a window on any workspace, one icon
+per app with a mark per window (three at most). With no pin and no window it
+takes no space.
+
+| Pointer | Keyboard (Super+D, then) | Does |
+|---|---|---|
+| | Left, Right, Tab | choose an app |
+| Click | Enter | go to the app's last used window on its workspace, from there to its next window; launch the app when it has none |
+| Middle click | Shift+Enter | launch another |
+| Right click | P | pin or unpin |
+| Click elsewhere | Escape, Super+D | give the keyboard back |
+
+Pins are desktop entry ids in `"dock": {"pins": ["firefox"]}`; their order
+there is their order in the dock. They are separate from the launcher's
+favorites. An app without a desktop entry shows while it runs and cannot be
+pinned.
 
 ## Launcher
 

@@ -153,3 +153,12 @@ function withWidgetSetting(user, widgetId, key, value) {
   out.widgets[widgetId][key] = value
   return out
 }
+
+// withDockSetting does the same for one key of the dock.
+function withDockSetting(user, key, value) {
+  const out = isObject(user) ? clone(user) : {}
+  if (!isObject(out.dock))
+    out.dock = {}
+  out.dock[key] = value
+  return out
+}

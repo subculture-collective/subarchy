@@ -12,6 +12,7 @@ bin/subcult-capture-recording	header	Full Omarchy MIT notice in the first lines;
 bin/subcult-capture-region	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
 bin/subcult-capture-screenshot	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
 bin/subcult-dell-power	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+bin/subcult-setup-bluetooth-privacy	behaviour	Follows omarchy-apply-bluetooth-privacy's behaviour (Omarchy 4.6.1), read on 2026-12-19; written separately, no code copied
 branding/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
 cmd/subarchy-setup/progress.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
 cmd/subarchy-setup/screens.go	attributed	Names Omarchy, MIT and the copyright holder in the file; the code is Subarchy's

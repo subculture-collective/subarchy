@@ -26,6 +26,33 @@ function shown(report, ids) {
   return want.map(id => report.agents.find(a => a.id === id && a.found)).filter(a => a !== undefined)
 }
 
+// Whether a configured agent is on this machine: it has files, or it is
+// installed and can be started from the panel.
+function present(report, ids) {
+  return report !== null && Array.isArray(ids) && report.agents.some(a => ids.includes(a.id) && (a.found || a.installed))
+}
+
+// What the panel says about an agent it cannot start or resume.
+function note(agent) {
+  if (!agent.installed)
+    return agent.found ? "Its command is not on PATH, so it cannot be started here" : "Not installed"
+  if (!agent.found)
+    return "No sessions yet"
+  return agent.resume ? "" : "Has no way to resume a session"
+}
+
+// The argv that runs `subcult agent launch` with these arguments in the
+// default terminal, which stays open only when that fails.
+function launchArgv(args) {
+  return ["uwsm-app", "--", "xdg-terminal-exec", "sh", "-c",
+    'subcult agent launch "$@" || { printf "\\n[exit %d] Press Enter to close." "$?"; read -r _; }', "sh"].concat(args)
+}
+
+// The user's local models an agent can be started against.
+function models(report, agent) {
+  return agent.local === true && report && Array.isArray(report.models) ? report.models : []
+}
+
 function initial(agent) {
   return INITIALS[agent.id] || String(agent.name || agent.id || "?").charAt(0).toUpperCase()
 }
@@ -42,12 +69,12 @@ function tokens(n) {
   return String(n)
 }
 
-// The tightest limit, when the provider reports any.
+// The tightest limit that still holds, when the provider reports any.
 function limit(agent) {
   const ls = Array.isArray(agent.limits) ? agent.limits : []
   let best = null
   for (const l of ls)
-    if (!best || Number(l.usedPercent) > Number(best.usedPercent))
+    if (!l.expired && (!best || Number(l.usedPercent) > Number(best.usedPercent)))
       best = l
   return best
 }
@@ -76,6 +103,18 @@ function resets(l, now) {
   const h = Math.floor(ms / 3600000)
   const m = Math.floor((ms % 3600000) / 60000)
   return "resets in " + (h > 0 ? h + "h " : "") + m + "m"
+}
+
+// One limit: its share and reset, or that it has reset since it was written.
+function limitText(l, now) {
+  const name = window(l) + " window: "
+  return l.expired ? name + "reset since the last reading" : name + Math.round(Number(l.usedPercent) || 0) + "%  " + resets(l, now)
+}
+
+// When the provider wrote its limits, "" when unknown.
+function limitsAt(agent) {
+  const at = new Date(agent.limitsAt)
+  return isNaN(at.getTime()) || at.getTime() <= 0 ? "" : "Limits as of " + Qt.formatDateTime(at, "ddd hh:mm")
 }
 
 // A limit's window: "5 h", "7 d".

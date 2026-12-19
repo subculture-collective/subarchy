@@ -710,6 +710,17 @@
    "dangerous": true
   },
   {
+   "route": "subcult model share",
+   "group": "model",
+   "args": "<device>...",
+   "summary": "Let named devices on your tailnet use the running model, until you stop it or log out",
+   "examples": [
+    "subcult model share laptop"
+   ],
+   "requires_sudo": false,
+   "dangerous": false
+  },
+  {
    "route": "subcult model start",
    "group": "model",
    "args": "",
@@ -740,6 +751,17 @@
     "subcult model stop"
    ],
    "requires_sudo": true,
+   "dangerous": false
+  },
+  {
+   "route": "subcult model unshare",
+   "group": "model",
+   "args": "",
+   "summary": "Stop sharing the model; it answers this machine only again",
+   "examples": [
+    "subcult model unshare"
+   ],
+   "requires_sudo": false,
    "dangerous": false
   },
   {

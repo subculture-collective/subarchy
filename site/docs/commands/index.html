@@ -116,9 +116,11 @@
 <tr><th scope="row"><code>subcult model delete</code> <span class="args">&lt;ollama | llama-cpp&gt;</span></th><td>Delete a model server&#x27;s downloaded models, after showing them <span class="tag">sudo</span> <span class="tag">asks first</span></td></tr>
 <tr><th scope="row"><code>subcult model install</code> <span class="args">[ollama | llama-cpp]</span></th><td>Install a server that runs a language model on this machine; asks before the 3 GB download <span class="tag">sudo</span></td></tr>
 <tr><th scope="row"><code>subcult model remove</code> <span class="args">&lt;ollama | llama-cpp&gt;</span></th><td>Remove a model server and Subarchy&#x27;s settings for it; its models stay <span class="tag">sudo</span> <span class="tag">asks first</span></td></tr>
+<tr><th scope="row"><code>subcult model share</code> <span class="args">&lt;device&gt;...</span></th><td>Let named devices on your tailnet use the running model, until you stop it or log out</td></tr>
 <tr><th scope="row"><code>subcult model start</code></th><td>Start the default model server until you stop it or shut down <span class="tag">sudo</span></td></tr>
 <tr><th scope="row"><code>subcult model status</code></th><td>Show the installed model servers, whether they run and how much their models take</td></tr>
 <tr><th scope="row"><code>subcult model stop</code></th><td>Stop the model server and free its memory <span class="tag">sudo</span></td></tr>
+<tr><th scope="row"><code>subcult model unshare</code></th><td>Stop sharing the model; it answers this machine only again</td></tr>
 <tr><th scope="row"><code>subcult dictation toggle</code></th><td>Start or stop dictation, starting voxtype&#x27;s daemon on first use</td></tr>
 </tbody></table></div>
 <h2 id="hardware">Hardware</h2>

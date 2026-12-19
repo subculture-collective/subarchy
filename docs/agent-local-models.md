@@ -65,7 +65,8 @@ The servers appear in `subcult app list --role model-server` like any other
 choice of app. With both installed, `subcult app default model-server
 llama-cpp` picks the one that `start` runs; only one runs at a time.
 
-Neither starts by itself. While one runs, it answers this machine only and
+Neither starts by itself. While one runs, it answers this machine only
+unless you [[#Share it with another device|share it]], and
 uses at most 8 GB of memory, and it unloads the model after 5 idle minutes.
 Any program you run can use it. To change a setting, add a file such as
 `60-local.conf` beside Subarchy's `50-subarchy.conf`, in
@@ -79,6 +80,32 @@ about 4 s; on its CPU alone that took over a minute
 `subcult model remove <server>` removes the program and keeps its models.
 `subcult model delete <server>` lists the downloaded models and their size,
 then deletes them all, including any you added to Ollama yourself.
+
+## Share it with another device
+
+While the model runs, you can let other devices on your tailnet use it:
+
+```sh
+subcult model share laptop         # or several names
+subcult model unshare
+```
+
+Only the devices you name get in. Each request is checked against
+Tailscale's record of which device sent it, so there is no key to copy, and a
+new device that takes an old name is refused. Anyone using a named device can
+send prompts. Web pages are refused, and so is everything but the model list
+and prompts; nobody can download or delete your models this way.
+
+`share` names the devices and their owners and waits for `yes`, then prints
+the entry to add to `agent-models.toml` on each device. Running it again
+replaces the list. Sharing ends with `unshare`, with `subcult model stop`,
+when you log out or when you restart. It does not come back by itself.
+`subcult model status` shows who has access.
+
+The model listens on port 9932 of this machine's Tailscale address only. It
+does not use Tailscale Serve or Funnel, so it is never on the public
+internet. Your tailnet's access rules still apply: if they block that port
+between two devices, sharing cannot get around them.
 
 ## Start a session
 

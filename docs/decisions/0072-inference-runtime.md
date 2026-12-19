@@ -134,6 +134,25 @@ On `sputnik`, the 4 GB RTX 3050 Ti cut the wait for a first answer from over
 a minute to about 4 s, with only part of the model on the card. Vulkan is
 therefore worth its size below the 6 GB in the table.
 
+## Progress note: sharing on the tailnet (2026-12-19, #404)
+
+Both servers stay on loopback. `subcult model share <device>...` starts a
+gate on this machine's Tailscale address, port 9932. For every request the
+gate asks `tailscale whois` which device sent it, and admits only the stable
+device IDs named at the start.
+
+- **Why not Tailscale Serve:** it admits every device the tailnet's policy
+  allows, changing it needs root or the operator ([[0062-privilege-policy|ADR
+  0062]]), and its entries outlive the model. One more command turns a Serve
+  entry into a public Funnel.
+- **Why not an API key:** Ollama has none, and a key can be copied off the
+  device it was given to.
+- **What passes:** the model list, `/v1/responses` and
+  `/v1/chat/completions`. Ollama's download and delete calls do not, nor does
+  any request from a web page.
+- **How it ends:** the gate is a transient user unit with no saved state, so
+  stopping it, logging out or restarting leaves the model on loopback only.
+
 ## Open
 
 - Battery drain, which needs the laptop unplugged (#382).

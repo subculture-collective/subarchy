@@ -47,6 +47,13 @@ var routes = []dispatch.Described{
 	{Words: []string{"model", "status"}, Metadata: dispatch.Metadata{
 		Summary:  "Show the installed model servers, whether they run and how much their models take",
 		Examples: []string{"subcult model status"}}},
+	{Words: []string{"model", "share"}, Metadata: dispatch.Metadata{
+		Summary:  "Let named devices on your tailnet use the running model, until you stop it or log out",
+		Args:     "<device>...",
+		Examples: []string{"subcult model share laptop"}}},
+	{Words: []string{"model", "unshare"}, Metadata: dispatch.Metadata{
+		Summary:  "Stop sharing the model; it answers this machine only again",
+		Examples: []string{"subcult model unshare"}}},
 	{Words: []string{"model", "remove"}, Metadata: dispatch.Metadata{
 		Values:  map[string][]string{"": ids},
 		Summary: "Remove a model server and Subarchy's settings for it; its models stay",
@@ -64,6 +71,8 @@ type cli struct {
 	stdout, stderr io.Writer
 	run            func(argv ...string) error // attached to the terminal
 	quiet          func(argv ...string) error // only the exit code matters
+	output         func(argv ...string) ([]byte, error)
+	self           string // this program, for the sharing unit
 	sleep          func(time.Duration)
 	machine        machine
 	paths          apps.Paths
@@ -73,7 +82,16 @@ type cli struct {
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == gateWord {
+		fmt.Fprintf(os.Stderr, "subcult model: %v\n", runGate(os.Args[2:]))
+		os.Exit(1)
+	}
 	paths, err := apps.DefaultPaths()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "subcult model: %v\n", err)
+		os.Exit(1)
+	}
+	self, err := os.Executable()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "subcult model: %v\n", err)
 		os.Exit(1)
@@ -92,6 +110,8 @@ func main() {
 			return cmd.Run()
 		},
 		quiet:    func(argv ...string) error { return exec.Command(argv[0], argv[1:]...).Run() },
+		output:   func(argv ...string) ([]byte, error) { return exec.Command(argv[0], argv[1:]...).Output() },
+		self:     self,
 		sleep:    time.Sleep,
 		machine:  machine{free: diskFree},
 		paths:    paths,
@@ -122,6 +142,10 @@ func (c *cli) main(args []string) int {
 		err = c.stop()
 	case len(args) == 1 && args[0] == "status":
 		c.status()
+	case len(args) >= 2 && args[0] == "share":
+		err = c.share(args[1:])
+	case len(args) == 1 && args[0] == "unshare":
+		err = c.unshare()
 	case len(args) == 2 && slices.Contains([]string{"install", "remove", "delete"}, args[0]):
 		s, ok := c.server(args[1])
 		if !ok {
@@ -130,7 +154,7 @@ func (c *cli) main(args []string) int {
 		}
 		err = map[string]func(server) error{"install": c.install, "remove": c.remove, "delete": c.delete}[args[0]](s)
 	default:
-		fmt.Fprintln(c.stderr, "Usage: subcult model install [<server>] | start | stop | status | remove <server> | delete <server>")
+		fmt.Fprintln(c.stderr, "Usage: subcult model install [<server>] | start | stop | status | share <device>... | unshare | remove <server> | delete <server>")
 		fmt.Fprintf(c.stderr, "Servers: %s\n", strings.Join(ids, ", "))
 		return 2
 	}
@@ -350,7 +374,7 @@ func (c *cli) start() error {
 	}
 	for _, other := range c.servers {
 		if other.id != s.id && c.active(other) {
-			if err := c.run(other.systemctl("stop", other.unit)...); err != nil {
+			if err := c.halt(other); err != nil {
 				return err
 			}
 		}
@@ -373,12 +397,16 @@ func (c *cli) start() error {
 }
 
 func (c *cli) stop() error {
+	// The server may have been stopped some other way while shared.
+	if _, err := c.endShare(); err != nil {
+		return err
+	}
 	stopped := false
 	for _, s := range c.servers {
 		if !c.active(s) {
 			continue
 		}
-		if err := c.run(s.systemctl("stop", s.unit)...); err != nil {
+		if err := c.halt(s); err != nil {
 			return err
 		}
 		stopped = true
@@ -412,6 +440,10 @@ func (c *cli) status() {
 		}
 		fmt.Fprintf(c.stdout, "%s: %s; %s in %s\n", s.name, state, size(models), s.modelDir)
 	}
+	if c.shared() {
+		out, _ := c.output("systemctl", "--user", "show", "-P", "Description", shareUnit)
+		fmt.Fprintf(c.stdout, "Shared on the tailnet, port %s, with %s\n", sharePort, strings.TrimPrefix(strings.TrimSpace(string(out)), shareDesc))
+	}
 	if !any {
 		fmt.Fprintln(c.stdout, "No model server is installed. `subcult model install` offers one.")
 	}
@@ -425,7 +457,7 @@ func (c *cli) remove(s server) error {
 		}
 	}
 	if c.active(s) {
-		if err := c.run(s.systemctl("stop", s.unit)...); err != nil {
+		if err := c.halt(s); err != nil {
 			return err
 		}
 	}
@@ -504,7 +536,7 @@ func (c *cli) delete(s server) error {
 		return errCancelled
 	}
 	if c.active(s) {
-		if err := c.run(s.systemctl("stop", s.unit)...); err != nil {
+		if err := c.halt(s); err != nil {
 			return err
 		}
 	}

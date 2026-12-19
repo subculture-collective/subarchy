@@ -81,6 +81,9 @@ func (h *harness) record(argv ...string) error {
 		h.ran = append(h.ran, line)
 		return errors.New("exit status 1")
 	}
+	if words[0] == "systemd-run" {
+		h.running[shareUnit] = true
+	}
 	switch words[0] + " " + words[1] {
 	case "pacman -Q":
 		for _, p := range words[2:] {

@@ -155,7 +155,7 @@ func (m LocalModel) Check(ctx context.Context) error {
 	switch status {
 	case http.StatusOK:
 	case http.StatusUnauthorized, http.StatusForbidden:
-		return fmt.Errorf("%s refused access (HTTP %d); check the model's key", m.URL, status)
+		return fmt.Errorf("%s refused access (HTTP %d); check the model's key, or share it with this machine on its host", m.URL, status)
 	default:
 		return fmt.Errorf("%s/models answered HTTP %d, not a model list", m.URL, status)
 	}

@@ -112,6 +112,11 @@ for n in 1 2; do
 done
 ```
 
+On 2026-12-19, on `kvant`, commit `6ec2345` gave the same image each time:
+`net` in three containers (SHA-256 `a978493f…`) and `full` in two
+(`14c579eb…`). One image of each passed the encrypted install test. Two
+different machines have not been compared yet.
+
 `build-iso.sh` also boots the image. Matching hashes alone do not show that an
 image works: before calling a build reproducible, run
 `tools/ci/install-test.sh` on one of the two as well.

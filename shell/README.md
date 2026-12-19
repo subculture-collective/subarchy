@@ -80,8 +80,9 @@ sets it over IPC.
 ## Alerts
 
 `shell/services/Alerts.qml` sends two kinds of notification, both event-driven.
-Battery: low at 20 % and critical at 10 % while on battery, once per crossing,
-re-armed five points above the threshold or by a charge (UPower property
+Battery: low at 20 % and critical at 10 % while the battery discharges (on a
+charger too weak for the load as well), once per crossing, re-armed five points
+above the threshold or by a charge after running unplugged (UPower property
 changes). Temperature: a `hot` or `critical` trip point crossed, from the
 kernel's thermal netlink events through `subcult thermal watch`, a process
 that sleeps on the socket and prints one JSON line per crossing. A trip

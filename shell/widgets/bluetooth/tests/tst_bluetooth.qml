@@ -34,6 +34,21 @@ TestCase {
     compare(Model.nearby([buds, mouse, stranger, bonded, null, "invalid"]).map(Model.label), ["Phone"])
   }
 
+  function test_nearbyOrderAndIdentity() {
+    const zed = { name: "Zed", address: "11" }, amp = { name: "Amp", address: "22" }
+    compare(Model.nearby([zed, amp]).map(d => d.address), ["11", "22"], "discovery order: a new device never moves a row")
+    compare(Model.nearby([zed, amp, { name: "Zed again", address: "11" }]).map(d => d.address), ["11", "22"], "one row per address")
+    compare(Model.nearby([{ name: "Buds", address: "33" }, { name: "Buds", address: "44" }]).length, 2)
+  }
+
+  function test_title() {
+    const a = { name: "Buds", address: "AA" }, b = { name: "Buds", address: "BB" }, other = { name: "Keys", address: "CC" }
+    compare(Model.title(a, [a, b, other]), "Buds (AA)")
+    compare(Model.title(other, [a, b, other]), "Keys")
+    compare(Model.title(a, [a, a, null]), "Buds", "a repeated event is not a second device")
+    verify(Model.shared(a, [a, b]) && !Model.shared(a, [a]))
+  }
+
   function test_pairing_messages() {
     compare(Model.pairingEvent('{"event":"ready"}').event, "ready")
     compare(Model.pairingEvent('{"event":"prompt","id":1,"kind":"confirmation","code":"000123"}').code, "000123")

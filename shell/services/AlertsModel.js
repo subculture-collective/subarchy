@@ -1,8 +1,10 @@
 .pragma library
 // Battery alerts (rice port: battery alerts with hysteresis). Low and
-// critical fire once per crossing while on battery; each re-arms only
-// after the level climbs back above its threshold plus the hysteresis, or
-// after a charge. A crossing seen while charging never fires.
+// critical fire once per crossing while the battery drains, on battery or on
+// a charger that cannot keep up; each re-arms only after the level climbs
+// back above its threshold plus the hysteresis, or after unplugged use ends
+// with the battery no longer draining on external power. A charger that
+// flaps between charging and draining does not re-arm by itself.
 
 const LOW = 20
 const CRITICAL = 10
@@ -12,24 +14,28 @@ function initial() {
   return { lowArmed: true, criticalArmed: true }
 }
 
-// state: the alert state; reading: { percent, onBattery }.
+// state: the alert state; reading: { present, percent, discharging,
+// onBattery }: the battery's own state, and whether external power is absent.
 // Returns { state, alerts } with alerts in ["critical", "low"] order.
 function step(state, reading) {
   const s = Object.assign({}, state || initial())
   const alerts = []
   const p = Number(reading && reading.percent)
-  const onBattery = !!(reading && reading.onBattery)
-  if (!isFinite(p))
+  if (!reading || !reading.present || !isFinite(p))
     return { state: s, alerts: alerts }
-  if (!onBattery) {
+  if (reading.onBattery) {
+    s.unplugged = true
+  } else if (s.unplugged && !reading.discharging) {
+    s.unplugged = false
     s.lowArmed = true
     s.criticalArmed = true
-    return { state: s, alerts: alerts }
   }
   if (p > LOW + HYSTERESIS)
     s.lowArmed = true
   if (p > CRITICAL + HYSTERESIS)
     s.criticalArmed = true
+  if (!reading.discharging)
+    return { state: s, alerts: alerts }
   if (p <= CRITICAL && s.criticalArmed) {
     s.criticalArmed = false
     s.lowArmed = false

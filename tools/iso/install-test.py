@@ -1044,15 +1044,14 @@ def boot(disk: Path, vars_file: Path, online_full: bool = False) -> bool:
         # Exercise the generated commands twice from each state. Merely
         # accepting dispatch is insufficient: an unknown Lua field toggles.
         dpms_probe = r"""
-import json, os, pathlib, shlex, subprocess, time
+import json, os, pathlib, subprocess, time
 config = pathlib.Path('/run/user', str(os.getuid()), 'subcult/hypridle.conf').read_text()
 assert 'inhibit_sleep = 3' in config, config
 commands = dict(line.strip().split(' = ', 1) for line in config.splitlines()
                 if ' = ' in line and 'dpms(' in line)
-on = shlex.split(commands['after_sleep_cmd'])
-off = shlex.split(commands['on-timeout'])
-for command in (on, off):
-    command[1:1] = ['-i', '0']
+# hypridle hands the line to a shell, and the wake hook holds two commands.
+on, off = (['sh', '-c', commands[key].replace('hyprctl ', 'hyprctl -i 0 ', 1)]
+           for key in ('after_sleep_cmd', 'on-timeout'))
 try:
     for expected, command in ((True, on), (False, off), (True, on)):
         for _ in range(2):

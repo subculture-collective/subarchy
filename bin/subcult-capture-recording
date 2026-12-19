@@ -11,7 +11,8 @@
 # what to record as a screenshot does (`subcult capture region`: drag a
 # region, or click a window or display) and starts gpu-screen-recorder; the
 # next run stops it. --audio records the desktop and the microphone in one
-# track. The MP4 goes to the XDG videos folder (~/Videos unless
+# track. A capture over 3840x2160 physical pixels (2160x3840 when tall) is
+# scaled to fit it, so it stays within H.264 encoders. The MP4 goes to the XDG videos folder (~/Videos unless
 # user-dirs.dirs says otherwise); a notification says where, and a click
 # plays it. gpu-screen-recorder reads the screen through KMS, which neither
 # Hyprland nor PipeWire sees, so this tells the shell to show the screen
@@ -56,17 +57,30 @@ mkdir -p -- "$out"
 sel=$(subcult-capture-region region) || exit 0
 [[ $sel =~ ^(-?[0-9]+),(-?[0-9]+)\ ([0-9]+)x([0-9]+)$ ]] || exit 1
 x=${BASH_REMATCH[1]} y=${BASH_REMATCH[2]} w=${BASH_REMATCH[3]} h=${BASH_REMATCH[4]}
-# A whole display records by name, at its full resolution. Its logical
-# size is turned for portrait transforms, as the picker offers it.
-monitor=$(hyprctl monitors -j | jq -r --argjson x "$x" --argjson y "$y" --argjson w "$w" --argjson h "$h" \
-  '.[] | (.width / .scale | floor) as $mw | (.height / .scale | floor) as $mh |
-   (if .transform % 2 == 1 then [$mh, $mw] else [$mw, $mh] end) as $size |
-   select(.x == $x and .y == $y and $size == [$w, $h]) | .name' | head -n1)
-if [[ -n $monitor ]]; then
+# A whole display records by name; its sizes are turned for portrait
+# transforms, as the picker offers it. Also the capture's size in physical
+# pixels: the display's, or the region's at the scale of the display under
+# its centre, which is the one gpu-screen-recorder records it from.
+# shellcheck disable=SC2016 # jq's variables, not the shell's
+read -r monitor pw ph < <(hyprctl monitors -j | jq -r --argjson x "$x" --argjson y "$y" --argjson w "$w" --argjson h "$h" '
+  [.[] | (if .transform % 2 == 1 then [.height, .width] else [.width, .height] end) as [$pw, $ph] |
+    {name, x, y, scale, $pw, $ph, w: ($pw / .scale | floor), h: ($ph / .scale | floor)}] |
+  first(.[] | select(.x == $x and .y == $y and .w == $w and .h == $h) | "\(.name) \(.pw) \(.ph)") //
+  first(.[] | ($x + $w / 2) as $cx | ($y + $h / 2) as $cy |
+    select($cx >= .x and $cx < .x + .w and $cy >= .y and $cy < .y + .h) |
+    "- \($w * .scale | floor) \($h * .scale | floor)") //
+  "- \($w) \($h)"')
+if [[ $monitor != - ]]; then
   target=(-w "$monitor")
 else
   target=(-w region -region "${w}x${h}+${x}+${y}")
 fi
+
+# -s fits the video into a box, keeping the aspect ratio. It scales smaller
+# captures up as well, so it is given only when the capture is larger.
+box=(3840 2160)
+((ph > pw)) && box=(2160 3840)
+((pw > box[0] || ph > box[1])) && target+=(-s "${box[0]}x${box[1]}")
 
 file=$out/screenrecording-$(date +%Y-%m-%d_%H-%M-%S-%3N).mp4
 # This background part outlives the key's command: it records, then clears

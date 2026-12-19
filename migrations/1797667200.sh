@@ -10,10 +10,8 @@
 # SUBCULT_TEST_ROOT: a stand-in filesystem root for tools/test/migration-clevo-wmi-test.sh.
 root=${SUBCULT_TEST_ROOT:-}
 conf=$root/etc/modprobe.d/blacklist-clevo-xsm-wmi.conf
-cmp -s "$conf" - <<'EOF' || exit 0
-# Subarchy hardware fix tuxedo-keyboard (ADR 0050)
-blacklist clevo_xsm_wmi
-EOF
+# The SHA-256 of the file as Subarchy wrote it.
+[[ -f $conf && $(sha256sum <"$conf") == "498bfb954774094f398289f177e5f0b8fdc8fe45bba6d421b6e3e68f5ddaa91d  -" ]] || exit 0
 ! compgen -G "$root/usr/src/tuxedo-*" >/dev/null || exit 0
 [[ -z $(find "$root/usr/lib/modules" \( -name 'clevo_wmi.ko*' -o -name 'tuxedo_keyboard.ko*' \) -print -quit) ]] || exit 0
 echo "$conf stops only the clevo-xsm-wmi driver, and the TUXEDO drivers it made way for are not installed."

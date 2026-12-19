@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# subcult:summary=Set up this project's tools with mise, showing what it would install first
+# subcult:args=[<tool>[@<version>]...]
+# subcult:examples=subcult setup toolchain | subcult setup toolchain node@24 python@3.13
+#
+# ADR 0028 and #405. Run it in a project. It installs the tools the project
+# already pins (mise.toml, .tool-versions and the like) and adds the ones
+# you name; a tool the project pins keeps that version. Nothing is installed
+# until you say yes. It writes only the project's config, never the global
+# one, and changes no PATH, so system scripts keep the system runtimes.
+#
+# Every mise call before the yes reads /dev/null: on a terminal, mise trusts
+# a project's config for any command, `ls` included, and a trusted config
+# can run code.
+set -euo pipefail
+
+die() { echo "subcult setup toolchain: $*" >&2; exit 1; }
+
+[[ $EUID -ne 0 ]] || die "run it as yourself, not with sudo"
+for arg; do
+  [[ $arg != -* ]] || die "unknown option '$arg' (name tools, such as node@24)"
+done
+[[ ! . -ef $HOME ]] || die "this is your home folder, where mise keeps your global tools; cd into a project first"
+
+if ! command -v mise >/dev/null; then
+  echo "mise is not installed. pacman shows the version and asks before installing it."
+  sudo pacman -S --needed mise || die "nothing changed"
+fi
+
+pinned=$(mise ls --no-global </dev/null) ||
+  die "mise cannot read this project's config; nothing changed. If it says the file is not trusted, read the file, then run: mise trust"
+mapfile -t pins < <(awk 'NF && !seen[$1]++ { print $1 }' <<<"$pinned")
+
+tools=("$@")
+if ((${#pins[@]} == 0 && ${#tools[@]} == 0)); then
+  echo "This project pins no tools. Name the ones it needs, for example: node@24 python@3.13"
+  read -r -p "Tools (empty to stop): " -a tools || true
+  if ((${#tools[@]} == 0)); then
+    echo "Nothing changed."
+    exit 0
+  fi
+fi
+
+new=()
+for tool in "${tools[@]}"; do
+  [[ $tool != -* ]] || die "unknown option '$tool' (name tools, such as node@24)"
+  # node@24 is node; in npm:@scope/name the @ belongs to the name.
+  name=$tool
+  [[ ! $tool =~ ^(.*[^:])@[^/]*$ ]] || name=${BASH_REMATCH[1]}
+  # mise resolves aliases here, so nodejs finds a pinned node.
+  if [[ -n $(mise ls --no-global "$name" </dev/null 2>/dev/null) ]]; then
+    echo "$name is already pinned here; keeping that version. To change it: mise use $tool"
+  else
+    new+=("$tool")
+  fi
+done
+
+# Only the project's tools: a bare `mise install` would add the global ones.
+missing=
+((${#pins[@]} == 0)) || mise install --dry-run-code "${pins[@]}" </dev/null >/dev/null 2>&1 || missing=1
+if [[ -z $missing ]] && ((${#new[@]} == 0)); then
+  echo "Nothing to do: every tool pinned here is installed."
+  exit 0
+fi
+
+echo "Nothing has changed yet. This is what would happen:"
+[[ -z $missing ]] || mise install --dry-run "${pins[@]}" </dev/null
+((${#new[@]} == 0)) || mise use --dry-run "${new[@]}" </dev/null
+read -r -p "Go ahead? [y/N] " answer || answer=
+[[ ${answer,,} == y || ${answer,,} == yes ]] || die "nothing changed"
+
+[[ -z $missing ]] || mise install "${pins[@]}"
+((${#new[@]} == 0)) || mise use "${new[@]}"
+echo "Done. A shell with mise activated (Subarchy's default) has these tools inside this project."

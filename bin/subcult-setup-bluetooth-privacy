@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # subcult:summary=Turn Bluetooth LE device privacy on or off, for controllers that forget their pairing
 # subcult:args=on | off
+# subcult:values=on | off
 # subcult:examples=subcult setup bluetooth privacy on | subcult setup bluetooth privacy off
 # subcult:requires-sudo=true
 #

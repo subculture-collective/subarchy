@@ -1,0 +1,17 @@
+# remove from airootfs!
+# Files that packages generate while the image is built, so every build would
+# differ (#381). All but ldconfig's cache identify one machine: every image
+# carried the same keys and names, and hostnqn the builder's hardware UUID.
+# iscsi-init.service writes the initiator name on the machine that needs it.
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = Removing files generated for the build machine...
+When = PostTransaction
+Depends = coreutils
+Exec = /usr/bin/rm -f -- /etc/brlapi.key /etc/iscsi/initiatorname.iscsi /etc/nvme/hostid /etc/nvme/hostnqn /var/cache/ldconfig/aux-cache

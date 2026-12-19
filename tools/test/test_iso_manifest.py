@@ -186,6 +186,20 @@ class Manifest(unittest.TestCase):
         pacman.write_text(pacman.read_text().replace("""printf 'extra database' >"$db/sync/extra.db" ;;""", ";;"))
         self.assert_no_manifest("extra.db")
 
+    def test_the_files_on_the_iso_are_dated_by_the_commit(self):
+        staged = self.work / "iso files"
+        (staged / "EFI").mkdir(parents=True)
+        (staged / "EFI/BOOTx64.EFI").write_text("efi")
+        xorriso = self.work / "bin/xorriso"
+        xorriso.write_text("#!/usr/bin/env bash\nprintf '%s\\n' \"$@\"\n")
+        xorriso.chmod(0o755)
+        result = subprocess.run(
+            ["bash", "-euc", '. "$1"; xorriso -as mkisofs "$2/"', "_", ROOT / "iso/profile/profiledef.sh", staged],
+            env=dict(self.env, SOURCE_DATE_EPOCH=str(EPOCH)), text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), ["-as", "mkisofs", f"{staged}/"])
+        self.assertEqual({path.stat().st_mtime for path in (staged, *staged.rglob("*"))}, {EPOCH})
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -21,3 +21,11 @@ file_permissions=(
   ["/usr/local/bin/livecd-sound"]="0:0:755"
   ["/usr/local/lib/subarchy-install/subarchy-install"]="0:0:755"
 )
+
+# mkarchiso sources this file, so its call to xorriso comes here. The files it
+# staged for the ISO still have the build's times, and xorriso copies them
+# (#381). The staging directory is the last argument.
+xorriso() {
+  find "${!#}" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
+  command xorriso "$@"
+}

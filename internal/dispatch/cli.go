@@ -41,6 +41,11 @@ func (a *App) Run(args []string) int {
 		return 0
 	case "commands":
 		return a.commands(args[1:])
+	case "complete": // for the shell completions
+		for _, v := range a.Registry.Complete(args[1:]) {
+			fmt.Fprintln(a.Stdout, v)
+		}
+		return 0
 	}
 
 	if cmd, rest, ok := a.Registry.Resolve(args); ok {

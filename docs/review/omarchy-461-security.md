@@ -4,7 +4,7 @@ type: review
 status: active
 review: done
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-19
 tags: [review, security, omarchy]
 ---
 
@@ -82,6 +82,22 @@ with actionable diagnostics and no weakened trust or deletion. Add tests
 first. Only if contention reproduces, wait for the job with a timeout before
 package refresh. No persistent timer change or keyring migration. Roll
 back the updater package independently.
+
+Result, 2026-12-19 (#380), with pacman 7.1.0 and GnuPG 2.4.9 in a disposable
+Arch container on Kvant:
+
+- A lock left under another host name does not stop pacman's signature
+  checks, but `pacman-key --populate`, which keyring packages run when they
+  install, waits for it without limit.
+- Starting gpg while another gpg rewrites `pubring.gpg` left a stray
+  `pubring.kbx` within a second of repeated tries. pacman then called a
+  correctly signed package corrupted. Removing the file did not restore
+  trust; a new keyring from `pacman-key --init` and `--populate` did.
+- `subcult update` now checks for both before pacman starts
+  (`internal/update/keyring.go`, [[0026-update-model]]). An invalid package or
+  database signature is still rejected by pacman, with the keyring unchanged.
+
+The fresh ISO and an installed target were not tested separately.
 
 ## Authentication, sleep and storage
 

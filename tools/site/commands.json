@@ -722,6 +722,18 @@
    "dangerous": false
   },
   {
+   "route": "subcult setup toolchain",
+   "group": "setup",
+   "args": "[<tool>[@<version>]...]",
+   "summary": "Set up this project's tools with mise, showing what it would install first",
+   "examples": [
+    "subcult setup toolchain",
+    "subcult setup toolchain node@24 python@3.13"
+   ],
+   "requires_sudo": false,
+   "dangerous": false
+  },
+  {
    "route": "subcult shell set",
    "group": "shell",
    "args": "",

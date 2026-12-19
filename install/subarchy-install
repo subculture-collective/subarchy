@@ -500,7 +500,17 @@ pacstrap_packages() {
   pacstrap -C "$conf_file" -K "${cache[@]}" "$target" "${install_pkgs[@]}" && return
   # A download from the archive can fail here (a dropped network, a package
   # signed with a key newer than the image's keyring) after the disk was
-  # wiped. The image carries a complete set of its own, so use that.
+  # wiped. The image carries a complete set of its own, so use that. Without
+  # one, ask the same servers again: the archive resets connections at times,
+  # and the files already fetched stay in the cache.
+  if ((online && !fallback)); then
+    local try
+    for try in 2 3; do
+      echo "subarchy-install: installing from the network failed; attempt $try of 3" >&2
+      sleep "${retry_wait:-10}"
+      pacstrap -C "$conf_file" -K "${cache[@]}" "$target" "${install_pkgs[@]}" && return
+    done
+  fi
   ((online && fallback)) || return 1
   echo "subarchy-install: installing from the mirrors failed; trying again from the image's repository alone" >&2
   pacman_conf 0 >"$conf_file"

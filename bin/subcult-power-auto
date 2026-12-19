@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # subcult:summary=Set the power profile for the current power source
 # subcult:args=[--dry-run]
+# subcult:values=--dry-run
 # subcult:examples=subcult power auto | subcult power auto --dry-run
 #
 # ADR 0021: balanced on AC, power-saver on battery. Runs at boot and from a

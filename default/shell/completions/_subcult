@@ -2,8 +2,9 @@
 # zsh completion for Subarchy's command line (ADR 0041, ADR 0046). The
 # words come from the dispatcher's own inventory (`subcult commands`), so
 # they include the actions compiled commands declare (`subcult app
-# install`) as well as the subcult-<group>-<action> programs.
-local -a routes next
+# install`) as well as the subcult-<group>-<action> programs. Argument
+# values come from `subcult complete`, which reads command metadata.
+local -a routes next values
 local prefix=subcult route rest
 local -i i
 # One inventory per shell session: reading it starts every compiled command.
@@ -17,8 +18,13 @@ for route in $_subcult_routes; do
   next+=(${rest%% *})
 done
 (( CURRENT == 2 )) && next+=(commands help)
+# (Q) takes the quotes off the typed words without expanding anything;
+# compadd quotes what it inserts.
+if (( CURRENT > 2 )); then
+  values=(${(f)"$(command subcult complete "${(@Q)words[2,CURRENT-1]}" 2>/dev/null)"})
+fi
 if (( $#next )); then
-  compadd -- ${(u)next}
+  compadd -- ${(u)next} $values
 else
-  _files
+  compadd -a values || _files
 fi

@@ -20,9 +20,11 @@ import (
 
 var routes = []dispatch.Described{
 	{Words: []string{"thermal", "zones"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--json"}},
 		Summary: "List the thermal zones and their trip points", Args: "[--json]",
 		Examples: []string{"subcult thermal zones"}}},
 	{Words: []string{"thermal", "watch"}, Metadata: dispatch.Metadata{
+		Values:   map[string][]string{"": {"--timeout"}, "--timeout": nil},
 		Summary:  "Print a JSON line for every trip point crossed, from the kernel's events",
 		Args:     "[--timeout <duration>]",
 		Examples: []string{"subcult thermal watch", "subcult thermal watch --timeout 30s"}}},

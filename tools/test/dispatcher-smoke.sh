@@ -33,6 +33,14 @@ code=$?
 set -e
 [[ $code -eq 127 ]] || fail "unknown command exit $code"
 
+# Completion lists a script's declared values without running it.
+# shellcheck disable=SC2016  # the values are literal
+printf '#!/usr/bin/env bash\n# subcult:values=two words | $(touch %s/ran)\ntouch "%s/ran"\n' "$dir" "$dir" >"$dir/subcult-fixture"
+chmod +x "$dir/subcult-fixture"
+out=$("$bin" complete fixture)
+# shellcheck disable=SC2016
+[[ $out == "two words"$'\n''$(touch '"$dir/ran)" && ! -e $dir/ran ]] || fail "complete: $out"
+
 # A compiled command next to the dispatcher describes its routes itself.
 app="$(dirname "$bin")/subcult-app"
 if [[ -x $app ]]; then
@@ -57,6 +65,13 @@ if [[ -x $themecmd ]]; then
   cp "$themecmd" "$dir/"
   out=$(HOME="$dir" XDG_CONFIG_HOME="$dir/config" SUBCULT_PATH="$(git rev-parse --show-toplevel)" "$bin" theme apply-system --dry-run)
   [[ $out == *"base=#100b19"* && $out == *"would run as root:"* ]] || fail "subcult theme apply-system: $out"
+fi
+
+channelcmd="$(dirname "$bin")/subcult-channel"
+if [[ -x $channelcmd ]]; then
+  cp "$channelcmd" "$dir/"
+  out=$("$bin" complete channel set)
+  [[ $out == $'stable\nedge' ]] || fail "compiled command values: $out"
 fi
 
 echo "smoke: ok"

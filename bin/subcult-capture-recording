@@ -3,6 +3,7 @@
 # /usr/share/licenses/subarchy/Omarchy-MIT.txt.
 # subcult:summary=Start or stop a screen recording to the Videos folder
 # subcult:args=[--audio]
+# subcult:values=--audio
 # subcult:examples=subcult capture recording | subcult capture recording --audio
 # subcult:silent=true
 #

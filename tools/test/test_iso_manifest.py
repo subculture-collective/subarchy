@@ -20,10 +20,19 @@ STUBS = {
     "sudo": 'exec env -i PATH="$PATH" "$@"',
     "go": "true",
     "makepkg": '''echo "$SOURCE_DATE_EPOCH" >"$W/epoch-makepkg"
+echo "$BUILDDIR" >>"$W/builddirs"
 printf core >"$PKGDEST/subarchy-0.0.0-1-x86_64.pkg.tar.zst"''',
+    # Like the real one, it dates the entries by the clock; here by chance, so
+    # that two quick builds differ.
     "repo-add": '''shift
-printf 'subarchy database' >"${1%.tar.gz}"
-: >"${1%.db.tar.gz}.files"''',
+tree=$(mktemp -d -p "$W")
+mkdir "$tree/subarchy-0.0.0-1"
+echo database >"$tree/subarchy-0.0.0-1/desc"
+touch -d "@$((1500000000 + RANDOM))" "$tree/subarchy-0.0.0-1/desc"
+for kind in db files; do
+  tar -C "$tree" -czf "${1%.db.tar.gz}.$kind.tar.gz" subarchy-0.0.0-1
+  ln -sf "subarchy.$kind.tar.gz" "${1%.db.tar.gz}.$kind"
+done''',
     "pacman-conf": 'echo "$W/cache"',
     "pacman": '''case " $* " in
   *" -T "*) ;;
@@ -109,8 +118,8 @@ class Manifest(unittest.TestCase):
             "source_date_epoch": EPOCH,
             "arch_snapshot": "2026/11/15",
             "builder_packages": {"archiso": "92-1", "squashfs-tools": "4.7-1"},
-            "repository_databases": {name: digest(f"{name[:-3]} database".encode())
-                                     for name in ("core.db", "extra.db", "subarchy.db")},
+            "repository_databases": {"core.db": digest(b"core database"), "extra.db": digest(b"extra database"),
+                                     "subarchy.db": digest((self.src / "build/repo/subarchy.db").read_bytes())},
             "live_packages": {name: digest(data) for name, data in CACHED.items()},
         }
         carried = {"linux-zen-7.0-1-x86_64.pkg.tar.zst": digest(b"zen"),
@@ -123,6 +132,18 @@ class Manifest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.work / "epoch-makepkg").read_text(), f"{EPOCH}\n")
         self.assertEqual((self.work / "epoch-mkarchiso").read_text(), f"{EPOCH}\n" * 2)
+
+    def test_two_builds_share_the_build_path_and_the_repository_databases(self):
+        databases = []
+        for _ in range(2):
+            result = self.build("net")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            databases.append([(self.src / "build/repo" / name).read_bytes()
+                              for name in ("subarchy.db", "subarchy.files")])
+        self.assertEqual(*databases)
+        # makepkg records its build directory in the package's .BUILDINFO.
+        self.assertEqual((self.work / "builddirs").read_text(), f"{self.work}/mkarchiso-makepkg\n" * 2)
+        self.assertFalse((self.work / "mkarchiso-makepkg").exists())
 
     def test_local_changes_are_named(self):
         (self.src / "packaging/subarchy/PKGBUILD").write_text("pkgname=subarchy\npkgrel=9\n")

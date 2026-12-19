@@ -51,12 +51,32 @@ arch_server="https://archive.archlinux.org/repos/$snapshot/\$repo/os/\$arch"
 
 ((package_only)) || command -v mkarchiso >/dev/null || { echo "build.sh: mkarchiso not found (pacman -S archiso)" >&2; exit 1; }
 
+# Adds every package in build/repo to its databases, then rewrites the two:
+# repo-add dates their entries by the clock, and two builds must give the
+# same subarchy.db (#381).
+index_repo() {
+  local kind tree="$root/build/repo-db"
+  repo-add --quiet "$repo/subarchy.db.tar.gz" "$repo"/*.pkg.tar.zst >/dev/null
+  for kind in db files; do
+    rm -rf -- "$tree"
+    mkdir -- "$tree"
+    tar -C "$tree" -xf "$repo/subarchy.$kind.tar.gz"
+    (cd "$tree" && tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
+      --mode=u=rwX,go=rX -c -- *) | gzip -n >"$tree.tar.gz"
+    mv -- "$tree.tar.gz" "$repo/subarchy.$kind.tar.gz"
+  done
+  rm -rf -- "$tree"
+}
+
 echo ">> building the subarchy package"
 mkdir -p "$repo"
 # makepkg's build directory must sit outside the checkout: the package's
 # check() runs `go test ./...`, which would walk into makepkg's pkg/ tree.
-mkbuild=$(mktemp -d)
-cleanup() { rm -r -- "$mkbuild"; }
+# The same path every time: the package's .BUILDINFO records it (#381).
+mkbuild=$work-makepkg
+cleanup() { rm -rf -- "$mkbuild"; }
+cleanup
+mkdir -p -- "$mkbuild"
 trap cleanup EXIT
 # An earlier build left in a reused build directory must not win: pkgrel is
 # the commit count, which can go down (a branch squashed into main), and
@@ -72,7 +92,7 @@ pacman -T go >/dev/null 2>&1 || nodeps=(--nodeps)
 # Every package in the repository joins the database: the vendored rebuilds
 # (packaging/aur/build.sh) land here too, and pacstrap in the installer sees
 # only what the database lists, not what sits beside it.
-repo-add --quiet "$repo/subarchy.db.tar.gz" "$repo"/*.pkg.tar.zst >/dev/null
+index_repo
 # A package Subarchy builds itself that the install lists or the hardware
 # catalog name must be in the repository now; otherwise the installer fails
 # late, inside the VM, and the offline set cannot resolve it.
@@ -164,7 +184,7 @@ EOF
     exit 1
   fi
   sudo chown -R "$(id -u):$(id -g)" "$repo" "$offline_db"
-  repo-add --quiet "$repo/subarchy.db.tar.gz" "$repo"/*.pkg.tar.zst >/dev/null
+  index_repo
   # [subarchy] comes first above, so a linux-zen left in build/repo by an
   # earlier build would win over the snapshot's, and the image would install
   # another kernel than the one it boots.

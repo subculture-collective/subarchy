@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"git.subcult.tv/subculture-collective/subarchy/internal/update"
 )
@@ -16,6 +17,10 @@ type BuildOptions struct {
 	Src, Out   string // shape folder (SVGs and shapes.tsv); theme folder
 	Fill, Line string // #RRGGBB
 }
+
+// sourceTime dates the files hyprcursor-util packs. Each .hlc is a zip that
+// keeps their times, so the build's own would make every build differ (#381).
+var sourceTime = time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
 
 // Build renders every shape with rsvg-convert, writes Xcursor files with
 // xcursorgen (aliases as symlinks), compiles a hyprcursor theme with
@@ -113,15 +118,21 @@ func buildShape(ctx context.Context, r update.Runner, o BuildOptions, s Shape, w
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(dir, s.Name+".svg"), svg, 0o644); err != nil {
-		return err
-	}
 	meta := fmt.Sprintf("resize_algorithm = bilinear\nhotspot_x = %.4f\nhotspot_y = %.4f\nnominal_size = 1.0\ndefine_size = 0, %s.svg\n",
 		float64(s.HotX)/32, float64(s.HotY)/32, s.Name)
 	if len(s.Aliases) > 0 {
 		meta += "define_override = " + strings.Join(s.Aliases, ";") + "\n"
 	}
-	return os.WriteFile(filepath.Join(dir, "meta.hl"), []byte(meta), 0o644)
+	for name, data := range map[string][]byte{s.Name + ".svg": svg, "meta.hl": []byte(meta)} {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, data, 0o644); err != nil {
+			return err
+		}
+		if err := os.Chtimes(path, sourceTime, sourceTime); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // swap replaces dst with src: the old theme moves aside to old (inside the

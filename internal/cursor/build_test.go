@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"git.subcult.tv/subculture-collective/subarchy/internal/cursor/cursortest"
 )
@@ -33,6 +34,40 @@ func TestBuildRoundsXcursorHotspots(t *testing.T) {
 	for _, want := range []string{"24 10 2 ", "32 13 3 ", "48 20 5 "} {
 		if !strings.Contains(tools.Configs["default"], want) {
 			t.Errorf("xcursorgen config lacks %q:\n%s", want, tools.Configs["default"])
+		}
+	}
+}
+
+// sourceTimes notes the times of the files hyprcursor-util packs: it copies
+// them into each .hlc, a zip archive.
+type sourceTimes struct {
+	cursortest.Tools
+	times map[string]time.Time
+}
+
+func (s *sourceTimes) Run(ctx context.Context, argv ...string) error {
+	if argv[0] == "hyprcursor-util" {
+		files, _ := filepath.Glob(filepath.Join(argv[2], "hyprcursors", "*", "*"))
+		for _, f := range files {
+			info, err := os.Stat(f)
+			if err != nil {
+				return err
+			}
+			s.times[filepath.Base(f)] = info.ModTime()
+		}
+	}
+	return s.Tools.Run(ctx, argv...)
+}
+
+func TestHyprcursorSourcesCarryNoBuildTime(t *testing.T) {
+	tools := &sourceTimes{times: map[string]time.Time{}}
+	o := BuildOptions{Src: shapeDir(t), Out: filepath.Join(t.TempDir(), ThemeName), Fill: "#A78BFA", Line: "#06040A"}
+	if err := Build(context.Background(), tools, o); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"default.svg", "meta.hl"} {
+		if got := tools.times[name]; !got.Equal(sourceTime) {
+			t.Errorf("%s is dated %v, want %v", name, got, sourceTime)
 		}
 	}
 }

@@ -65,6 +65,19 @@ class RenderTest(unittest.TestCase):
         with gzip.open(directory / "probe.tm.gz", "wb") as f:
             f.write(("0 %d\n0.2 0\n" % len(data)).encode())
 
+    def test_two_renders_are_identical(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            self.probe(work)
+            (work / "palette.json").write_text("{}")
+            loops = []
+            for name in ("one", "two"):
+                subprocess.run([sys.executable, str(ROOT / "bin/subcult-screensaver-render"), "--captures", tmp,
+                                "--out", str(work / name), "--palette", str(work / "palette.json"),
+                                "--size", "192x54", "--fps", "2"], check=True, capture_output=True)
+                loops.append((work / name / "probe.webm").read_bytes())
+            self.assertEqual(*loops)
+
     def test_art_is_centred(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)

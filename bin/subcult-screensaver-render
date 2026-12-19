@@ -121,6 +121,8 @@ def render(name, log, timing, out, palette, size, fps, font):
     with tempfile.TemporaryDirectory(prefix=".render-", dir=out) as work:
         command = ["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pixel_format", "rgb24",
                    "-video_size", "%dx%d" % size, "-framerate", str(fps), "-i", "-", "-an",
+                   # No random segment IDs: the same art gives the same file (#381).
+                   "-fflags", "+bitexact",
                    "-c:v", "libvpx-vp9", "-threads", "2", "-b:v", "0", "-crf", "34", "-pix_fmt", "yuv420p",
                    os.path.join(work, name + ".webm")]
         encoder = subprocess.Popen(command, stdin=subprocess.PIPE)

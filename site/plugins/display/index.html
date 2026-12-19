@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Display · Subarchy plugins</title>
-<meta name="description" content="Display, a Subarchy bar plugin: Names the monitor each bar is on.">
+<meta name="description" content="Display, a Subarchy bar plugin: Names the monitor each bar is on, and arranges the monitors.">
 <link rel="canonical" href="https://subarchy.subcult.tv/plugins/display/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Display · Subarchy plugins">
-<meta property="og:description" content="Display, a Subarchy bar plugin: Names the monitor each bar is on.">
+<meta property="og:description" content="Display, a Subarchy bar plugin: Names the monitor each bar is on, and arranges the monitors.">
 <meta property="og:url" content="https://subarchy.subcult.tv/plugins/display/">
 <meta property="og:image" content="https://subarchy.subcult.tv/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -36,11 +36,12 @@
 </div></header>
 <main id="main" class="wrap plugin">
 <p class="crumbs"><a href="/plugins/">Plugins</a> / Display</p>
-<div class="phero"><h1>Display</h1><p class="lede">Names the monitor each bar is on.</p></div>
+<div class="phero"><h1>Display</h1><p class="lede">Names the monitor each bar is on, and arranges the monitors.</p></div>
 <div class="pcols">
 <div class="pmain">
 <span class="pshot" aria-hidden="true"><span class="pmark">Di</span><span class="pstrip"><span class="z"><i></i><i></i><i></i></span><span class="z"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="z"><i></i><i></i><i></i><i></i><i class="me"></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span></span>
 <p>A monitor mark whose tooltip names the output, so you can tell bars apart with several screens. It also shows on minimal bars.</p>
+<p>Click it to arrange the monitors: drag them, or move them with the arrow keys, then preview. The old arrangement comes back after 15 seconds unless you choose Keep, which saves the new one for these monitors.</p>
 <h2 id="turn-on">In the bar</h2>
 <p>It is in the bar from the start, in the <strong>right</strong> section, and on minimal bars. To move or remove it, click the SUBCULT mark at the left of the bar, open <strong>Bar layout</strong> in Settings, edit the list and apply.</p>
 <h2 id="settings">Settings</h2>
@@ -54,10 +55,11 @@
   &quot;name&quot;: &quot;Display&quot;,
   &quot;version&quot;: &quot;1.0.0&quot;,
   &quot;api&quot;: 0,
-  &quot;kind&quot;: &quot;bar-widget&quot;
+  &quot;kind&quot;: &quot;bar-widget&quot;,
+  &quot;panel&quot;: true
 }</pre>
 </div>
-<aside class="pfacts" aria-label="About this plugin"><dl><dt>Id</dt><dd><code>subcult.display</code></dd><dt>Version</dt><dd>1.0.0</dd><dt>Plugin API</dt><dd>0</dd><dt>Kind</dt><dd>bar-widget</dd><dt>Category</dt><dd>System</dd><dt>Default</dt><dd>in the bar, right</dd><dt>Panel</dt><dd>no</dd><dt>Timers</dt><dd>none</dd><dt>Network</dt><dd>none</dd><dt>Source</dt><dd><a href="https://github.com/subculture-collective/subarchy/tree/main/shell/widgets/display" target="_blank" rel="noopener">shell/widgets/display<span class="sr"> (opens in a new tab)</span></a></dd></dl></aside>
+<aside class="pfacts" aria-label="About this plugin"><dl><dt>Id</dt><dd><code>subcult.display</code></dd><dt>Version</dt><dd>1.0.0</dd><dt>Plugin API</dt><dd>0</dd><dt>Kind</dt><dd>bar-widget</dd><dt>Category</dt><dd>System</dd><dt>Default</dt><dd>in the bar, right</dd><dt>Panel</dt><dd>yes</dd><dt>Timers</dt><dd>none</dd><dt>Network</dt><dd>none</dd><dt>Source</dt><dd><a href="https://github.com/subculture-collective/subarchy/tree/main/shell/widgets/display" target="_blank" rel="noopener">shell/widgets/display<span class="sr"> (opens in a new tab)</span></a></dd></dl></aside>
 </div>
 <nav class="pager" aria-label="Previous and next plugin"><a class="prev" href="/plugins/clock/" rel="prev"><span>Previous</span>Clock</a><a class="next" href="/plugins/downloads/" rel="next"><span>Next</span>Downloads</a></nav>
 </main>

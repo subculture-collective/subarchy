@@ -37,6 +37,7 @@ type Monitor struct {
 	Transform   int     `json:"transform"`
 	Disabled    bool    `json:"disabled"`
 	Focused     bool    `json:"focused"`
+	MirrorOf    string  `json:"mirrorOf"` // "none" or the mirrored monitor's id
 }
 
 // Internal reports a laptop panel.
@@ -241,6 +242,39 @@ type Step struct {
 // entries, then connector-name order. A profile monitor that is
 // not connected is skipped and named in the returned list.
 func Plan(p Profile, monitors []Monitor) ([]Step, []string) {
+	picked := match(p, monitors)
+	var steps []Step
+	var missing []string
+	var moves []Step
+	for i, pm := range p.Monitors {
+		if picked[i] == nil {
+			missing = append(missing, pm.Description)
+			continue
+		}
+		m := *picked[i]
+		steps = append(steps, Step{"eval", rule(m.Name, pm)})
+		if pm.Disabled {
+			continue
+		}
+		for _, w := range pm.Workspaces {
+			moves = append(moves, Step{"dispatch", fmt.Sprintf(`hl.dsp.workspace.move({ workspace = "%d", monitor = %s })`, w, luaString(m.Name))})
+		}
+	}
+	return append(steps, moves...), missing
+}
+
+// rule is the Lua monitor rule that puts pm's layout on an output.
+func rule(output string, pm ProfileMonitor) string {
+	if pm.Disabled {
+		return fmt.Sprintf(`hl.monitor({ output = %s, disabled = true })`, luaString(output))
+	}
+	return fmt.Sprintf(`hl.monitor({ output = %s, disabled = false, mode = %s, position = %s, scale = %s, transform = %d, mirror = "" })`,
+		luaString(output), luaString(pm.Mode), luaString(pm.Position), strconv.FormatFloat(pm.Scale, 'f', -1, 64), pm.Transform)
+}
+
+// match finds the connected monitor of each of the profile's monitors, nil
+// for one that is not connected.
+func match(p Profile, monitors []Monitor) []*Monitor {
 	byDesc := map[string][]Monitor{}
 	for _, m := range monitors {
 		byDesc[m.Description] = append(byDesc[m.Description], m)
@@ -296,26 +330,7 @@ func Plan(p Profile, monitors []Monitor) ([]Step, []string) {
 			}
 		}
 	}
-	var steps []Step
-	var missing []string
-	var moves []Step
-	for i, pm := range p.Monitors {
-		if picked[i] == nil {
-			missing = append(missing, pm.Description)
-			continue
-		}
-		m := *picked[i]
-		if pm.Disabled {
-			steps = append(steps, Step{"eval", fmt.Sprintf(`hl.monitor({ output = %s, disabled = true })`, luaString(m.Name))})
-			continue
-		}
-		steps = append(steps, Step{"eval", fmt.Sprintf(`hl.monitor({ output = %s, disabled = false, mode = %s, position = %s, scale = %s, transform = %d, mirror = "" })`,
-			luaString(m.Name), luaString(pm.Mode), luaString(pm.Position), strconv.FormatFloat(pm.Scale, 'f', -1, 64), pm.Transform)})
-		for _, w := range pm.Workspaces {
-			moves = append(moves, Step{"dispatch", fmt.Sprintf(`hl.dsp.workspace.move({ workspace = "%d", monitor = %s })`, w, luaString(m.Name))})
-		}
-	}
-	return append(steps, moves...), missing
+	return picked
 }
 
 // luaString quotes a value for Lua; names and descriptions come from

@@ -61,8 +61,8 @@
   },
   "display": {
    "category": "system",
-   "summary": "Names the monitor each bar is on.",
-   "about": ["A monitor mark whose tooltip names the output, so you can tell bars apart with several screens. It also shows on minimal bars."],
+   "summary": "Names the monitor each bar is on, and arranges the monitors.",
+   "about": ["A monitor mark whose tooltip names the output, so you can tell bars apart with several screens. It also shows on minimal bars.", "Click it to arrange the monitors: drag them, or move them with the arrow keys, then preview. The old arrangement comes back after 15 seconds unless you choose Keep, which saves the new one for these monitors."],
    "settings": {}
   },
   "downloads": {

@@ -47,7 +47,7 @@ func harness(t *testing.T) (*app, *fakeHypr, *bytes.Buffer, *bytes.Buffer) {
 	t.Helper()
 	h := &fakeHypr{monitors: dockJSON}
 	out, errOut := &bytes.Buffer{}, &bytes.Buffer{}
-	a := &app{stdout: out, stderr: errOut, store: filepath.Join(t.TempDir(), "profiles.json"), hypr: h, sleep: func(time.Duration) {}}
+	a := &app{stdout: out, stderr: errOut, store: filepath.Join(t.TempDir(), "profiles.json"), lockFile: filepath.Join(t.TempDir(), "preview.lock"), hypr: h, sleep: func(time.Duration) {}}
 	return a, h, out, errOut
 }
 

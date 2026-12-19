@@ -53,6 +53,14 @@ service applies at session startup and on hotplug. Other outputs keep
 their active scale and position. Review saved layouts with
 `subcult display profile list`.
 
+Clicking the display widget opens a panel that arranges the displays (#395):
+drag them, or move them with the arrow keys. Preview applies the positions;
+Keep saves them in the matching layout (or an `arranged-N` one). Without
+Keep, the old arrangement comes back after 15 seconds, or at once when the
+panel or shell closes, a display comes or goes, or another display command
+runs. Mode, scale and rotation stay as they are. `subcult display preview`
+does this in a session of its own, so it does not depend on the shell.
+
 With an active external display, closing the lid disables the laptop
 panel and caches its mode, scale, position and workspaces for the session.
 Opening the lid, or removing the last external display, restores that

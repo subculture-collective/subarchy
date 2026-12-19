@@ -881,7 +881,7 @@ done
 # The network, Bluetooth and HT3 panels open without NetworkManager or
 # BlueZ (nothing to list, nothing scans, no HT3 helper) and close like any
 # panel.
-for w in network bluetooth ht3; do
+for w in network bluetooth ht3 display; do
   HOME=$home1 quickshell ipc -p "$shell" call subcult.shell panel "subcult.$w" >/dev/null
   sleep 1
   st=$(status "$home1")

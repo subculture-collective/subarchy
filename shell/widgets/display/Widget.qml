@@ -5,7 +5,7 @@ import "Model.js" as Model
 import "../../Commons/Glyphs.js" as Glyphs
 
 // A monitor glyph naming this output; shown on Minimal bars too, as on
-// sputnik.
+// sputnik. A click opens the arrangement panel.
 BarWidget {
   id: root
 
@@ -17,5 +17,6 @@ BarWidget {
     glyph: Glyphs.display
     color: Theme.subtext
     tooltip: Model.tooltip(root.screen)
+    onClicked: root.openPanel()
   }
 }

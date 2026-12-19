@@ -12,17 +12,20 @@ import (
 )
 
 func (a *app) scale(value string) int {
+	lock, err := a.endPreview()
+	if err != nil {
+		return a.fail(err)
+	}
+	defer lock.Close()
 	ms, ws, err := a.live()
 	if err != nil {
 		return a.fail(err)
 	}
-	store, err := display.Load(a.store)
-	if err != nil {
-		return a.fail(err)
-	}
-	lid, err := display.Load(a.lidFile)
-	if err != nil {
-		return a.fail(err)
+	// A layout that could not be saved is not changed either.
+	for _, path := range []string{a.store, a.lidFile} {
+		if _, err := display.Load(path); err != nil {
+			return a.fail(err)
+		}
 	}
 	for i, m := range ms {
 		if !m.Focused || m.Disabled {
@@ -47,57 +50,8 @@ func (a *app) scale(value string) int {
 		if code := a.apply(p, ms, false); code != 0 {
 			return code
 		}
-		profile, ok := store.Match(ms)
-		if !ok {
-			// A new monitor set gets its own profile; do not replace a layout
-			// saved for another dock or force the user to name one per keypress.
-			for n := 1; ; n++ {
-				profile.Name = fmt.Sprintf("scaled-%d", n)
-				exists := false
-				for _, saved := range store.Profiles {
-					exists = exists || saved.Name == profile.Name
-				}
-				if !exists {
-					break
-				}
-			}
-		}
 		ms[i].Scale = scale
-		profile = display.Capture(profile.Name, ms, ws)
-		// A closed lid is temporary. Saving an external scale must not
-		// turn it into a permanently disabled laptop panel in this profile.
-		restored := map[string]bool{}
-		panelWorkspaces := map[int]bool{}
-		for i, m := range profile.Monitors {
-			if !m.Disabled {
-				continue
-			}
-			for _, snapshot := range lid.Profiles {
-				for _, panel := range snapshot.Monitors {
-					if panel.Description == m.Description {
-						profile.Monitors[i] = panel
-						restored[panel.Description] = true
-						for _, w := range panel.Workspaces {
-							panelWorkspaces[w] = true
-						}
-					}
-				}
-			}
-		}
-		for i, m := range profile.Monitors {
-			if restored[m.Description] {
-				continue
-			}
-			var keep []int
-			for _, w := range m.Workspaces {
-				if !panelWorkspaces[w] {
-					keep = append(keep, w)
-				}
-			}
-			profile.Monitors[i].Workspaces = keep
-		}
-		store.Upsert(profile)
-		if err := display.Save(a.store, store); err != nil {
+		if _, err := a.remember("scaled", ms, ws); err != nil {
 			return a.fail(fmt.Errorf("scale changed but could not save layout: %w", err))
 		}
 		return 0
@@ -105,9 +59,77 @@ func (a *app) scale(value string) int {
 	return a.fail(fmt.Errorf("no focused display"))
 }
 
+// remember saves the layout in the profile for these monitors, or in a new
+// one named after the prefix, and returns its name.
+func (a *app) remember(prefix string, ms []display.Monitor, ws []display.Workspace) (string, error) {
+	store, err := display.Load(a.store)
+	if err != nil {
+		return "", err
+	}
+	lid, err := display.Load(a.lidFile)
+	if err != nil {
+		return "", err
+	}
+	profile, ok := store.Match(ms)
+	if !ok {
+		// A new monitor set gets its own profile; do not replace a layout
+		// saved for another dock or force the user to name one per keypress.
+		for n := 1; ; n++ {
+			profile.Name = fmt.Sprintf("%s-%d", prefix, n)
+			exists := false
+			for _, saved := range store.Profiles {
+				exists = exists || saved.Name == profile.Name
+			}
+			if !exists {
+				break
+			}
+		}
+	}
+	profile = display.Capture(profile.Name, ms, ws)
+	// A closed lid is temporary. Saving an external layout must not
+	// turn it into a permanently disabled laptop panel in this profile.
+	restored := map[string]bool{}
+	panelWorkspaces := map[int]bool{}
+	for i, m := range profile.Monitors {
+		if !m.Disabled {
+			continue
+		}
+		for _, snapshot := range lid.Profiles {
+			for _, panel := range snapshot.Monitors {
+				if panel.Description == m.Description {
+					profile.Monitors[i] = panel
+					restored[panel.Description] = true
+					for _, w := range panel.Workspaces {
+						panelWorkspaces[w] = true
+					}
+				}
+			}
+		}
+	}
+	for i, m := range profile.Monitors {
+		if restored[m.Description] {
+			continue
+		}
+		var keep []int
+		for _, w := range m.Workspaces {
+			if !panelWorkspaces[w] {
+				keep = append(keep, w)
+			}
+		}
+		profile.Monitors[i].Workspaces = keep
+	}
+	store.Upsert(profile)
+	return profile.Name, display.Save(a.store, store)
+}
+
 // lid saves only panels it disables. The snapshot survives separate keybind
 // invocations within this session, without changing the user's profiles.
 func (a *app) lid(closed bool) int {
+	lock, err := a.endPreview()
+	if err != nil {
+		return a.fail(err)
+	}
+	defer lock.Close()
 	ms, ws, err := a.live()
 	if err != nil {
 		return a.fail(err)

@@ -5,7 +5,8 @@
 // <name>` puts that layout back through Hyprland's Lua (`hyprctl eval` for
 // monitor rules, `hyprctl dispatch` for workspace moves); `display watch`
 // listens to Hyprland's monitor events and applies the profile for the
-// connected set after a debounce. Profiles live in
+// connected set after a debounce; `display preview` shows an arrangement and
+// takes it back unless it is confirmed. Profiles live in
 // ~/.config/subcult/display/profiles.json.
 package main
 
@@ -45,6 +46,10 @@ var routes = []dispatch.Described{
 	{Words: []string{"display", "profile", "remove"}, Metadata: dispatch.Metadata{
 		Summary: "Forget a saved layout", Args: "<name>",
 		Examples: []string{"subcult display profile remove home-dock"}}},
+	{Words: []string{"display", "layout"}, Metadata: dispatch.Metadata{
+		Summary: "Print the connected displays as a profile, for the display panel", Hidden: true}},
+	{Words: []string{"display", "preview"}, Metadata: dispatch.Metadata{
+		Summary: "Try the arrangement on stdin, and restore the old one unless it is confirmed (the display panel runs this)", Hidden: true}},
 	{Words: []string{"display", "watch"}, Metadata: dispatch.Metadata{
 		Summary: "Apply the matching layout whenever monitors come or go (the session service runs this)", Hidden: true}},
 }
@@ -83,14 +88,24 @@ func hyprctl(args ...string) error {
 }
 
 type app struct {
+	stdin          io.Reader
 	stdout, stderr io.Writer
 	store          string
 	lidFile        string
+	lockFile       string // held by a running preview
 	lidClosed      func() (bool, error)
 	hypr           Hypr
-	// events feeds "monitoradded>>…" lines to watch; nil means Hyprland's socket.
+	// events feeds "monitoradded>>…" lines to watch and preview; nil means Hyprland's socket.
 	events func() (io.ReadCloser, error)
 	sleep  func(time.Duration)
+	after  func(time.Duration) <-chan time.Time
+}
+
+func (a *app) openEvents() (io.ReadCloser, error) {
+	if a.events != nil {
+		return a.events()
+	}
+	return hyprlandEvents()
 }
 
 func (a *app) live() ([]display.Monitor, []display.Workspace, error) {
@@ -140,6 +155,10 @@ func (a *app) run(args []string) int {
 	switch {
 	case args[0] == "watch":
 		return a.watch(store)
+	case args[0] == "layout" && len(args) == 1:
+		return a.layout()
+	case args[0] == "preview" && len(args) == 1:
+		return a.preview()
 	case args[0] == "profile" && len(args) >= 2:
 		rest := args[2:]
 		dryRun := false
@@ -156,6 +175,11 @@ func (a *app) run(args []string) int {
 			if len(names) != 1 {
 				return a.usage()
 			}
+			lock, err := a.endPreview()
+			if err != nil {
+				return a.fail(err)
+			}
+			defer lock.Close()
 			ms, ws, err := a.live()
 			if err != nil {
 				return a.fail(err)
@@ -188,6 +212,13 @@ func (a *app) run(args []string) int {
 			}
 			return 0
 		case "apply":
+			if !dryRun {
+				lock, err := a.endPreview()
+				if err != nil {
+					return a.fail(err)
+				}
+				defer lock.Close()
+			}
 			ms, _, err := a.live()
 			if err != nil {
 				return a.fail(err)
@@ -258,11 +289,7 @@ func (a *app) apply(p display.Profile, ms []display.Monitor, dryRun bool) int {
 // polls: the goroutine blocks on Hyprland's event socket, and the only
 // timer is the debounce after an event.
 func (a *app) watch(store display.Store) int {
-	open := a.events
-	if open == nil {
-		open = hyprlandEvents
-	}
-	conn, err := open()
+	conn, err := a.openEvents()
 	if err != nil {
 		return a.fail(err)
 	}
@@ -375,7 +402,8 @@ func main() {
 			os.Exit(1)
 		}
 	}
-	a := &app{stdout: os.Stdout, stderr: os.Stderr, store: filepath.Join(config, "subcult", "display", "profiles.json"),
-		lidFile: filepath.Join(runtime, "subcult", "display-lid.json"), lidClosed: lidClosed, hypr: realHypr{}, sleep: time.Sleep}
+	a := &app{stdin: os.Stdin, stdout: os.Stdout, stderr: os.Stderr, store: filepath.Join(config, "subcult", "display", "profiles.json"),
+		lidFile: filepath.Join(runtime, "subcult", "display-lid.json"), lockFile: filepath.Join(runtime, "subcult", "display-preview.lock"),
+		lidClosed: lidClosed, hypr: realHypr{}, sleep: time.Sleep, after: time.After}
 	os.Exit(a.run(os.Args[1:]))
 }

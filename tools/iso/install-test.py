@@ -909,10 +909,12 @@ def boot(disk: Path, vars_file: Path, online_full: bool = False) -> bool:
             # `pacman -Qu` never prints that warning (it logs at debug level);
             # only an upgrade plan does. Sync a throwaway database against the
             # stable channel, so the system's own databases stay as they are.
+            # Let pacman's alpm download user traverse the temporary directory.
             "newer": serial.run(
-                f"d=$(mktemp -d); ln -s /var/lib/pacman/local \"$d/\";"
-                f" {sudo} pacman -Sy --dbpath \"$d\" --logfile /dev/null >/dev/null 2>&1 || echo 'error: sync failed';"
-                f" {sudo} pacman -Sup --dbpath \"$d\" --logfile /dev/null 2>&1; true",
+                f"d=$(mktemp -d) && chmod 711 \"$d\" && ln -s /var/lib/pacman/local \"$d/\""
+                f" && {sudo} pacman -Sy --dbpath \"$d\" --logfile /dev/null >/dev/null"
+                f" && {sudo} pacman -Sup --dbpath \"$d\" --logfile /dev/null 2>&1"
+                " || echo 'error: sync or upgrade plan failed'",
                 timeout=180,
             ) if online_full else "",
             "channel": serial.run(

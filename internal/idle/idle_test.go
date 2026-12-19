@@ -45,6 +45,20 @@ func TestRender(t *testing.T) {
 	}
 }
 
+// The battery history (#396) hangs on the same sleep hooks, and never holds
+// up the lock or the display.
+func TestSleepHooksRecordTheBattery(t *testing.T) {
+	out := Render(Defaults())
+	for _, want := range []string{
+		"before_sleep_cmd = subcult-battery sleep & loginctl lock-session\n",
+		`hl.dsp.dpms({ action = "on" })'; subcult-battery wake` + "\n",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q:\n%s", want, out)
+		}
+	}
+}
+
 func TestDPMSCommandsSetExplicitState(t *testing.T) {
 	// Lua DPMS reads action; an unrecognized field defaults to toggle.
 	// This must remain correct even with the idle display timer disabled:

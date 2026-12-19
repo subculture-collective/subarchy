@@ -65,6 +65,8 @@ ShellRoot {
       if (!panel) return
       switch (test.phase) {
       case 0:
+        // The panel's `subcult battery` is a process; wait for its answer.
+        if (!panel.report) return
         test.check(Config.bar.layout.right.length === 1 && Config.bar.layout.right[0] === "subcult.battery", "duplicate legacy widget")
         test.find(panel, "chargeDisplay_" + (test.combination < 3 ? "icon" : "icon-percentage")).picked()
         test.find(panel, "profileDisplay_" + test.choices[test.combination % 3]).picked()
@@ -83,6 +85,10 @@ ShellRoot {
         break
       }
       case 2: {
+        test.check(panel.health === "Health 94 %", "health: " + panel.health)
+        const rows = ["−4.3 %, 0.6 %/h", "+60 %, charger", "Unknown", "No wake recorded", "No change"]
+        rows.forEach((text, i) => test.check(test.find(panel, "sleep_" + i).text === text, "sleep " + i + ": " + test.find(panel, "sleep_" + i).text))
+        test.check(test.find(panel, "sleep_5") === null, "more than five sleeps listed")
         const controls = test.find(panel, "dellControls")
         test.check(controls.custom.start === 60 && controls.custom.stop === 80, "custom firmware values lost")
         test.check(test.find(controls, "customThresholds").visible, "custom controls hidden")
@@ -93,9 +99,19 @@ ShellRoot {
         cool.forceActiveFocus()
         keyboard.keyClick(Qt.Key_Space)
         test.check(widget.label === "Cool", "Dell profile selection not reflected")
-        test.capture(panel, "combined-dell.png", () => { test.phase = 3 })
+        test.capture(panel, "combined-dell.png", () => {
+          test.find(panel, "clearHistory").picked()
+          test.phase = 12
+        })
         break
       }
+      case 12:
+        if (panel.report.sleeps.length > 0) return
+        test.check(!test.find(panel, "clearHistory").visible && test.find(panel, "sleep_0") === null, "cleared history still shown")
+        test.check(test.find(panel, "historyNote").text === "No sleeps recorded yet.", "cleared history note")
+        test.check(panel.health === "Health unknown", "missing health: " + panel.health)
+        test.phase = 3
+        break
       case 3:
         // A permission/capability failure remains visible and explains the gap.
         DellPower.report = {available:true, profiles:[{id:"quiet",active:true}], charging:{available:false}}

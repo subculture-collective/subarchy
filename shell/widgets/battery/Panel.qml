@@ -1,5 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.Commons
 import qs.Ui
@@ -9,8 +10,10 @@ import "Model.js" as Model
 import "../../Commons/Glyphs.js" as Glyphs
 
 // Charge, state, time left or to full, rate and health of the laptop
-// battery, and the power profile with a switch. UPower and
-// power-profiles-daemon push changes; nothing polls.
+// battery, the charge used over the last sleeps, and the power profile with
+// a switch. UPower and power-profiles-daemon push changes; health and
+// sleeps are read once, when the panel opens (UPower gives no health for
+// the display device). Nothing polls.
 PanelBase {
   id: panel
 
@@ -19,7 +22,10 @@ PanelBase {
   readonly property int deviceState: device ? Number(device.state) : 0
   readonly property string remaining: device ? Model.remainingText(deviceState, device.timeToEmpty, device.timeToFull) : ""
   readonly property string rate: device ? Model.rateText(device.changeRate, deviceState) : ""
-  readonly property string health: device ? Model.healthText(device.healthPercentage) : ""
+  // From `subcult battery --json`; null until it has answered.
+  property var report: null
+  property string historyError: ""
+  readonly property string health: Model.healthText(report)
   readonly property string current: PowerProfiles.profile === PowerProfile.PowerSaver ? "power-saver"
     : PowerProfiles.profile === PowerProfile.Performance ? "performance" : "balanced"
 
@@ -38,6 +44,28 @@ PanelBase {
 
   function select(id) {
     PowerProfiles.profile = id === "power-saver" ? PowerProfile.PowerSaver : id === "performance" ? PowerProfile.Performance : PowerProfile.Balanced
+  }
+
+  Process {
+    id: query
+    running: true
+    command: ["subcult", "battery", "--json"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        panel.report = Model.report(text)
+        if (!panel.report)
+          panel.historyError = "Could not read the battery's health and sleep history."
+      }
+    }
+  }
+
+  Process {
+    id: clear
+    command: ["subcult", "battery", "clear"]
+    onExited: (code) => {
+      panel.historyError = code === 0 ? "" : "Could not clear the sleep history."
+      query.running = true
+    }
   }
 
   Column {
@@ -79,6 +107,71 @@ PanelBase {
       color: Theme.subtext
       font.family: Style.uiFontFamily
       font.pixelSize: Style.fontSize - 1
+    }
+
+    Column {
+      visible: Model.visible(panel.device)
+      width: parent.width
+      spacing: 4
+      Item {
+        width: parent.width
+        height: clearButton.height
+        Text {
+          anchors.verticalCenter: parent.verticalCenter
+          text: "Charge while asleep"
+          color: Theme.subtext
+          font.family: Style.uiFontFamily
+          font.pixelSize: Style.fontSize - 1
+          font.bold: true
+        }
+        Choice {
+          id: clearButton
+          objectName: "clearHistory"
+          visible: panel.report !== null && panel.report.sleeps.length > 0
+          anchors.right: parent.right
+          checkable: false
+          label: "Clear history"
+          onPicked: clear.running = true
+        }
+      }
+      // The last five; `subcult battery` lists all that are kept.
+      Repeater {
+        model: panel.report ? panel.report.sleeps.slice(0, 5) : []
+        delegate: Item {
+          id: row
+          required property var modelData
+          required property int index
+          readonly property string length: Model.sleepLength(modelData)
+          width: parent.width
+          height: change.height
+          Text {
+            text: Qt.formatDateTime(new Date(row.modelData.before.time), "ddd d MMM HH:mm") + (row.length ? ", " + row.length : "")
+            color: Theme.subtext
+            font.family: Style.uiFontFamily
+            font.pixelSize: Style.fontSize - 1
+          }
+          Text {
+            id: change
+            objectName: "sleep_" + row.index
+            anchors.right: parent.right
+            text: Model.sleepText(row.modelData)
+            color: Theme.text
+            font.family: Style.uiFontFamily
+            font.pixelSize: Style.fontSize - 1
+          }
+        }
+      }
+      Text {
+        objectName: "historyNote"
+        visible: text !== ""
+        width: parent.width
+        text: panel.historyError !== "" ? panel.historyError
+          : panel.report && panel.report.sleeps.length === 0 ? "No sleeps recorded yet." : ""
+        wrapMode: Text.Wrap
+        color: panel.historyError !== "" ? Theme.warning : Theme.subtext
+        font.family: Style.uiFontFamily
+        font.pixelSize: Style.fontSize - 1
+      }
     }
 
     Rectangle {

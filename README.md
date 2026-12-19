@@ -44,7 +44,7 @@ still open.
   remove and default apps), `font`, `cursor`, `display` (scale and saved
   monitor layouts), `clipboard` (history), `calendar` (CalDAV, iCal and Google sync),
   `idle`, `hw` (hardware detection and fixes), `gpu`, `secureboot`,
-  `disk tpm`, `thermal`, `channel`, `update` and `system`.
+  `disk tpm`, `battery`, `thermal`, `channel`, `update` and `system`.
 
 ## Quick start
 

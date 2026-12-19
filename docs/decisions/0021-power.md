@@ -90,5 +90,12 @@ Decision map item S7. Accepted 2026-11-06.
   its start, it could still run where `thinkpad_acpi` loads later;
   `sudo systemctl disable --now thermald` prevents that. Untested on a
   ThinkPad.
+- 2026-12-19: battery health and sleep drain (#396). `subcult battery`
+  (`internal/battery`) reads health from sysfs and keeps the charge before
+  and after each sleep: at most 30 sleeps and 30 days, local only. hypridle's
+  existing sleep hooks run it, so nothing new stays resident
+  ([[0054-lightweight-battery-first|ADR 0054]]). UPower's display device
+  carries no capacity value, so the panel's earlier health text never
+  showed on real hardware. Tested with fake readings; no laptop was at hand.
 
 Related: [[decision-map|Decision map]] · [[0014-swap-hibernation|ADR 0014]]

@@ -276,6 +276,32 @@ func TestWatchRetriesAFailedLidSync(t *testing.T) {
 	}
 }
 
+// A reload drops the rules set at runtime (#434): the saved layout goes back
+// each time, the workspaces stay where the user has them since, and without a
+// profile the configuration's own layout stays.
+func TestWatchRestoresTheLayoutAfterAReload(t *testing.T) {
+	reloads := func() (io.ReadCloser, error) {
+		return io.NopCloser(strings.NewReader("configreloaded>>\nworkspace>>3\nconfigreloaded>>\n")), nil
+	}
+	a, h, _, errOut := harness(t)
+	a.events = reloads
+	a.run([]string{"profile", "save", "home-dock"})
+	h.evals, h.dispatch = nil, nil
+	if code := a.run([]string{"watch"}); code != 0 {
+		t.Fatalf("watch: %d; %s", code, errOut)
+	}
+	// Two rules at startup and after each of the two reloads.
+	if len(h.evals) != 6 || len(h.dispatch) != 2 {
+		t.Errorf("evals=%q dispatch=%q", h.evals, h.dispatch)
+	}
+
+	a, h, _, errOut = harness(t)
+	a.events = reloads
+	if code := a.run([]string{"watch"}); code != 0 || len(h.evals)+len(h.dispatch) != 0 {
+		t.Errorf("without a profile: %d %s, evals=%q dispatch=%q", code, errOut, h.evals, h.dispatch)
+	}
+}
+
 // A read error ends the watcher with a failure, so systemd restarts it.
 func TestWatchFailsOnAReadError(t *testing.T) {
 	a, _, _, errOut := harness(t)

@@ -314,7 +314,7 @@ func TestLuaStringAndEvents(t *testing.T) {
 	if got := luaString(`A "quoted" \ name`); got != `"A \"quoted\" \\ name"` {
 		t.Errorf("luaString = %s", got)
 	}
-	for line, want := range map[string]bool{"monitoradded>>DP-3": true, "monitoraddedv2>>1,DP-3,LG": true, "monitorremoved>>DP-3": true, "workspace>>3": false, "focusedmon>>DP-3,1": false} {
+	for line, want := range map[string]bool{"monitoradded>>DP-3": true, "monitoraddedv2>>1,DP-3,LG": true, "monitorremoved>>DP-3": true, "configreloaded>>": true, "workspace>>3": false, "focusedmon>>DP-3,1": false} {
 		if MonitorEvent(line) != want {
 			t.Errorf("%s: %v", line, !want)
 		}

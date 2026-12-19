@@ -49,7 +49,8 @@ decreases it, following Omarchy's documented shortcuts. The presets are
 1, 1.25, 1.6, 2, 3 and 4, adjusted to scales the active mode can represent.
 `subcult display scale 1.6` sets it directly. Each change updates the
 matching saved layout (or creates a `scaled-N` layout), which the display
-service applies at session startup and on hotplug. Other outputs keep
+service applies at session startup, on hotplug and after Hyprland reloads
+its configuration (#434; a reload leaves workspaces where they are). Other outputs keep
 their active scale and position. Review saved layouts with
 `subcult display profile list`.
 

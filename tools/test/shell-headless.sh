@@ -1330,9 +1330,11 @@ if command -v wtype >/dev/null; then
   dock click subarchy-dock-one middle
   until_is $'-- subarchy-dock-one.desktop\n-- subarchy-dock-two.desktop' sort "$home1/uwsm-log"
   until_is second focused
-  # A right click pins; nothing else in the user's file changes.
+  # A right click pins; nothing else in the user's file changes. The dock
+  # shows the pin at once and the file is written just after.
   dock click subarchy-dock-one right
   until_is "subarchy-dock-two+0 subarchy-dock-one+2" dockitems
+  for _ in $(seq 20); do grep -q subarchy-dock-one "$config" && break; sleep 0.2; done
   python3 - "$work/bar-before-dock.json" "$config" <<'PY' || fail "the pin was not a scoped write: $(cat "$config")"
 import json, sys
 before, after = (json.load(open(p)) for p in sys.argv[1:])

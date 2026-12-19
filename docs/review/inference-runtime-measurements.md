@@ -21,6 +21,8 @@ Evidence for [[0072-inference-runtime|ADR 0072]] (issue #382), taken on
 - Both answer the Responses API. A real Codex session worked out of the box
   only with Ollama's own `qwen3.5:4b`. The plain GGUF of the same model
   failed on both runtimes until its chat template was changed.
+- On `sputnik`, the 4 GB RTX 3050 Ti cut the first output from 68–109 s on
+  the CPU to about 4 s. Both runtimes use it through Vulkan.
 - On four desktop CPU cores the first Codex answer took 43 s or more to
   start. On a 2011 CPU without AVX2 it would take over ten minutes.
 - Ollama's default settings can send prompts to ollama.com from a loopback
@@ -32,6 +34,7 @@ Evidence for [[0072-inference-runtime|ADR 0072]] (issue #382), taken on
 |---|---|---|
 | `kvant` | Test container; existing Ollama service | Ryzen 9 9900X, 60 GiB RAM, Debian 13. The only GPU is the CPU's integrated Radeon with 2 GiB of dedicated memory. There is no NVIDIA card. |
 | `buran` | Client for the Codex and tailnet runs; slow-CPU run | Core i5-2310 (4 threads, no AVX2), 11 GiB RAM, Debian 13 |
+| `sputnik` | Laptop run on mains power | Core i7-12700H, 31 GiB RAM, Iris Xe, RTX 3050 Ti with 4 GB, Omarchy |
 
 The container on `kvant` ran Arch with 4 pinned cores, 8 GiB RAM and no
 swap. The host was busy (load average 11 to 23 on 24 threads), so treat
@@ -150,15 +153,53 @@ context and 4.0 GiB with 32k.
 image support. Importing a GGUF into Ollama stores a second copy. `ollama
 rm` freed the space at once.
 
+## Laptop: `sputnik`
+
+Measured on 2026-12-19 on mains power, with the owner's session in use.
+Arch's signed packages (`ollama` 0.40.19, `llama-cpp` and `ggml` 1.0.0) ran
+from a scratch folder; nothing was installed. Each server was a user service
+with `MemoryMax=8G` and `CPUWeight=20`. The prompt was the workload above at
+3,233 tokens, with a 32k context and 256 tokens of output.
+
+| Run | First output | Reading | Writing | Peak RAM | GPU memory | GPU power, peak |
+|---|---|---|---|---|---|---|
+| Ollama, RTX 3050 Ti | 4.1 s | 797 tok/s | 10.5 tok/s | 1.7 GiB | 3.1 GiB | 38 W |
+| llama.cpp, RTX 3050 Ti | 3.5–4.3 s | 750–921 tok/s | 5–13 tok/s | 1.1–4.1 GiB | 2.7 GiB | 38–43 W |
+| llama.cpp, Iris Xe | 29 s | 111 tok/s | 8.2 tok/s | 5.1 GiB | shared | – |
+| Ollama, CPU | 68 s | 48 tok/s | 8.4 tok/s | 4.8 GiB | – | – |
+| llama.cpp, CPU | 109 s | 30 tok/s | 8.3 tok/s | 3.2 GiB | – | – |
+
+- Ollama put 13 of 33 layers on the card. A card that holds part of the
+  model still speeds up reading, which is most of the wait.
+- llama.cpp picked the RTX by itself; naming it changed nothing. Its writing
+  speed varied between 5 and 9 tok/s within one run, so treat differences in
+  that column as noise.
+- Ollama skips integrated GPUs. llama.cpp on Iris Xe read about four times
+  faster than on the CPU. `kvant`'s integrated Radeon gave no such gain.
+- Peak RAM varies with how much of the model file the kernel keeps cached.
+
+## Real systemd units
+
+On 2026-12-19 both servers were installed, used and removed through #383's
+`subcult model` in an Arch container with systemd on `kvant` (4 cores, no
+GPU; `ollama` 0.40.24, `llama-cpp` 1.1.1).
+
+- Neither started by itself. Running, each listened on 127.0.0.1 only;
+  stopped, its port was closed.
+- Both refused a request that named another website as its origin (403).
+  Ollama refused a `:cloud` model (403).
+- Ollama answered under the tightened sandbox. `systemd-analyze security`
+  rated it 3.3.
+- Codex fixed the off-by-one test on llama.cpp with the shipped template in
+  189 s.
+- Removing each server kept its models; deleting them was a separate step.
+
+The sandboxed units have not run on a machine with a GPU.
+
 ## Not measured
 
-- **Battery and power draw.** Neither host has a battery.
-- **Any discrete GPU**, and CUDA or ROCm. `sputnik`'s RTX 3050 Ti is the
-  obvious next test.
-- **Ollama on a GPU.** In the container it found only the CPU; integrated
-  GPUs are off unless `OLLAMA_IGPU_ENABLE` is set.
-- **The systemd units.** The container had no systemd, so start, stop,
-  sandboxing and memory limits under the real units are untested.
+- **Battery drain.** `sputnik` was on mains power.
+- **CUDA and ROCm**, and any card that holds the whole model.
 - **Answer quality** beyond one small bug fix per runtime.
 - **The same model locally and remotely.**
 

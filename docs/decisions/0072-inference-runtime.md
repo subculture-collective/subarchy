@@ -1,7 +1,7 @@
 ---
 title: "ADR 0072: Optional local inference runtime"
 type: decision
-status: proposed
+status: accepted
 adr: 72
 created: 2026-12-19
 updated: 2026-12-19
@@ -11,8 +11,10 @@ aliases: [ADR 0072, Local inference runtime]
 
 # ADR 0072: Optional local inference runtime
 
-Proposed 2026-12-19 for issue #382. The owner has not accepted it. It
-decides what #383 may offer to install; nothing is installed by default.
+Accepted 2026-12-19 (issue #382). The owner agreed to the suggestions below
+and asked for `llama-cpp` as a choice beside Ollama, the way Subarchy offers
+other browsers, editors and terminals. It decides what #383 may offer to
+install; nothing is installed by default.
 
 ## Context
 
@@ -22,17 +24,22 @@ Codex can already use a model served on this machine or the tailnet
 who do not use it. The numbers below come from
 [[inference-runtime-measurements]].
 
-## Proposed decision
+## Decision
 
-1. **Runtime: Ollama**, from Arch's `extra` (`ollama`, MIT).
-2. **GPU support: `ollama-vulkan`** when a supported GPU is present. It is a
-   3.5 MiB download for any vendor. `ollama-cuda` (about 3.1 GiB) and
-   `ollama-rocm` (about 760 MiB) stay a manual choice until a test shows
-   they are worth the size.
-3. **Default model: `qwen3.5:4b`**, Apache-2.0, a 3.3 GB download. It is
-   downloaded only after the user agrees to the size.
-4. **Service: the packaged system unit, never enabled.** The user starts and
-   stops it. A drop-in sets the limits below.
+1. **Runtime: the user chooses, and Ollama is the default.** `ollama` and
+   `llama-cpp` (both MIT, from Arch's `extra`) fill a `model-server` role in
+   the app catalogue ([[0044-default-apps|ADR 0044]]). Installing one makes
+   it the default; `subcult app default model-server <id>` switches.
+2. **GPU support: Vulkan** when a supported GPU is present: `ollama-vulkan`
+   for a card with its own memory, and `ggml-vulkan` for `llama-cpp`, which
+   also uses integrated GPUs. Each is about 5 MiB, for any vendor. CUDA
+   (about 3.1 GiB) and ROCm (about 760 MiB) stay a manual choice.
+3. **Default model: Qwen3.5 4B**, Apache-2.0, a download of about 3 GB,
+   made only after the user agrees to the size. Ollama pulls `qwen3.5:4b`.
+   `llama-cpp` gets ggml-org's Q4_K_M file, pinned by commit and SHA-256.
+4. **Service: the packaged unit, never enabled.** The user starts and stops
+   it. A drop-in sets the limits below. Ollama's is a system service;
+   `llama-cpp` uses its user service, which needs no sudo.
 5. **Prefer a tailnet endpoint** where the user has one. The offer should
    say that a laptop CPU is slow for this.
 
@@ -61,8 +68,18 @@ less GPU memory the model runs partly or wholly on the CPU.
 | `MemoryMax` | `8G` | The tests ran inside 8 GiB |
 | `CPUWeight` | `20` | The desktop goes first |
 
-The environment settings ran in a container, with a 1-minute keep-alive.
-The two systemd limits have not been tested.
+`llama-cpp` gets the same limits through its own settings, plus three that
+its defaults make necessary:
+
+| Setting | Value | Reason |
+|---|---|---|
+| `LLAMA_ARG_CORS_ORIGINS` | `localhost` | The default lets any web page you visit use the model |
+| `LLAMA_ARG_CACHE_RAM` | `1024` | The default prompt cache may grow to 8 GiB, the whole limit |
+| `LLAMA_ARG_CHAT_TEMPLATE_FILE` | `default/model/qwen3.5.jinja` | The model's own template rejects Codex's second system message. Subarchy ships a copy with that one line changed |
+
+`CPUWeight` counts only against units in the same slice. In `system.slice`,
+Ollama would share the CPU with the whole desktop one to one, so its drop-in
+also sets `Slice=-.slice`, which puts it beside `user.slice`.
 
 ### Removal
 
@@ -81,40 +98,44 @@ models remain, because it owns them.
 
 ## Options considered
 
-| Option | Why not proposed |
+| Option | Why not chosen |
 |---|---|
-| `llama-cpp` | The closest alternative: tighter sandboxing, a user service, API keys and no cloud models. But the Qwen3.5 GGUF failed with Codex until its chat template was edited, so Subarchy would have to maintain templates. It also read prompts about 30% slower on the CPU. |
+| `llama-cpp` as the default | Offered, but not the default. It has tighter sandboxing, a user service, API keys and no cloud models. But Subarchy has to maintain a chat template for it, and it read prompts more slowly on the CPU. |
+| Ollama only | Proposed first; the owner wants the choice. |
 | `lemonade-server`, `ramalama` | A further layer over the same engines; not tested. |
 | A container image | Needs the Docker daemon and `sudo` ([[0055-containers\|ADR 0055]]), plus GPU passthrough. |
-| No local runtime | Reasonable: a tailnet endpoint already works without one. See question 1 below. |
+| No local runtime | Reasonable: a tailnet endpoint already works without one. The owner chose to offer one. |
 
 ## Consequences
 
 - Ollama has no API key option, so authenticated sharing (#404) has to come
   from Tailscale, not from the runtime.
 - Any local program can use the model while the service runs.
-- The packaged unit is less sandboxed than `llama-cpp`'s. #383 should
-  consider tightening it.
-- The address check for local models accepts a `:cloud` model on an Ollama
-  that Subarchy did not configure. Refusing those names needs its own
-  issue.
+- Ollama's packaged unit is barely sandboxed, so the drop-in tightens it.
+- Subarchy maintains a chat template for `llama-cpp`. A new default model
+  needs a new look at it.
+- `:cloud` models on an Ollama that Subarchy did not configure are refused
+  when an agent starts ([[agent-local-models]], #440).
 - A 4B model handles small, well-described edits. One bug fix passed; that
   is not evidence for larger work.
 
-## For the owner to decide
+## The owner's answers (2026-12-19)
 
-1. **Offer a local runtime at all?** Suggested: yes, opt-in, with the
-   tailnet recommended first. The case against is speed: 43 s before the
-   first Codex answer on four fast desktop cores.
-2. **Ollama or `llama-cpp`?** Suggested: Ollama, because Codex works
-   without template edits. Choose `llama-cpp` if sandboxing and having no
-   cloud feature matter more.
-3. **`qwen3.5:4b` as the default model?** Suggested: yes.
-4. **The minimums:** refuse without AVX2 and below 16 GB RAM?
-   Suggested: yes.
-5. **Vulkan only, with CUDA and ROCm left manual?** Suggested: yes, until
-   `sputnik` is measured.
-6. **Test on `sputnik` before accepting?** Suggested: yes. Battery drain
-   and a discrete GPU are unmeasured, and #382 asks for battery.
+| Question | Answer |
+|---|---|
+| Offer a local runtime at all? | Yes, opt-in, with the tailnet recommended first |
+| Ollama or `llama-cpp`? | Both: Ollama by default, `llama-cpp` as a choice |
+| Qwen3.5 4B as the default model? | Yes |
+| Refuse without AVX2 and below 16 GB RAM? | Yes |
+| Vulkan only, with CUDA and ROCm manual? | Yes |
+| Test on `sputnik`? | Yes; done on 2026-12-19 except for battery drain |
+
+On `sputnik`, the 4 GB RTX 3050 Ti cut the wait for a first answer from over
+a minute to about 4 s, with only part of the model on the card. Vulkan is
+therefore worth its size below the 6 GB in the table.
+
+## Open
+
+- Battery drain, which needs the laptop unplugged (#382).
 
 Related: [[decisions-index|Decisions]] · [[inference-runtime-measurements]] · [[0047-ai-agents|ADR 0047]] · [[0055-containers|ADR 0055]]

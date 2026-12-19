@@ -54,6 +54,18 @@ repository in a 7,099,686,912-byte image), it should be about 1.6 GB,
 under GitHub's 2 GiB per-file limit. The first build on main will give the
 real number.
 
+## Build inputs
+
+`build.sh` takes `SOURCE_DATE_EPOCH` from the source commit, replacing any
+value in the environment, so the date in an image's name and label is the
+commit's. Beside each image it writes `<image>.manifest.json` (#376): the
+commit and any local changes, the epoch, the edition, the Arch snapshot date,
+the builder's installed packages (archiso among them), and the SHA-256 of the
+repository databases and of every package file in the live root and, for
+`full`, in the repository on the image. A missing or empty part fails the
+build. The manifest records inputs; it does not show that two builds give the
+same image (#381).
+
 ## Build and test
 
 Needs `archiso`, `qemu-base` and `edk2-ovmf`, and sudo for `mkarchiso`.

@@ -17,6 +17,10 @@
 set -euo pipefail
 
 root=$(git rev-parse --show-toplevel)
+# The source commit's time, not the build's, dates the package and the image,
+# its name included (#376). sudo drops it, so mkarchiso is handed it again.
+SOURCE_DATE_EPOCH=$(git -C "$root" log -1 --format=%ct)
+export SOURCE_DATE_EPOCH
 package_only=0
 if [[ ${1:-} == --package-only ]]; then
   package_only=1
@@ -171,6 +175,8 @@ EOF
 fi
 
 mkdir -p "$out"
+# Where mkarchiso's pacstrap keeps the package files it installs.
+mapfile -t caches < <(pacman-conf CacheDir)
 for edition in "${editions[@]}"; do
   echo ">> preparing the profile ($edition)"
   # A fresh copy each time: the net image must not keep the full one's repository.
@@ -211,7 +217,7 @@ for edition in "${editions[@]}"; do
   if [[ -d $work ]]; then
     sudo rm -rf -- "$work"
   fi
-  sudo mkarchiso -v -r -w "$work" -o "$out" "$profile"
+  sudo env SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" mkarchiso -v -r -w "$work" -o "$out" "$profile"
   # Beside the image, named after it: the kernel the boot test expects, and
   # what went into the live root with versions. Every repository is pinned
   # (the snapshot, and the local one built from the commit), so two builds of
@@ -224,6 +230,13 @@ for edition in "${editions[@]}"; do
   printf '%s\n' "$zen" >"${iso%.iso}.kernel"
   bsdtar -xOf "$iso" subarchy/pkglist.x86_64.txt | sort >"${iso%.iso}.pkglist.txt" ||
     echo "build.sh: no package list in $iso" >&2
+  # What went into the image, with hashes (#376); a missing part fails here.
+  inputs=(--edition "$edition" --snapshot "$snapshot" --pkglist "${iso%.iso}.pkglist.txt"
+    --database "$snapshot_db/sync/core.db" --database "$snapshot_db/sync/extra.db"
+    --database "$repo/subarchy.db")
+  for dir in "${caches[@]}" "$repo"; do inputs+=(--cache "$dir"); done
+  [[ $edition != full ]] || inputs+=(--repository "$profile/airootfs/opt/subarchy/repo")
+  python3 "$root/tools/iso/manifest.py" "${inputs[@]}" "${iso%.iso}.manifest.json"
 done
 sudo chown "$(id -u):$(id -g)" "$out"/*.iso
 ls -l "$out"/*.iso

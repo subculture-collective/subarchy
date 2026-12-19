@@ -254,3 +254,30 @@ CI runs that form with the guest's network off after every ISO build
 only that the keyboard is followed by the time zone, without the network
 page. The Go tests drive that page against a fake iwd, and
 `tools/test/installer-check-test.sh` checks the connection file.
+
+### Recovery across kernel upgrades (#379)
+
+With a net ISO and its matching build/repo, run this from the checkout
+in the same disposable KVM environment as the install suite. Use an Arch
+archive date newer than default/pacman/snapshot with different releases
+of both kernels. For the 2026/11/15 image, use:
+
+```sh
+python3 -u tools/iso/install-test.py --guided --net --kernel-recovery 2026/12/01 build/iso/subarchy-net-*.iso
+```
+
+This runs the recovery matrix in place of the usual post-install checks.
+Add `--skip-install` to reuse a freshly installed test disk in firmware
+setup mode. Each run replaces the recovery overlays in build/vm. Both
+firmware modes need network access to fetch signed kernel packages.
+
+The test takes a snapshot before upgrading Zen and LTS. It boots both
+new kernels, then uses independent copies of the upgraded disk to boot each
+old kernel from the snapshot and restore it over `@`. The default entry
+must boot the original Zen kernel and show the pre-upgrade marker.
+With Secure Boot on, enrollment precedes snapshot creation. This test
+does not cover unsigned snapshots taken before enrollment.
+
+Keep the lines starting with `recovery:` for kernel versions, module
+vermagic, firmware state, subvolume and marker. Keep raw serial logs
+private because they contain disposable guest credentials.

@@ -5,9 +5,9 @@
 // <name>` puts that layout back through Hyprland's Lua (`hyprctl eval` for
 // monitor rules, `hyprctl dispatch` for workspace moves); `display watch`
 // listens to Hyprland's monitor events and applies the profile for the
-// connected set after a debounce; `display preview` shows an arrangement and
-// takes it back unless it is confirmed. Profiles live in
-// ~/.config/subcult/display/profiles.json.
+// connected set after a debounce, and after a configuration reload;
+// `display preview` shows an arrangement and takes it back unless it is
+// confirmed. Profiles live in ~/.config/subcult/display/profiles.json.
 package main
 
 import (
@@ -285,9 +285,10 @@ func (a *app) apply(p display.Profile, ms []display.Monitor, dryRun bool) int {
 	return 0
 }
 
-// watch applies the matching profile after monitor events settle. Nothing
-// polls: the goroutine blocks on Hyprland's event socket, and the only
-// timer is the debounce after an event.
+// watch applies the matching profile after monitor events settle, and again
+// after Hyprland reloads its configuration (#434). Nothing polls: the
+// goroutine blocks on Hyprland's event socket, and the only timer is the
+// debounce after an event.
 func (a *app) watch(store display.Store) int {
 	conn, err := a.openEvents()
 	if err != nil {
@@ -330,6 +331,16 @@ func (a *app) watch(store display.Store) int {
 		// v2 line per change); a layout already applied is skipped by the
 		// identity check below.
 		a.sleep(debounce)
+		reloaded := sc.Text() == display.ReloadEvent
+		if reloaded {
+			// The preview's own revert could otherwise come after the layout below.
+			lock, err := a.endPreview()
+			if err != nil {
+				fmt.Fprintf(a.stderr, "subcult display: %v\n", err)
+				continue
+			}
+			lock.Close()
+		}
 		ms, _, err := a.live()
 		if err != nil {
 			fmt.Fprintf(a.stderr, "subcult display: %v\n", err)
@@ -337,10 +348,10 @@ func (a *app) watch(store display.Store) int {
 		}
 		id := display.Identity(ms)
 		same := len(last) == len(id) && strings.Join(last, "\x00") == strings.Join(id, "\x00")
-		if same && handled {
+		if same && handled && !reloaded {
 			continue
 		}
-		if !same {
+		if !same || reloaded {
 			last, tries = id, 0
 		}
 		tries++
@@ -351,7 +362,14 @@ func (a *app) watch(store display.Store) int {
 			continue
 		}
 		ok := true
-		if p, found := store.Match(ms); !found {
+		p, found := store.Match(ms)
+		if reloaded {
+			// The reload moved no workspaces; leave them where the user has them.
+			for i := range p.Monitors {
+				p.Monitors[i].Workspaces = nil
+			}
+		}
+		if !found {
 			fmt.Fprintf(a.stdout, "monitors changed (%s): no saved profile, left as is\n", strings.Join(id, "; "))
 		} else {
 			ok = a.apply(p, ms, false) == 0

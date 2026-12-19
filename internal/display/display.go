@@ -342,9 +342,17 @@ func luaString(s string) string {
 // DefaultDebounceMs is how long the watcher waits after a monitor event, in milliseconds.
 const DefaultDebounceMs = 1500
 
+// ReloadEvent is Hyprland's event line after it read its configuration again,
+// which drops every monitor rule set at runtime.
+const ReloadEvent = "configreloaded>>"
+
 // MonitorEvent reports whether a Hyprland event line changes the monitor
-// set ("monitoradded>>DP-3", "monitorremoved>>DP-3", the v2 forms).
+// set ("monitoradded>>DP-3", "monitorremoved>>DP-3", the v2 forms) or the
+// rules for it.
 func MonitorEvent(line string) bool {
+	if line == ReloadEvent {
+		return true
+	}
 	name, _, _ := strings.Cut(line, ">>")
 	switch name {
 	case "monitoradded", "monitoraddedv2", "monitorremoved", "monitorremovedv2":

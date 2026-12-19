@@ -200,6 +200,35 @@ func TestPreviewRevertsWhenADisplayDisconnects(t *testing.T) {
 	v.reverted()
 }
 
+// A reload puts the configuration's layout on screen, so the preview is over
+// and the old arrangement has to come back (#434).
+func TestPreviewRevertsAfterAReload(t *testing.T) {
+	v := newSession(t).begin()
+	fmt.Fprint(v.events, "configreloaded>>\n")
+	if line := v.line(); line != "reverted displays changed" {
+		t.Errorf("said %q", line)
+	}
+	v.reverted()
+}
+
+// The watcher ends the preview itself before it puts the saved layout back,
+// whichever of the two sees the reload first.
+func TestWatchEndsAPreviewAfterAReload(t *testing.T) {
+	s := newSession(t)
+	v := s.begin()
+	a, h, _, errOut := harness(t)
+	a.run([]string{"profile", "save", "desk"})
+	a.lockFile = filepath.Join(s.dir, "subcult", "display-preview.lock")
+	a.events = func() (io.ReadCloser, error) { return io.NopCloser(strings.NewReader("configreloaded>>\n")), nil }
+	if code := a.run([]string{"watch"}); code != 0 || len(h.evals) != 4 {
+		t.Errorf("watch: %d %s, evals = %q", code, errOut, h.evals)
+	}
+	if line := v.line(); line != "reverted cancelled" {
+		t.Errorf("said %q", line)
+	}
+	v.reverted()
+}
+
 // Keep was pressed as the display went: the event is still under way.
 func TestPreviewDoesNotKeepForOtherDisplays(t *testing.T) {
 	v := newSession(t).begin()

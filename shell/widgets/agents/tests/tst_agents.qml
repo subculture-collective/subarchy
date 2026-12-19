@@ -57,4 +57,44 @@ TestCase {
     compare(Model.limit(codex).name, "primary")
     compare(Model.limit(r.agents[0]), null)
   }
+
+  function test_availability() {
+    const ready = { id: "codex", name: "Codex", found: true, installed: true, resume: true }
+    compare(Model.note(ready), "")
+    compare(Model.note({ found: false, installed: false }), "Not installed")
+    verify(Model.note({ found: true, installed: false }).includes("not on PATH"), "usage without the command")
+    compare(Model.note({ found: false, installed: true }), "No sessions yet")
+    compare(Model.note({ found: true, installed: true, resume: false }), "Has no way to resume a session")
+    verify(Model.present({ agents: [{ id: "claude", installed: true }] }, ["claude"]), "an agent never used can still be started")
+    verify(!Model.present({ agents: [{ id: "claude", installed: true }] }, ["codex"]))
+    verify(!Model.present({ agents: [{ id: "claude" }] }, ["claude"]))
+    verify(!Model.present(null, ["claude"]))
+  }
+
+  function test_launchArgv() {
+    const a = Model.launchArgv(["codex"])
+    compare(a.slice(0, 5), ["uwsm-app", "--", "xdg-terminal-exec", "sh", "-c"])
+    compare(a.slice(6), ["sh", "codex"])
+    compare(Model.launchArgv(["codex", "--resume"]).slice(6), ["sh", "codex", "--resume"])
+  }
+
+  function test_models() {
+    const desk = { name: "desk", url: "http://desk:11434/v1", model: "m" }
+    compare(Model.models({ models: [desk] }, { id: "codex", local: true }), [desk])
+    compare(Model.models({ models: [desk] }, { id: "claude", local: false }), [], "only agents that take one per session")
+    compare(Model.models({}, { id: "codex", local: true }), [], "none until the user adds one")
+  }
+
+  function test_staleLimits() {
+    const now = new Date("2026-11-08T18:00:00Z")
+    const old = { usedPercent: 98, windowMinutes: 300, resetsAt: "2026-11-08T17:10:00Z", expired: true }
+    const week = { usedPercent: 12, windowMinutes: 10080, resetsAt: "2026-11-08T19:00:00Z", expired: false }
+    const agent = { id: "codex", today: { total: 5700 }, limits: [old, week], limitsAt: "2026-11-08T14:40:00Z" }
+    compare(Model.label(agent), "X 12%", "a window that has reset does not count")
+    compare(Model.label({ id: "codex", today: { total: 5700 }, limits: [old] }), "X 5.7k")
+    compare(Model.limitText(old, now), "5 h window: reset since the last reading")
+    compare(Model.limitText(week, now), "7 d window: 12%  resets in 1h 0m")
+    verify(Model.limitsAt(agent).startsWith("Limits as of "))
+    compare(Model.limitsAt({ limitsAt: "0001-01-01T00:00:00Z" }), "")
+  }
 }

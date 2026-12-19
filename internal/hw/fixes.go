@@ -26,6 +26,9 @@ type Fix struct {
 	// build adds files that depend on the machine (the live system's loaded
 	// modules, say); Fixes merges them into Files.
 	build func(Machine) map[string]string
+	// yields names a file under a root that already makes this fix's
+	// setting; Apply then keeps that file and writes none of its own.
+	yields func(root string) string
 }
 
 // Intel radios whose Wi-Fi 7 (EHT) mode fails; 802.11be is turned off.
@@ -360,7 +363,40 @@ var catalogue = []Fix{
 		Source: "install/hardware/fix-fkeys.sh", Tested: true, // every VM run exercises it
 		Files:   map[string]string{"etc/modprobe.d/hid_apple.conf": "# Subarchy hardware fix hid-apple-fkeys (ADR 0050)\noptions hid_apple fnmode=2\n"},
 		applies: func(m Machine) bool { return m.Facts.Arch == "x86_64" },
+		yields:  fnmodeFile,
 	},
+}
+
+// fnmodeFile is the first modprobe file under root, besides the fix's own,
+// that sets hid_apple's fnmode (#389). Like modprobe, it reads *.conf from
+// these directories and only the first file of each name.
+func fnmodeFile(root string) string {
+	seen := map[string]bool{}
+	for _, dir := range []string{"etc", "run", "usr/local/lib", "usr/lib"} {
+		for _, name := range names(glob(root, dir+"/modprobe.d/*.conf")) {
+			if seen[name] {
+				continue
+			}
+			seen[name] = true
+			p := dir + "/modprobe.d/" + name
+			if p == "etc/modprobe.d/hid_apple.conf" {
+				continue
+			}
+			b, _ := os.ReadFile(filepath.Join(root, p))
+			for _, line := range strings.Split(strings.ReplaceAll(string(b), "\\\n", ""), "\n") {
+				w := strings.Fields(line)
+				if len(w) < 3 || w[0] != "options" || strings.ReplaceAll(w[1], "-", "_") != "hid_apple" {
+					continue
+				}
+				for _, opt := range w[2:] {
+					if strings.HasPrefix(opt, "fnmode=") {
+						return p
+					}
+				}
+			}
+		}
+	}
+	return ""
 }
 
 // AllFixes is the catalogue.
@@ -409,7 +445,8 @@ func ours(content string) bool {
 // holds the content is left alone. A file whose first line lacks the
 // Header is the user's and is kept. A file that still carries the Header
 // is replaced, edits included: to keep an edited fix file, remove its
-// Header line (or the "#" key in a JSON file).
+// Header line (or the "#" key in a JSON file). A fix that yields to another
+// file's setting writes nothing, and that file is returned as kept.
 func Apply(root string, fixes []Fix) (written, kept []string, err error) {
 	for _, f := range fixes {
 		paths := make([]string, 0, len(f.Files))
@@ -425,6 +462,12 @@ func Apply(root string, fixes []Fix) (written, kept []string, err error) {
 				}
 				if !ours(string(old)) {
 					kept = append(kept, p)
+					continue
+				}
+			}
+			if f.yields != nil {
+				if other := f.yields(root); other != "" {
+					kept = append(kept, other)
 					continue
 				}
 			}

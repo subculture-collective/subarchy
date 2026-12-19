@@ -102,6 +102,7 @@ smoke: build
 	tools/test/migration-multilib-test.sh
 	tools/test/migration-clevo-wmi-test.sh
 	tools/test/migration-dell-dx13260-test.sh
+	tools/test/migration-fnmode-test.sh
 	tools/test/tailscale-helper-test.sh
 	tools/test/taildrop-test.sh
 	tools/test/capture-test.sh

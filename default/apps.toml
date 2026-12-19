@@ -5,6 +5,7 @@
 # source: repo (Arch), aur (rebuilt in Subarchy's repository), mise, flatpak,
 #         webapp (Chromium app window), build (not packaged yet)
 # default_for: roles this app is the default for; one default per role.
+# setup: a command that replaces the package steps; it gets install|remove <id>.
 # desktop: desktop file ID, used when setting it as a default.
 # Desktop IDs marked "unverified" were not installed on sputnik when written.
 
@@ -203,6 +204,29 @@ default_for = ["agent-gui"]
 preinstalled = true
 source = "aur"
 packages = ["t3code-nightly-bin"]
+
+# Local model servers (ADR 0072): offered, never preinstalled. `setup` hands
+# install and remove to a command that checks the hardware, asks before the
+# model download and adds Subarchy's limits. `subcult model start` runs the
+# role's default.
+[[app]]
+id = "ollama"
+name = "Ollama"
+roles = ["model-server"]
+default_for = ["model-server"]
+source = "repo"
+packages = ["ollama"]
+setup = ["subcult-model"]
+notes = "Runs a model on this machine; the recommended one (ADR 0072)"
+
+[[app]]
+id = "llama-cpp"
+name = "llama.cpp"
+roles = ["model-server"]
+source = "repo"
+packages = ["llama-cpp"]
+setup = ["subcult-model"]
+notes = "Runs a model on this machine: a sandboxed user service with no cloud feature (ADR 0072)"
 
 [[app]]
 id = "neovim"

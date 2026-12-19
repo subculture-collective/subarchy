@@ -35,7 +35,7 @@ pkg=$(find "$work/out" -name 'subarchy-*.pkg.tar.zst' | head -1)
 
 list=$(bsdtar -tf "$pkg")
 for path in usr/bin/subcult usr/bin/sub usr/bin/tea usr/bin/subcult-docker-sudoless usr/lib/systemd/system/subcult-ufw-docker.service usr/bin/subcult-shell-set usr/share/subcult/default/shell/completions/_subcult usr/bin/subcult-app usr/bin/subcult-update usr/bin/subcult-hw usr/bin/subcult-dns usr/bin/subarchy-setup etc/os-release \
-  usr/share/subcult/default/apps.toml usr/share/subcult/migrations/ usr/share/licenses/subarchy/LICENSE \
+  usr/share/subcult/default/apps.toml usr/bin/subcult-model usr/share/subcult/default/model/qwen3.5.jinja usr/share/subcult/migrations/ usr/share/licenses/subarchy/LICENSE \
   usr/share/subcult/default/hypr/subcult.lua usr/share/subcult/default/hypr/user-hyprland.lua \
   usr/share/wayland-sessions/subarchy.desktop usr/lib/sddm/sddm.conf.d/subarchy.conf \
   usr/lib/sysctl.d/90-subarchy-hardening.conf usr/lib/systemd/resolved.conf.d/50-subarchy.conf \
@@ -105,7 +105,7 @@ done
 for path in usr/share/sddm/themes/subarchy/DepartureMono-Regular.woff2 usr/share/subcult/lock/DepartureMono-Regular.woff2 usr/share/licenses/subarchy/DepartureMono-OFL.txt; do
   grep -qx "$path" <<<"$list" || fail "missing greeter font or licence $path"
 done
-for f in README.md Omarchy-MIT.txt SUBCULT-rice-MIT.txt SUBCULT-rice-ASSETS.txt Go-BSD-3-Clause.txt TOML-MIT.txt; do
+for f in README.md Omarchy-MIT.txt SUBCULT-rice-MIT.txt SUBCULT-rice-ASSETS.txt Go-BSD-3-Clause.txt TOML-MIT.txt Qwen3.5-Apache-2.0.txt; do
   bsdtar -xOf "$pkg" "usr/share/licenses/subarchy/$f" | cmp - "$root/LICENSES/$f" ||
     fail "third-party notice $f is missing or changed"
 done

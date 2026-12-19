@@ -66,6 +66,8 @@ hardware-specific apps install on detection.
 | Codex (TUI) | agent | yes |  | repo | `openai-codex` | Preinstalled from Arch's `extra`; per-user mise installs still work |
 | OpenCode (TUI) | agent | yes |  | repo | `opencode` | Preinstalled from Arch's `extra` (2.1.2 on 2026-11-07; `sputnik` runs 2.2.5 through mise) |
 | T3 Code Nightly | agent-gui |  | yes | aur | `t3code-nightly-bin` | AUR (0.1.8 nightly on 2026-11-07); stable is `t3code-bin`. Replaces the hand-installed AppImage on `sputnik` |
+| Ollama | model-server |  | yes | repo | `ollama` | Runs a language model on this machine; installed with `subcult model install` ([[0072-inference-runtime\|ADR 0072]]) |
+| llama.cpp | model-server |  |  | repo | `llama-cpp` | The other choice of model server: a sandboxed user service |
 | VS Code | editor |  |  | aur | `visual-studio-code-bin` | Microsoft build, as on `sputnik`; Code-OSS is `code` in `extra` |
 | Neovim | editor | yes | yes | repo | `neovim` | With Subarchy's LazyVim config package ([[0045-editor\|ADR 0045]]) |
 

@@ -62,7 +62,7 @@ DOCS = [
 COMMAND_SECTIONS = [
     ("System and updates", "system", ["update", "channel", "system", "lock", "idle", "power", "dns"]),
     ("Look", "look", ["theme", "font", "cursor", "display", "screensaver"]),
-    ("Apps", "apps", ["app", "capture", "clipboard", "calendar", "agent", "dictation"]),
+    ("Apps", "apps", ["app", "capture", "clipboard", "calendar", "agent", "model", "dictation"]),
     ("Hardware", "hardware", ["hw", "gpu", "battery", "thermal", "disk", "secureboot", "setup", "dell", "ht3"]),
     ("Services", "services", ["docker", "tailscale", "shell"]),
 ]

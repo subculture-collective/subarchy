@@ -3,6 +3,7 @@ package apps
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -42,6 +43,9 @@ var mimeTypes = map[string][]string{
 // InstallPlanAt returns the steps that install a, with web apps written
 // into p.Applications.
 func InstallPlanAt(a App, p Paths) ([]Step, error) {
+	if len(a.Setup) > 0 {
+		return []Step{{Argv: append(slices.Clone(a.Setup), "install", a.ID)}}, nil
+	}
 	switch a.Source {
 	case SourceWebapp:
 		if p.Applications == "" {
@@ -62,6 +66,9 @@ func InstallPlanAt(a App, p Paths) ([]Step, error) {
 
 // RemovePlanAt returns the steps that remove a, web apps from p.Applications.
 func RemovePlanAt(a App, p Paths) ([]Step, error) {
+	if len(a.Setup) > 0 {
+		return []Step{{Argv: append(slices.Clone(a.Setup), "remove", a.ID)}}, nil
+	}
 	switch a.Source {
 	case SourceWebapp:
 		if p.Applications == "" {

@@ -11,8 +11,9 @@ aliases: [Agent local models, agent-models.toml]
 # Local models for agents
 
 Codex can run a session against a model you serve on this machine or on
-another tailnet machine. Subarchy installs no model server and lists no
-models itself; you add each one to `~/.config/subcult/agent-models.toml`:
+another tailnet machine. Subarchy ships no model server and lists no models
+until you ask: [[#Run a model on this machine|install one here]], or add a
+model you already serve to `~/.config/subcult/agent-models.toml`:
 
 ```toml
 schema = 1
@@ -37,6 +38,47 @@ in the keyring:
 ```sh
 secret-tool store --label "Model desk" service subcult-agent-model model desk
 ```
+
+## Run a model on this machine
+
+A faster tailnet machine answers sooner, so prefer one if you have it. To run
+Qwen3.5 4B here instead, pick a server:
+
+| Server | Why | Service |
+|---|---|---|
+| Ollama (default) | Downloads other models by name | System service; starting it asks for your password |
+| llama.cpp | Tighter sandbox, no cloud feature | User service, no password |
+
+```sh
+subcult model install              # asks which; or name ollama or llama-cpp
+subcult model start                # runs until you stop it or shut down
+subcult model status
+subcult model stop
+```
+
+`install` shows the packages, the download of about 3 GB and what the model
+will run on, and continues only when you type `yes`. It refuses without AVX2,
+16 GB of memory or 5 GB of free disk. It also adds the model to
+`agent-models.toml`, so the Agents panel gets a button for it.
+
+The servers appear in `subcult app list --role model-server` like any other
+choice of app. With both installed, `subcult app default model-server
+llama-cpp` picks the one that `start` runs; only one runs at a time.
+
+Neither starts by itself. While one runs, it answers this machine only and
+uses at most 8 GB of memory, and it unloads the model after 5 idle minutes.
+Any program you run can use it. To change a setting, add a file such as
+`60-local.conf` beside Subarchy's `50-subarchy.conf`, in
+`/etc/systemd/system/ollama.service.d/` or
+`~/.config/systemd/user/llama-server.service.d/`.
+
+On a laptop with an RTX 3050 Ti, a 3,200-token prompt was answered after
+about 4 s; on its CPU alone that took over a minute
+([[inference-runtime-measurements]]).
+
+`subcult model remove <server>` removes the program and keeps its models.
+`subcult model delete <server>` lists the downloaded models and their size,
+then deletes them all, including any you added to Ollama yourself.
 
 ## Start a session
 
@@ -65,4 +107,4 @@ Claude Code is not offered. Its endpoint comes from environment variables,
 and an `env` block in its settings outranks them, so a session could keep
 your usual gateway or token.
 
-Related: [[0047-ai-agents|ADR 0047]] · [[calendar-sync|Calendar sync]]
+Related: [[0047-ai-agents|ADR 0047]] · [[0072-inference-runtime|ADR 0072]] · [[calendar-sync|Calendar sync]]

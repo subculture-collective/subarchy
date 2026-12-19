@@ -676,6 +676,73 @@
    "dangerous": false
   },
   {
+   "route": "subcult model delete",
+   "group": "model",
+   "args": "<ollama | llama-cpp>",
+   "summary": "Delete a model server's downloaded models, after showing them",
+   "examples": [
+    "subcult model delete ollama"
+   ],
+   "requires_sudo": true,
+   "dangerous": true
+  },
+  {
+   "route": "subcult model install",
+   "group": "model",
+   "args": "[ollama | llama-cpp]",
+   "summary": "Install a server that runs a language model on this machine; asks before the 3 GB download",
+   "examples": [
+    "subcult model install",
+    "subcult model install llama-cpp"
+   ],
+   "requires_sudo": true,
+   "dangerous": false
+  },
+  {
+   "route": "subcult model remove",
+   "group": "model",
+   "args": "<ollama | llama-cpp>",
+   "summary": "Remove a model server and Subarchy's settings for it; its models stay",
+   "examples": [
+    "subcult model remove ollama"
+   ],
+   "requires_sudo": true,
+   "dangerous": true
+  },
+  {
+   "route": "subcult model start",
+   "group": "model",
+   "args": "",
+   "summary": "Start the default model server until you stop it or shut down",
+   "examples": [
+    "subcult model start"
+   ],
+   "requires_sudo": true,
+   "dangerous": false
+  },
+  {
+   "route": "subcult model status",
+   "group": "model",
+   "args": "",
+   "summary": "Show the installed model servers, whether they run and how much their models take",
+   "examples": [
+    "subcult model status"
+   ],
+   "requires_sudo": false,
+   "dangerous": false
+  },
+  {
+   "route": "subcult model stop",
+   "group": "model",
+   "args": "",
+   "summary": "Stop the model server and free its memory",
+   "examples": [
+    "subcult model stop"
+   ],
+   "requires_sudo": true,
+   "dangerous": false
+  },
+  {
    "route": "subcult power auto",
    "group": "power",
    "args": "[--dry-run]",

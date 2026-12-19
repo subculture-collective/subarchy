@@ -61,6 +61,9 @@ type App struct {
 	// Ask, for agents, is the command that answers one question on its
 	// standard output; the question is appended (ADR 0047, 0057).
 	Ask []string `toml:"ask" json:"ask,omitempty"`
+	// Setup is a command that installs and removes the app in place of the
+	// package steps: it is run with install or remove and the app's id.
+	Setup []string `toml:"setup" json:"setup,omitempty"`
 	// Remove, in the user's catalogue, hides the system entry with this id.
 	Remove bool `toml:"remove" json:"-"`
 }
@@ -304,6 +307,9 @@ func (c *Catalog) validate() []error {
 		}
 		if len(a.Ask) > 0 && a.Ask[0] == "" {
 			bad("ask needs a program")
+		}
+		if len(a.Setup) > 0 && a.Setup[0] == "" {
+			bad("setup needs a program")
 		}
 		if !slices.Contains(sources, a.Source) {
 			bad("unknown source %q", a.Source)

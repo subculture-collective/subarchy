@@ -32,7 +32,7 @@ check_notice() {
   cp "$srcdir/plymouth/logo.png" "$srcdir/screensaver/fixture.png"
   package
   tar -cf "$work/core.tar" -C "$pkgdir" .
-  for file in Go-BSD-3-Clause.txt TOML-MIT.txt; do
+  for file in Go-BSD-3-Clause.txt TOML-MIT.txt Qwen3.5-Apache-2.0.txt; do
     check_notice "$work/core.tar" "./usr/share/licenses/subarchy/$file" "$root/LICENSES/$file" || fail "core omitted or changed $file"
   done
   # A directory or broken symlink cannot stand in for readable notice bytes.

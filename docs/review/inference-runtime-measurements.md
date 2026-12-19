@@ -194,7 +194,9 @@ GPU; `ollama` 0.40.24, `llama-cpp` 1.1.1).
   189 s.
 - Removing each server kept its models; deleting them was a separate step.
 
-The sandboxed units have not run on a machine with a GPU.
+On `sputnik`, both servers also ran as user services with the same sandbox
+settings and answered using the RTX 3050 Ti. The packages themselves have not
+been installed on a machine with a GPU.
 
 ## Not measured
 

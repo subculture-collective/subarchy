@@ -9,7 +9,8 @@ import "Model.js" as Model
 
 // Per agent: tokens today and this week, the pace over the last hour, the
 // sessions active today, each rate limit with its reset, and buttons that
-// start the agent or open its own session picker in a terminal. Runs the usage
+// start the agent, open its own session picker or start it against one of the
+// user's local models, in a terminal. Runs the usage
 // command once when it opens (the command's cache makes that cheap); exists
 // only while open.
 PanelBase {
@@ -23,8 +24,8 @@ PanelBase {
 
   Component.onCompleted: query.running = true
 
-  function launch(id, resume) {
-    Quickshell.execDetached(Model.launchArgv(id, resume))
+  function launch(args) {
+    Quickshell.execDetached(Model.launchArgv(args))
     panel.closePanel()
   }
 
@@ -154,15 +155,50 @@ PanelBase {
           spacing: 6
           ActionButton {
             text: "New session"
-            onClicked: panel.launch(agent.modelData.id, false)
+            onClicked: panel.launch([agent.modelData.id])
           }
           ActionButton {
             visible: agent.modelData.resume === true
             text: "Resume…"
-            onClicked: panel.launch(agent.modelData.id, true)
+            onClicked: panel.launch([agent.modelData.id, "--resume"])
+          }
+        }
+        // The user's local models: where prompts go and to which model, shown
+        // beside the button and again in the terminal before it starts.
+        Repeater {
+          model: Model.models(panel.report, agent.modelData)
+          delegate: Column {
+            id: local
+            required property var modelData
+            width: agent.width
+            spacing: 2
+            Text {
+              width: parent.width
+              text: local.modelData.model + " at " + local.modelData.url
+              textFormat: Text.PlainText
+              wrapMode: Text.WrapAnywhere
+              color: Theme.subtext
+              font.family: Style.uiFontFamily
+              font.pixelSize: Style.fontSize - 1
+            }
+            ActionButton {
+              text: "New session on " + local.modelData.name
+              onClicked: panel.launch([agent.modelData.id, "--model", local.modelData.name])
+            }
           }
         }
       }
+    }
+
+    Text {
+      visible: text !== ""
+      width: parent.width
+      text: panel.report && panel.report.modelsError ? "Local models: " + panel.report.modelsError : ""
+      textFormat: Text.PlainText
+      wrapMode: Text.Wrap
+      color: Theme.error
+      font.family: Style.uiFontFamily
+      font.pixelSize: Style.fontSize - 1
     }
 
     Text {

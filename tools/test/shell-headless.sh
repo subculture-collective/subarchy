@@ -108,8 +108,9 @@ if [ "$1 $2 $3" = "agent usage --json" ]; then
   cat <<'JSON'
 {"scannedAt": "2026-11-08T15:00:00Z", "agents": [
   {"id": "claude", "name": "Claude Code", "found": true, "today": {"input": 1515, "output": 300, "total": 1815}, "week": {"total": 4116}, "paceHour": 1210, "sessions": 1, "limits": []},
-  {"id": "codex", "name": "Codex", "found": true, "installed": true, "resume": true, "today": {"total": 5700, "output": 700}, "week": {"total": 13400}, "paceHour": 2300, "sessions": 1, "plan": "pro",
-   "limits": [{"name": "primary", "usedPercent": 54.2, "windowMinutes": 300, "resetsAt": "2026-11-08T17:10:00Z"}]}]}
+  {"id": "codex", "name": "Codex", "found": true, "installed": true, "resume": true, "local": true, "today": {"total": 5700, "output": 700}, "week": {"total": 13400}, "paceHour": 2300, "sessions": 1, "plan": "pro",
+   "limits": [{"name": "primary", "usedPercent": 54.2, "windowMinutes": 300, "resetsAt": "2026-11-08T17:10:00Z"}]}],
+ "models": [{"name": "desk", "url": "http://127.0.0.1:11434/v1", "model": "fixture", "key": false}]}
 JSON
   exit 0
 fi
@@ -1018,6 +1019,11 @@ if command -v wtype >/dev/null; then
     fail "the resume button did not start the agent once: $(cat "$home1/uwsm-log" 2>&1)"
   st=$(status "$home1")
   [[ $(json 'd.get("panel")') != subcult.agents ]] || fail "the agents panel stayed open after a launch: $st"
+  # The third starts it against the user's local model.
+  HOME=$home1 quickshell ipc -p "$shell" call subcult.shell panel subcult.agents >/dev/null
+  wtype -s 1000 -k Tab -s 100 -k Tab -s 100 -k Tab -s 100 -k space
+  sleep 1
+  [[ $(tail -n 1 "$home1/uwsm-log") == *"sh codex --model desk" ]] || fail "the local model button: $(cat "$home1/uwsm-log")"
 fi
 HOME=$home1 quickshell ipc -p "$shell" call subcult.shell panel close >/dev/null
 # SomaFM: in the default layout; `play <id>` before the channel list has

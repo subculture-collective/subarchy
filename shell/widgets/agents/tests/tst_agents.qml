@@ -72,10 +72,17 @@ TestCase {
   }
 
   function test_launchArgv() {
-    const a = Model.launchArgv("codex", false)
+    const a = Model.launchArgv(["codex"])
     compare(a.slice(0, 5), ["uwsm-app", "--", "xdg-terminal-exec", "sh", "-c"])
     compare(a.slice(6), ["sh", "codex"])
-    compare(Model.launchArgv("codex", true).slice(6), ["sh", "codex", "--resume"])
+    compare(Model.launchArgv(["codex", "--resume"]).slice(6), ["sh", "codex", "--resume"])
+  }
+
+  function test_models() {
+    const desk = { name: "desk", url: "http://desk:11434/v1", model: "m" }
+    compare(Model.models({ models: [desk] }, { id: "codex", local: true }), [desk])
+    compare(Model.models({ models: [desk] }, { id: "claude", local: false }), [], "only agents that take one per session")
+    compare(Model.models({}, { id: "codex", local: true }), [], "none until the user adds one")
   }
 
   function test_staleLimits() {

@@ -217,6 +217,7 @@ Run the installer on tty1 with the dock unplugged, so Ethernet is off.
 - [ ] **D31** Hold Alt and tap Tab and Shift+Tab, with windows on several workspaces; repeat with Right Alt, and again right after `systemctl --user restart subcult-shell` restarts the shell. *Expect:* cards with icons, most recent first; releasing either Alt focuses the choice; a quick tap goes to the previous window, also on the first Alt-Tab after the restart. (#113, #169)
 - [ ] **D32** Copy text and an image, press Super+Ctrl+V and pick an older entry; copy a password from Proton Pass; run `subcult clipboard copy`, `list` and `clear`. *Expect:* history newest first; the password is not stored and clears after 30 s; `copy` returns at once. (#112)
 - [ ] **D33** (new) Run `pkexec true`, type a wrong password, then the right one without clicking. Run it again, click elsewhere in the dialog, and press Escape. *Expect:* a retry message with focus kept in the field; the right password works with no click; Escape cancels. Post the result on #85. (#85, #169)
+- [ ] **D34** Optional, with a model server on this machine or the tailnet: add it to `~/.config/subcult/agent-models.toml` ([[agent-local-models]]) and press its button in the Agents panel. *Expect:* the terminal shows the destination and model and waits for Enter; stop the server and it says so without starting Codex; remove the entry and the button is gone. (#403)
 
 ## 5 Lock, idle, suspend, lid, fingerprint
 

@@ -57,6 +57,7 @@ type Agent struct {
 	Found      bool      `json:"found"`     // the provider's files exist
 	Installed  bool      `json:"installed"` // its command is on PATH
 	Resume     bool      `json:"resume"`    // it can resume a session and has some
+	Local      bool      `json:"local"`     // it can be started against a local model
 	Today      Window    `json:"today"`
 	Week       Window    `json:"week"`
 	PaceHour   int       `json:"paceHour"` // tokens in the last hour
@@ -71,6 +72,9 @@ type Agent struct {
 type Report struct {
 	ScannedAt time.Time `json:"scannedAt"`
 	Agents    []Agent   `json:"agents"`
+	// The user's local models, or why they could not be read.
+	Models      []LocalModel `json:"models,omitempty"`
+	ModelsError string       `json:"modelsError,omitempty"`
 }
 
 const bucketLen = 10 * time.Minute
@@ -130,8 +134,11 @@ type provider struct {
 	resume   []string // the arguments that open its own session picker; none when it has no resume
 	// resumeDir is the folder the picker has to start in, when it matters.
 	resumeDir func(home string) string
-	dir       func(home string) string
-	match     func(path string) bool
+	// local gives the arguments that point one session at a local model; nil
+	// when the tool cannot do that without its own settings changing.
+	local func(LocalModel) []string
+	dir   func(home string) string
+	match func(path string) bool
 	// seen is the file's own set of message ids, for providers that repeat a message's usage.
 	parse func(line string, seen map[string]bool) (at time.Time, in, out int, limits []Limit, plan string, ok bool)
 }
@@ -144,7 +151,7 @@ var providers = []provider{
 		parse: parseClaude,
 	},
 	{
-		id: "codex", name: "Codex", bin: "codex", resume: []string{"resume", "--all"},
+		id: "codex", name: "Codex", bin: "codex", resume: []string{"resume", "--all"}, local: codexLocal,
 		dir:   func(home string) string { return filepath.Join(home, ".codex", "sessions") },
 		match: func(p string) bool { return strings.HasSuffix(p, ".jsonl") },
 		parse: parseCodex,
@@ -164,6 +171,7 @@ func Scan(home string, cache *Cache, now time.Time) Report {
 		_, err := exec.LookPath(p.bin)
 		a.Installed = err == nil
 		a.Resume = a.Installed && a.Found && len(p.resume) > 0
+		a.Local = a.Installed && p.local != nil
 		var limitAt time.Time
 		dayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 		_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {

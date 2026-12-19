@@ -4,11 +4,12 @@
   {
    "route": "subcult agent launch",
    "group": "agent",
-   "args": "<agent> [--resume]",
-   "summary": "Start a coding agent in this terminal, or pick one of its sessions to resume",
+   "args": "<agent> [--resume | --model <name>]",
+   "summary": "Start a coding agent in this terminal, pick one of its sessions to resume, or start it against a local model",
    "examples": [
     "subcult agent launch claude",
-    "subcult agent launch codex --resume"
+    "subcult agent launch codex --resume",
+    "subcult agent launch codex --model desk"
    ],
    "requires_sudo": false,
    "dangerous": false

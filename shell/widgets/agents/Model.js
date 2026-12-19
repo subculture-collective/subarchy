@@ -41,11 +41,16 @@ function note(agent) {
   return agent.resume ? "" : "Has no way to resume a session"
 }
 
-// The argv that starts an agent in the default terminal, or opens its own
-// session picker there. The terminal stays open only when that fails.
-function launchArgv(id, resume) {
+// The argv that runs `subcult agent launch` with these arguments in the
+// default terminal, which stays open only when that fails.
+function launchArgv(args) {
   return ["uwsm-app", "--", "xdg-terminal-exec", "sh", "-c",
-    'subcult agent launch "$@" || { printf "\\n[exit %d] Press Enter to close." "$?"; read -r _; }', "sh", id].concat(resume ? ["--resume"] : [])
+    'subcult agent launch "$@" || { printf "\\n[exit %d] Press Enter to close." "$?"; read -r _; }', "sh"].concat(args)
+}
+
+// The user's local models an agent can be started against.
+function models(report, agent) {
+  return agent.local === true && report && Array.isArray(report.models) ? report.models : []
 }
 
 function initial(agent) {

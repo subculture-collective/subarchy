@@ -72,5 +72,12 @@ Built into the base system, lighter than Omarchy:
   time, and `codex resume --all` (flags checked against Claude Code 2.1.353
   and Codex 0.179.0). A rate-limit window that has reset since Codex wrote
   it no longer counts in the bar.
+- 2026-12-19: Codex can start against one of the user's local or tailnet
+  models ([[agent-local-models|Local models for agents]], issue #403) through
+  per-session `-c` overrides. Claude Code is left out: an `env` block in its
+  settings outranks the process environment, so a session pointed elsewhere
+  by variables could keep the user's gateway or token, and `--settings`,
+  which outranks that, would need the key in an argument or a file. The key
+  stays in the keyring and nothing falls back to a cloud model.
 
 Related: [[decision-map|Decision map]] · [[0046-distribution-cli|ADR 0046]] · [[0044-default-apps|ADR 0044]]

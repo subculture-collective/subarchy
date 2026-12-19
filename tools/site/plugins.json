@@ -17,7 +17,7 @@
   "agents": {
    "category": "tools",
    "summary": "How much of their limits your coding agents have used.",
-   "about": ["Reads the local usage files of Claude Code and Codex through <code>subcult agent usage --json</code>. The bar shows each agent's tightest limit, or its tokens today when it keeps no limits on disk; the panel has the rest, and buttons that start an installed agent or open its own session picker in a terminal.", "Reading usage sends nothing over the network, and an agent starts only when you press its button. The widget runs only while it is in the bar, and stays hidden until an agent is installed or has written files."],
+   "about": ["Reads the local usage files of Claude Code and Codex through <code>subcult agent usage --json</code>. The bar shows each agent's tightest limit, or its tokens today when it keeps no limits on disk; the panel has the rest, and buttons that start an installed agent or open its own session picker in a terminal. Codex can also start against a model on this machine or your tailnet that you list in <code>~/.config/subcult/agent-models.toml</code>.", "Reading usage sends nothing over the network, and an agent starts only when you press its button. The widget runs only while it is in the bar, and stays hidden until an agent is installed or has written files."],
    "settings": {"agents": "The agents to show, from <code>claude</code> and <code>codex</code>."}
   },
   "audio": {

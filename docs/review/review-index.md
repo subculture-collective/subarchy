@@ -32,6 +32,7 @@ review can be a yes/no pass.
 | [[release-notes-0.0.0\|Release notes 0.0.0]] | Draft for #84 (checklist Q21): tested hardware, untested ports, limitations and what is not in the release; tag-time fields still empty |
 | [[release-procedure\|Release procedure]] | Tag-time steps for #351: rename, `SHA256SUMS`, signing on soyuz, public key places and the object-storage upload |
 | [[inference-runtime-measurements\|Inference runtime measurements]] | #382: whether to offer a local model runtime, and which; the questions are in [[0072-inference-runtime\|ADR 0072]] |
+| [[performance-baseline\|Performance baseline]] | #392: startup, idle and memory pressure in an 8 GiB guest, and the laptop run that is still to do |
 
 ## How to review
 

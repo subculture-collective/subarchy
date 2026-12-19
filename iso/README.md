@@ -134,6 +134,13 @@ make install-test-net       # the net image, guided, online
 make install-test-online    # the full image, guided, network on (#337)
 ```
 
+To measure instead of check (#392), `install-test.py --skip-install --measure N ISO`
+runs `tools/iso/measure.py` over N pairs of cold starts of the installed disk
+in an 8 GiB guest, on a throwaway overlay. The records go to
+`build/vm/measure`. `measure.py` also runs by itself on an installed machine;
+[the results and the laptop steps](../docs/review/performance-baseline.md)
+are in the docs.
+
 The boot test passes when the image reaches a root shell, `/etc/os-release`
 says Subarchy, the kernel is the snapshot's `linux-zen` (build.sh writes its version beside the image as `<image>.kernel`, and the live package list as `<image>.pkglist.txt`), systemd reports `running` or
 `degraded`, and the screen is `/dev/console`. The systemd greeting now

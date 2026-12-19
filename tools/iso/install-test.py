@@ -41,6 +41,7 @@ import time
 from pathlib import Path
 from typing import NamedTuple
 
+from measure import quietest_minute, session_processes, thread_wakeups
 from vmlib import ANSI, OVMF_CODE, OVMF_VARS, Serial, colours_in, distinct_colours, has_colour, install_list_packages, load_notice_matrix, notice_commands, notice_failures, notice_paths, qemu_command, screendump, send_keys, system_state_ok, type_text
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -102,60 +103,6 @@ def idle_ok(switches: int) -> bool:
     in all for a quiet minute).
     """
     return budget_ok("shell_main_thread_wakeups_per_minute", switches, 3)
-
-
-def thread_wakeups(before: str, after: str) -> int | None:
-    """Wake-ups over all threads between two samples of `tid count` lines.
-
-    Only threads in both samples count. A thread that exited in between took
-    its count with it, and a plain difference of two sums came out as 60, 0
-    and -10 for the same build; a thread that started in between has no
-    earlier count. None when a sample has no usable line.
-    """
-    def read(text: str) -> dict[str, int]:
-        rows = (line.split() for line in text.splitlines())
-        return {r[0]: int(r[1]) for r in rows if len(r) == 2 and r[0].isdigit() and r[1].isdigit()}
-    first, second = read(before), read(after)
-    if not first or not second:
-        return None
-    return sum(second[tid] - count for tid, count in first.items() if tid in second)
-
-
-def quietest_minute(sample, attempts: int = 3) -> tuple[int, int]:
-    """The quietest of `attempts` idle minutes, as (main thread, all threads).
-
-    `sample()` waits a minute and returns both counts, or None when they
-    could not be read. Something else waking the shell (a D-Bus signal, a
-    job still finishing after the tests before) only ever adds to a minute:
-    runs of the same build read 11 to 16 against a limit of 15. A timer or
-    a polling loop shows in every minute, so the quietest one is judged.
-    Every minute is sampled, so the reported value is the quietest one and
-    shows the headroom (issue #289): stopping at the first minute within
-    budget reported 13 to 15 for builds whose quietest minute was lower.
-    """
-    best = (-1, -1)
-    for _ in range(attempts):
-        got = sample()
-        if got is None:
-            return (-1, -1)
-        if best[0] < 0 or got[0] < best[0]:
-            best = got
-    return best
-
-
-def session_processes(ps: str, count: int = 15) -> list[tuple[int, str]]:
-    """The largest `count` processes of `ps -o rss=,comm=` output, as (KiB, name).
-
-    The memory budget is the sum over every process of the user; this list
-    says which processes make it up (issue #289). Lines that are not a
-    number and a name (serial noise) are left out.
-    """
-    rows = []
-    for line in ps.splitlines():
-        parts = line.split(None, 1)
-        if len(parts) == 2 and parts[0].isdigit():
-            rows.append((int(parts[0]), parts[1].strip()))
-    return sorted(rows, key=lambda row: -row[0])[:count]
 
 
 def write_config() -> None:
@@ -1601,14 +1548,79 @@ def boot_snapshot(disk: Path, vars_file: Path, kernel: str = "linux-zen", recove
 SB_VAR = "/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c"
 
 
-def unlock_and_login(serial: Serial) -> None:
+MEASURE_MEMORY = "8192"
+MEASURE_SERVICES = "graphical-session.target subcult-shell.service"
+
+
+def measure_cold_starts(base: Path, firmware: Path, runs: int) -> bool:
+    """Run tools/iso/measure.py over `runs` pairs of cold starts of an 8 GiB
+    guest (issue #392): one start left idle, then one with the memory load
+    and the OOM run. Each record goes to build/vm/measure with the host's
+    load, and the guest's time from the poweroff command to QEMU's exit."""
+    out = VM / "measure"
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    out.chmod(0o777)  # the guest's user writes here; the 9p share passes modes through
+    disk, nvram = overlay(base, firmware, "measure")
+    sudo = f"echo {PASSWORD} | sudo -S -p ''"
+    # O_DIRECT: the host's page cache would make every later start a warm one.
+    cmd = qemu_command(
+        nvram, "-drive", f"file={disk},if=virtio,format=qcow2,cache=none",
+        "-virtfs", f"local,path={ROOT / 'tools' / 'iso'},mount_tag=tools,security_model=none,readonly=on",
+        "-virtfs", f"local,path={out},mount_tag=out,security_model=none", memory=MEASURE_MEMORY,
+    )
+    for number in range(2 * runs + 1):
+        name = f"{(number + 1) // 2}-{'idle' if number % 2 else 'pressure'}"
+        host_load = os.getloadavg()[0]
+        started = time.monotonic()
+        proc, serial, log = start(cmd, VM / f"measure-{number}.log")
+        try:
+            prompt = unlock_and_login(serial) - started
+            if number == 0:
+                # The first start prepares the disk: no greeter, so the session starts by itself.
+                serial.run(
+                    f"{sudo} -v && sudo mkdir -p /etc/sddm.conf.d && printf '[Autologin]\nUser={USER}\nSession=subarchy.desktop\n'"
+                    " | sudo tee /etc/sddm.conf.d/zz-install-test.conf >/dev/null")
+            else:
+                state = serial.run("systemctl is-system-running --wait", timeout=180).strip()
+                ready = wait_for(serial, f"[ \"$(systemctl --user is-active {MEASURE_SERVICES} | sort -u)\" = active ] && echo READY", 120)
+                if "READY" not in ready:
+                    raise ValueError(f"{name}: the desktop did not start ({state})")
+                serial.run(f"{sudo} sh -c 'mkdir -p /run/tools /run/out; mount -t 9p -o trans=virtio,ro tools /run/tools; mount -t 9p -o trans=virtio out /run/out'")
+                flags = "" if number % 2 else "--pressure --oom"
+                done = serial.run(f"python3 /run/tools/measure.py --out /run/out/{name}.json {flags}; echo EXIT=$?", timeout=1500)
+                if "EXIT=0" not in done:
+                    raise ValueError(f"{name}: {done[-1500:]}")
+            serial.send(f"{sudo} systemctl poweroff\n")
+            asked = time.monotonic()
+            proc.wait(timeout=180)
+            if number:
+                record = json.loads((out / f"{name}.json").read_text())
+                record["host"] = {"load_before": round(host_load, 1), "load_after": round(os.getloadavg()[0], 1),
+                                  "start_to_passphrase_ms": round(prompt * 1000),
+                                  "poweroff_to_exit_ms": round((time.monotonic() - asked) * 1000)}
+                (out / f"{name}.json").write_text(json.dumps(record, indent=1) + "\n")
+                print(f"install-test: ok   measured {name}, host load {host_load:.1f}", flush=True)
+        except (TimeoutError, ValueError, OSError, subprocess.TimeoutExpired) as e:
+            proc.kill()
+            print(f"install-test: FAIL measuring {name}: {e}", file=sys.stderr)
+            return False
+        finally:
+            stop(proc, log)
+    return True
+
+
+def unlock_and_login(serial: Serial) -> float:
+    """Unlock the disk and log in; returns when the passphrase prompt came."""
     serial.expect(re.compile(rb"assphrase for"), 240)
+    prompted = time.monotonic()
     serial.send(PASSPHRASE + "\n")
     serial.expect(re.compile(rb"login: "), 180)
     serial.send(USER + "\n")
     serial.expect(re.compile(rb"Password: "), 30)
     serial.send(PASSWORD + "\n")
     serial.claim_prompt(60)
+    return prompted
 
 
 def boot_secureboot(disk: Path, vars_file: Path) -> bool:
@@ -1898,6 +1910,8 @@ def main() -> int:
     ap.add_argument("--offline", action="store_true", help="install with the guest's network off (needs --guided)")
     ap.add_argument("--net", action="store_true", help="install from the network-install image, online (needs --guided)")
     ap.add_argument("--kernel-recovery", metavar="YYYY/MM/DD", help="run recovery against a later Arch archive after installation")
+    ap.add_argument("--measure", type=int, default=0, metavar="N",
+                    help="measure N pairs of cold starts in an 8 GiB guest after installation (tools/iso/measure.py), and no other check")
     args = ap.parse_args()
     if args.kernel_recovery and not re.fullmatch(r"[0-9]{4}/[0-9]{2}/[0-9]{2}", args.kernel_recovery):
         ap.error("--kernel-recovery expects YYYY/MM/DD")
@@ -1919,6 +1933,8 @@ def main() -> int:
         except (TimeoutError, ValueError) as e:
             print(f"install-test: FAIL kernel recovery: {e}", file=sys.stderr)
             return 1
+    if args.measure:
+        return 0 if measure_cold_starts(disk, vars_file, args.measure) else 1
     # A failed check in one stage does not skip the others.
     ok = boot(disk, vars_file, args.guided and not args.offline and not args.net)
     ok = boot_snapshot(disk, vars_file) and ok

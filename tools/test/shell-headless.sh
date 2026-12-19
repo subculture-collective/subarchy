@@ -528,7 +528,7 @@ shot HEADLESS-1
 [[ $(pixel 503 667) == 100B19 ]] || fail "the OSD's surface stayed after it hid (got $(pixel 503 667))"
 
 # Alt-Tab answers its IPC calls (no windows here, so nothing to show).
-for call in next prev cancel; do
+for call in next prev overview cancel; do
   HOME=$home1 quickshell ipc -p "$shell" call subcult.altswitch "$call" >/dev/null 2>&1 ||
     fail "Alt-Tab IPC call $call failed"
 done

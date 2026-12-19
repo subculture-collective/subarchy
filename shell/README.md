@@ -57,12 +57,12 @@ Keys reach the shell as Hyprland global shortcuts with the appid `subcult`:
 `default/hypr/bindings.lua` binds them with `hl.dsp.global("subcult:<name>")`
 and Quickshell `GlobalShortcut` objects receive them, so a key press starts
 no process. The names are `launcher-toggle`, `clipboard`, `alias.<name>`, `altswitch-next`,
-`altswitch-prev`, `altswitch-commit`, `brightness-up`, `brightness-down` and `capslock`; `hyprctl dispatch
+`altswitch-prev`, `altswitch-commit`, `overview`, `overview-close`, `brightness-up`, `brightness-down` and `capslock`; `hyprctl dispatch
 'hl.dsp.global("subcult:altswitch-next")'` sends one by hand.
 
 IPC: `quickshell ipc -p /usr/share/subcult/shell show` lists the targets
 (`subcult.shell status`, `subcult.osd flash <volume|brightness|capslock|workspace>`,
-`subcult.altswitch next|prev|commit|cancel|state`,
+`subcult.altswitch next|prev|commit|overview|cancel|state`,
 `subcult.launcher open|close|toggle|clearHistory|search <query>|type <query>|enter|hotkey <alias>|state`,
 `subcult.screencasts setRecording true|false`).
 Tests and scripts use it. The key bindings do not, except through

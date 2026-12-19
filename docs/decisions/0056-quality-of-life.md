@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 56
 created: 2026-11-07
-updated: 2026-11-14
+updated: 2026-12-19
 tags: [decision, adr, shell, apps]
 aliases: [ADR 0056, Quality of life, QoL, Keybindings]
 ---
@@ -122,6 +122,11 @@ offers a mode that keeps `@home` and the user. Needs the installer changes in
   state ("idle") were checked against the pinned 1.2.1 source
   (`src/config/root.rs`, `src/app/status.rs`). Voxtype's own hotkey
   (ScrollLock, needs the `input` group) stays as shipped.
+
+- 2026-12-19 (#402): three-finger touchpad gestures. Sideways changes
+  workspace; up and down open and close the window switcher as an overview.
+  The user's own `hl.gesture` replaces a default and `sub.gestures_off()`
+  removes them (`default/hypr/gestures.lua`).
 
 ## Consequences
 

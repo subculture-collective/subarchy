@@ -69,7 +69,8 @@ printf '\x89PNG\r\n\x1a\nimage' >"$work/in.png"
 open_source --type image/png <"$work/in.png"
 close_source
 pasted --type image/png >"$work/out.png"
-cmp -s "$work/in.png" "$work/out.png" || fail "the image did not outlive its source"
+# The CI shell image has no cmp.
+[[ $(sha256sum <"$work/in.png") == "$(sha256sum <"$work/out.png")" ]] || fail "the image did not outlive its source"
 
 # Retention is independent of the history: emptying the history's folder
 # under it changes nothing.

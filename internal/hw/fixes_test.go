@@ -375,6 +375,43 @@ func TestFixesVendors(t *testing.T) {
 	}
 }
 
+// #388: the DX13260's amplifiers are on SoundWire, so amplifier detection
+// (ACPI CSC3551) does not select their firmware; the two fixes do.
+func TestFixesDellDX13260(t *testing.T) {
+	const speakers, sidecar, firmware = "dell-xps13-ptl-speakers", "dell-xps13-sidecar-amps", "linux-firmware-cirrus"
+	tests := []struct {
+		name, model, product, sku string
+		speakers, sidecar         bool
+	}{
+		{"Panther Lake", "204", "XPS 13 DX13260", "0E54", true, false},
+		{"Wildcat Lake, sidecar SKU", "213", "XPS 13 DX13260", "0E53", false, true},
+		{"sidecar SKU in lower case", "213", "XPS 13 DX13260", "0e53", false, true},
+		{"Wildcat Lake, another SKU", "213", "XPS 13 DX13260", "0E530", false, false},
+		{"another Panther Lake XPS", "204", "XPS 14 DA14260", "0E53", false, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			m, err := Detect(fixtureRoot(t, map[string]string{
+				"proc/cpuinfo":                "vendor_id\t: GenuineIntel\nmodel\t\t: " + tt.model + "\n",
+				"sys/class/dmi/id/sys_vendor": "Dell Inc.\n", "sys/class/dmi/id/product_name": tt.product + "\n", "sys/class/dmi/id/product_sku": tt.sku + "\n",
+			}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if m.CirrusAmp {
+				t.Fatal("the fixture has no ACPI amplifier")
+			}
+			got := fixNames(Fixes(m))
+			if contains(got, speakers) != tt.speakers || contains(got, sidecar) != tt.sidecar {
+				t.Errorf("fixes: %v", got)
+			}
+			if contains(Select(m).Packages, firmware) != (tt.speakers || tt.sidecar) {
+				t.Errorf("packages: %v", Select(m).Packages)
+			}
+		})
+	}
+}
+
 // #386: TUXEDO and Slimbook machines get the note and no blacklist. A file
 // already there, the user's or an earlier Subarchy's, is not touched.
 func TestNoClevoBlacklist(t *testing.T) {

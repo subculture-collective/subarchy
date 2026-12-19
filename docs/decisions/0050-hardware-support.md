@@ -145,5 +145,13 @@ port with them.
   installed. `tuxedo-keyboard` stays in the catalogue as a note. A migration
   offers to set an unchanged file aside on a machine without those drivers.
   Untested on TUXEDO, Slimbook or any other Clevo or Uniwill hardware.
+- 2026-12-19: Dell XPS 13 DX13260 audio (#388). Arch carries what the two
+  Omarchy packages worked around, so neither needs packaging. The firmware is
+  in `linux-firmware-cirrus` from 20260910-1. The kernel entries for SKUs
+  0E53 and 0E54 are in Linux 7.2 and, as a backport, in LTS from 6.18.53, so
+  both kernels in the pinned snapshot have them. Both fixes now select the
+  firmware package, because amplifier detection looks for ACPI CSC3551 and
+  misses these SoundWire amplifiers. A migration installs it on an existing
+  DX13260. Untested on a DX13260.
 
 Related: [[decision-map|Decision map]] · [[0005-firmware|ADR 0005]] · [[0006-gpu-drivers|ADR 0006]] · [[0049-installer|ADR 0049]]

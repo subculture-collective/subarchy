@@ -57,6 +57,11 @@ const vendorBroadcom = 0x14e4
 
 var broadcomWLRadios = map[uint16]bool{0x43a0: true, 0x4331: true}
 
+// The kernel half of the DX13260's speakers: sof_sdw's sidecar amplifier
+// entries for 1028:0e53 and 1028:0e54 (commit efd80de2de9d).
+const dellSidecarKernel = "The kernel needs its own entry for these amplifiers: Linux 7.2 and later have it, and so does LTS from 6.18.53. " +
+	"linux-zen 7.3.4 and linux-lts 6.18.63 both qualify; an LTS before 6.18.53 does not"
+
 // matches answers one of the matching questions (match.go) by name.
 func matches(m Machine, question string) bool {
 	mt, ok := FindMatcher(question)
@@ -209,15 +214,18 @@ var catalogue = []Fix{
 		applies: func(m Machine) bool { return m.Match("Yoga Pro 7 14IAH10") },
 	},
 	{
-		Name: "dell-xps13-ptl-speakers", Summary: "Dell XPS 13 DX13260 (Panther Lake) speaker firmware",
-		Source:  "install/hardware/dell-xps13-ptl-speaker-firmware.sh",
-		Note:    "linux-firmware-cirrus-dx13260 is not in Arch's repositories; package it under packaging/aur before this fix can install it",
+		// #388: CS35L56 amplifiers on SoundWire, which Detect's CirrusAmp
+		// (ACPI CSC3551) does not see. Firmware and kernel support are
+		// separate, and each installed kernel needs its own.
+		Name: "dell-xps13-ptl-speakers", Summary: "Dell XPS 13 DX13260 (Panther Lake): the speaker amplifiers' firmware",
+		Source: "install/hardware/dell-xps13-ptl-speaker-firmware.sh", Packages: []string{"linux-firmware-cirrus"},
+		Note:    "the 10280e54 files are in linux-firmware-cirrus 20260910-1 and later. " + dellSidecarKernel,
 		applies: func(m Machine) bool { return m.Match("DX13260") && isPantherLake(m) },
 	},
 	{
-		Name: "dell-xps13-sidecar-amps", Summary: "Dell XPS 13 DX13260 with the sidecar amplifiers (SKU 0E53)",
-		Source:  "install/hardware/dell-xps13-sidecar-amps.sh",
-		Note:    "dell-xps13-sidecar-amps and its apply step are not in Arch's repositories; package them under packaging/aur first",
+		Name: "dell-xps13-sidecar-amps", Summary: "Dell XPS 13 DX13260 with SKU 0E53: the sidecar amplifiers' firmware",
+		Source: "install/hardware/dell-xps13-sidecar-amps.sh", Packages: []string{"linux-firmware-cirrus"},
+		Note:    dellSidecarKernel,
 		applies: func(m Machine) bool { return m.Match("DX13260") && strings.EqualFold(m.Facts.ProductSKU, "0E53") },
 	},
 	{

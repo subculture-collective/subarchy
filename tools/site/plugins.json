@@ -65,6 +65,12 @@
    "about": ["A monitor mark whose tooltip names the output, so you can tell bars apart with several screens. It also shows on minimal bars."],
    "settings": {}
   },
+  "camera": {
+   "category": "tools",
+   "summary": "Brightness, exposure, focus and the other controls a camera has.",
+   "about": ["Click it, choose a camera, and the panel shows the adjustments that camera reports, with a reset to its defaults.", "A camera is open only while the panel is, and nothing is captured."],
+   "settings": {}
+  },
   "downloads": {
    "category": "tools",
    "summary": "Download video and audio with yt-dlp from the bar.",

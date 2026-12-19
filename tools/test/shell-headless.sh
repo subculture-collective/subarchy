@@ -69,6 +69,11 @@ cp -r "$src" "$shell"
 mkdir -p "$work/bin"
 cat >"$work/bin/subcult" <<'STUB'
 #!/bin/sh
+if [ "$1 $2" = "camera watch" ]; then
+  echo $$ >"${0%/bin/*}/camera-pid"
+  echo '{"event":"cameras"}'
+  exec cat
+fi
 # The settings panel reads the font roles and runs the tools it names.
 if [ "$1 $2" = "font current" ]; then
   printf 'monospace   (default)  resolves to DejaVu Sans Mono\nsans-serif  Inter\nserif       (default)  resolves to DejaVu Serif\n'; exit 0
@@ -989,6 +994,19 @@ dl=$(HOME=$home1 quickshell ipc -p "$shell" call subcult.downloads state)
   fail "the download did not finish as expected: $dl"
 st=$(status "$home1")
 [[ $(json '"subcult.downloads" in d["shown"]["HEADLESS-1"]') == True ]] || fail "downloads hidden again when idle: $st"
+# The camera widget, off by default: its helper (the stub) runs only while
+# the panel is open.
+printf '{"layout": {"left": ["subcult.test-probe", "subcult.camera"]}}\n' >"$home1/.config/subcult/shell/bar.json"
+sleep 2
+st=$(status "$home1")
+[[ $(json '"subcult.camera" in d["shown"]["HEADLESS-1"]') == True ]] || fail "camera did not load when enabled: $st"
+[[ ! -e "$work/camera-pid" ]] || fail "the camera helper ran before its panel opened"
+HOME=$home1 quickshell ipc -p "$shell" call subcult.shell panel subcult.camera >/dev/null
+for _ in $(seq 20); do [[ -s "$work/camera-pid" ]] && break; sleep 0.25; done
+kill -0 "$(cat "$work/camera-pid")" || fail "the camera panel did not start its helper"
+HOME=$home1 quickshell ipc -p "$shell" call subcult.shell panel close >/dev/null
+for _ in $(seq 20); do kill -0 "$(cat "$work/camera-pid")" 2>/dev/null || break; sleep 0.25; done
+if kill -0 "$(cat "$work/camera-pid")" 2>/dev/null; then fail "the camera helper outlived its panel"; fi
 # The agents widget, off by default: enabled in bar.json it loads, reports
 # its timer, shows the (stub) usage and opens its panel.
 printf '{"layout": {"left": ["subcult.test-probe", "subcult.agents"]}}\n' >"$home1/.config/subcult/shell/bar.json"

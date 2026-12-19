@@ -130,6 +130,20 @@
         "panel": true
       }
     },
+    "subcult.camera": {
+      "dir": "camera",
+      "tests": [
+        "widgets/camera/tests/tst_camera.qml"
+      ],
+      "manifest": {
+        "id": "subcult.camera",
+        "name": "Camera controls",
+        "version": "1.0.0",
+        "api": 0,
+        "kind": "bar-widget",
+        "panel": true
+      }
+    },
     "subcult.clock": {
       "dir": "clock",
       "tests": [

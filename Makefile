@@ -36,6 +36,7 @@ shell-native-test:
 	tools/test/bluetooth-panel-test.sh $(BUILD)/bluetooth-preview
 	tools/test/ht3-panel-test.sh $(BUILD)/ht3-preview
 	tools/test/battery-panel-test.sh $(BUILD)/battery-preview
+	tools/test/camera-panel-test.sh $(BUILD)/camera-preview
 	@for scale in 1 1.6 2; do \
 	  echo "greeter-test: scale $$scale"; \
 	  QT_SCALE_FACTOR="$$scale" tools/test/greeter-test.sh "$(BUILD)/greeter-preview/scale-$$scale" || exit 1; \

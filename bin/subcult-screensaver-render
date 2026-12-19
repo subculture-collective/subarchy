@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 # subcult:summary=Render the screensaver loops from the recorded effects in the palette
 # subcult:args=[--user] [--out DIR] [--palette FILE] [--captures DIR] [--size WxH] [--fps N] [--force]
+# subcult:values=--user | --out | --palette | --captures | --size | --fps | --force
+# subcult:values --out=
+# subcult:values --palette=
+# subcult:values --captures=
+# subcult:values --size=
+# subcult:values --fps=
 # subcult:examples=subcult screensaver render --user | subcult screensaver render --out build/screensaver --palette default/theme/palette.json
 """Renders the SUBCULT screensaver loops (ADR 0036): each recorded ttfx
 effect (a `script` capture with timings, gzipped, under the captures

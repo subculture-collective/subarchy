@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 # subcult:summary=Dell firmware power and charging profiles
 # subcult:args=probe | state [--json] | set <quiet|cool|balanced|performance> | charging set <adaptive|standard|express|primarily-ac|custom [START STOP]>
+# subcult:values=probe | state | set | charging
+# subcult:values state=--json
+# subcult:values set=quiet | cool | balanced | performance
+# subcult:values charging=set
+# subcult:values charging set=adaptive | standard | express | primarily-ac | custom
 # subcult:examples=subcult dell power state | subcult dell power set quiet | subcult dell power charging set custom 60 80
 #
 # ADR 0021: the vendor add-on for Dell laptops, with omarchy-dell-power-

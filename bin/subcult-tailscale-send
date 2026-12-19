@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # subcult:summary=Send files to a machine on your tailnet with Taildrop
 # subcult:args=[--name NAME] <machine> [file...]
+# subcult:values=--name
+# subcult:values --name=
 # subcult:examples=subcult tailscale send kvant | subcult tailscale send kvant ~/notes.pdf
 #
 # ADR 0058. Without files a file picker opens (the desktop portal's). The

@@ -23,6 +23,7 @@ var routes = []dispatch.Described{
 		Summary:  "Show the update channel: stable (an Arch snapshot) or edge (the mirrors)",
 		Examples: []string{"subcult channel"}}},
 	{Words: []string{"channel", "set"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"stable", "edge"}},
 		Summary: "Switch the update channel", Args: "stable | edge", RequiresSudo: true,
 		Examples: []string{"subcult channel set edge", "subcult channel set stable"}}},
 	{Words: []string{"channel", "refresh"}, Metadata: dispatch.Metadata{

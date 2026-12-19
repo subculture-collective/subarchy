@@ -76,6 +76,15 @@ completion() {
   # that have no program of their own.
   cat >"$bin/subcult" <<'STUB'
 #!/bin/sh
+# Argument values, printed for exactly these typed words.
+if [ "$1" = complete ]; then
+  shift
+  case "$*" in
+  "system reboot") printf '%s\n' --now 'two words' '$(touch pwned)' 'a;b' "it's" ;;
+  "system reboot two words") echo after-space ;;
+  esac
+  exit 0
+fi
 [ "$1" = commands ] || exit 0
 printf '  %-30s  %-20s  %s\n' "subcult app install" "<id>..." "Install apps" "subcult app list" "[--json]" "List apps" \
   "subcult system reboot" "" "Restart" "subcult system shutdown" "" "Turn off" "subcult theme reload" "" "Reload"
@@ -90,7 +99,39 @@ STUB
   [[ $out == *"first=app commands help system theme"* ]] || fail "bash completion, first word: $out"
   [[ $out == *"second=reboot shutdown"* && $out == *"third=reboot"* ]] || fail "bash completion, actions: $out"
   [[ $out == *"compiled=install list"* ]] || fail "bash completion misses a compiled command's actions: $out"
+  # Argument values come back quoted for the line being typed, and nothing
+  # in them runs.
+  # shellcheck disable=SC2016
+  out=$(cd "$work/bash" && env -i HOME="$work/bash" PATH="$bin:$PATH" TERM=xterm-256color bash -ic '
+    try() { COMP_WORDS=(subcult system reboot "$@"); COMP_CWORD=$((${#COMP_WORDS[@]} - 1)); _subcult; }
+    try ""; for v in "${COMPREPLY[@]}"; do eval "printf \"<%s>\" $v"; done; echo
+    try "\"two"; printf "double=%s\n" "${COMPREPLY[*]}"
+    try "\"\$"; printf "dollar=%s\n" "${COMPREPLY[*]}"
+    try "'\''it"; printf "single=%s\n" "${COMPREPLY[*]}"
+    try "two\\ "; printf "escaped=%s\n" "${COMPREPLY[*]}"
+    try "\"two words\"" ""; printf "after=%s\n" "${COMPREPLY[*]}"' 2>/dev/null)
+  # shellcheck disable=SC2016  # the values are literal
+  [[ $out == *'<--now><two words><$(touch pwned)><a;b><it'"'"'s>'* ]] || fail "bash completion, argument values: $out"
+  # shellcheck disable=SC2016
+  [[ $out == *"double=two words"* && $out == *'dollar=\$(touch pwned)'* && $out == *"single=it'\\''s"* &&
+    $out == *'escaped=two\ words'* && $out == *"after=after-space"* ]] || fail "bash completion, quoting: $out"
+  [[ ! -e $work/bash/pwned ]] || fail "bash completion ran an argument value"
   if command -v zsh >/dev/null; then
+    # compadd and _files stand in for the completion system's own.
+    # shellcheck disable=SC2016
+    out=$(cd "$work/zsh" && env -i HOME="$work/zsh" PATH="$bin:$PATH" TERM=xterm-256color zsh -fc '
+      file=$0
+      compadd() { if [[ $1 == -a ]]; then set -- -- "${(@P)2}"; fi; shift; (($#)) && printf "<%s>" "$@"; }
+      _files() { printf files; }
+      try() { local -a words=(subcult "$@"); local CURRENT=$#words; source "$file"; echo; }
+      try system reboot ""
+      try system reboot "\"two words\"" ""
+      try system ""
+      try nope ""' "$shelldir/completions/_subcult")
+    # shellcheck disable=SC2016
+    [[ $out == '<--now><two words><$(touch pwned)><a;b><it'"'"'s>'$'\n''<after-space>'$'\n''<reboot><shutdown>'$'\n''files' ]] ||
+      fail "zsh completion, argument values: $out"
+    [[ ! -e $work/zsh/pwned ]] || fail "zsh completion ran an argument value"
     # shellcheck disable=SC2016
     out=$(cd "$work/zsh" && env -i HOME="$work/zsh" PATH="$bin:$PATH" TERM=xterm-256color ZDOTDIR="$work/zsh" \
       zsh -ic 'echo "zsh=${_comps[subcult]} ${_comps[sub]}"' 2>/dev/null)

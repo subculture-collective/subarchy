@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # subcult:summary=Make zsh or bash your login shell
+# subcult:values=zsh | bash
 # subcult:examples=subcult shell set zsh
 #
 # ADR 0041. zsh is the login shell on a new install; bash stays set up the

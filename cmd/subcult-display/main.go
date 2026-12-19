@@ -27,6 +27,7 @@ import (
 
 var routes = []dispatch.Described{
 	{Words: []string{"display", "scale"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"up", "down"}},
 		Summary: "Set the focused display's scale, or step through Omarchy's presets", Args: "<up|down|1..4>",
 		Examples: []string{"subcult display scale up", "subcult display scale 1.6"}}},
 	{Words: []string{"display", "lid"}, Metadata: dispatch.Metadata{
@@ -38,6 +39,7 @@ var routes = []dispatch.Described{
 		Summary:  "List the saved layouts and which one matches the connected monitors",
 		Examples: []string{"subcult display profile list"}}},
 	{Words: []string{"display", "profile", "apply"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--dry-run"}, "*": {"--dry-run"}},
 		Summary: "Apply a saved layout (the matching one when no name is given)", Args: "[<name>] [--dry-run]",
 		Examples: []string{"subcult display profile apply home-dock", "subcult display profile apply --dry-run"}}},
 	{Words: []string{"display", "profile", "remove"}, Metadata: dispatch.Metadata{

@@ -22,16 +22,20 @@ import (
 var routes = func() []dispatch.Described {
 	r := []dispatch.Described{
 		{Words: []string{"hw", "packages"}, Metadata: dispatch.Metadata{
+			Values:   map[string][]string{"": {"--all"}},
 			Summary:  "List the firmware, microcode and GPU driver packages this machine needs (--all: every package it could pick)",
 			Args:     "[--all]",
 			Examples: []string{"subcult hw packages", "subcult hw packages --all"}}},
 		{Words: []string{"hw", "info"}, Metadata: dispatch.Metadata{
+			Values:  map[string][]string{"": {"--json"}},
 			Summary: "Show the detected CPU, GPUs, radios, notes and matches", Args: "[--json]",
 			Examples: []string{"subcult hw info", "subcult hw info --json"}}},
 		{Words: []string{"hw", "fixes"}, Metadata: dispatch.Metadata{
+			Values:  map[string][]string{"": {"--all", "--json", "--markdown"}},
 			Summary: "List the hardware fixes this machine gets (--all: the whole catalogue)", Args: "[--all] [--json | --markdown]",
 			Examples: []string{"subcult hw fixes", "subcult hw fixes --all --json", "subcult hw fixes --all --markdown"}}},
 		{Words: []string{"hw", "apply"}, Metadata: dispatch.Metadata{
+			Values:  map[string][]string{"": {"--target"}, "--target": nil},
 			Summary: "Write the hardware fixes' files (modprobe, initramfs, kernel command line); the installer runs it on the target",
 			Args:    "[--target DIR]", RequiresSudo: true,
 			Examples: []string{"sudo subcult hw apply", "subcult hw apply --target /mnt"}}},
@@ -42,6 +46,7 @@ var routes = func() []dispatch.Described {
 			Summary: "Exit 0 when the product name or family contains the text", Args: "<text>",
 			Examples: []string{"subcult hw match XPS"}}},
 		{Words: []string{"hw", "matches"}, Metadata: dispatch.Metadata{
+			Values:  map[string][]string{"": {"--json"}},
 			Summary: "Answer every hardware question (yes or no)", Args: "[--json]",
 			Examples: []string{"subcult hw matches"}}},
 	}

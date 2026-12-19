@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # subcult:summary=Show or choose the desktop GPU for the next login (hybrid laptops)
 # subcult:args=[intel|nvidia]
+# subcult:values=intel | nvidia
 # subcult:examples=subcult gpu mode | subcult gpu mode nvidia
 #
 # ADR 0006. The choice applies at the next login; NVIDIA mode still falls

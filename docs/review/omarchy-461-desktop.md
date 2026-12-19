@@ -4,7 +4,7 @@ type: review
 status: active
 review: done
 created: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-19
 tags: [review, omarchy]
 ---
 
@@ -111,6 +111,9 @@ upgrade. Revert to the saved layout and remove the optional editor.
 | Battery history, charge limits, sleep drain and health | **Defer** history collection until retention and sampling costs are defined under [[0054-lightweight-battery-first]]. Keep the existing `shell/services/DellPower.qml` controls. |
 | Clipboard persistence, mixed-monitor screenshots, mic meter, audio device filtering, Bluetooth discovery, signal indicators, weather, clock jumps, OSD timing, tray clicks, panel input and reload | **Defer** patches pending reproduction in Subarchy's own shell. Test source close then paste separately from history in `default/system/subcult-clipboard.service`. Exercise duplicate device names during pairing, rapid skips, stale outputs, timezone changes and reload in `tools/test/shell-headless.sh` and a live session. Keep the existing pairing flow until a wrong-device selection is demonstrated. |
 | App cleanup, CLI help, regional editions, translation and manual changes | **Decline** upstream-specific cleanup and text. Preserve user data on removal. `internal/apps/plan.go` and `internal/dispatch` own local behavior. **Defer** translation expansion pending locale scope. Document accepted changes in [[0067-user-manual]]'s workflow. |
+
+Progress 2026-12-19: argument completion was added (issue #406).
+Command metadata lists fixed values and `subcult complete` prints them.
 
 ## Evidence boundary
 

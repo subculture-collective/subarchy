@@ -29,6 +29,7 @@ import (
 
 var routes = []dispatch.Described{
 	{Words: []string{"clipboard", "list"}, Metadata: dispatch.Metadata{
+		Values:  map[string][]string{"": {"--json"}},
 		Summary: "List the clipboard history, newest first", Args: "[--json]",
 		Examples: []string{"subcult clipboard list", "subcult clipboard list --json"}}},
 	{Words: []string{"clipboard", "copy"}, Metadata: dispatch.Metadata{

@@ -227,10 +227,13 @@ var catalogue = []Fix{
 		applies: func(m Machine) bool { return matches(m, "dell-xps-haptic-touchpad") },
 	},
 	{
-		Name: "tuxedo-keyboard", Summary: "TUXEDO and Slimbook laptops: the Clevo WMI module out of the way of the TUXEDO drivers",
+		// #386: Omarchy 4.5.0 also blacklisted clevo_xsm_wmi here, to make way
+		// for the TUXEDO drivers. Those are not installed, and Arch's kernels
+		// have no clevo_xsm_wmi, so no file is written.
+		Name: "tuxedo-keyboard", Summary: "TUXEDO and Slimbook laptops: keyboard backlight and hotkeys (nothing is installed)",
 		Source: "install/hardware/fix-tuxedo-backlight.sh",
-		Files:  map[string]string{"etc/modprobe.d/blacklist-clevo-xsm-wmi.conf": "# Subarchy hardware fix tuxedo-keyboard (ADR 0050)\nblacklist clevo_xsm_wmi\n"},
-		Note:   "tuxedo-drivers-nocompatcheck-dkms is not in Arch's repositories; package it under packaging/aur before the keyboard backlight works",
+		Note: "the kernel's uniwill-laptop driver lists TUXEDO's Uniwill models; linux-zen 7.3.4 has it, linux-lts 6.18.63 does not. " +
+			"It does not cover Clevo models or name Slimbook. The TUXEDO drivers for those are in the AUR (tuxedo-drivers-dkms) and blacklist uniwill_laptop themselves",
 		applies: func(m Machine) bool {
 			v := strings.ToLower(m.Facts.SysVendor)
 			return strings.Contains(v, "tuxedo") || strings.Contains(v, "slimbook")

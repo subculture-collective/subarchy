@@ -343,7 +343,7 @@ func TestFixesVendors(t *testing.T) {
 		{"TUXEDO", map[string]string{
 			"proc/cpuinfo":                "vendor_id\t: GenuineIntel\nmodel\t\t: 186\n",
 			"sys/class/dmi/id/sys_vendor": "TUXEDO\n", "sys/class/dmi/id/product_name": "TUXEDO InfinityBook Pro 14\n",
-		}, []string{"tuxedo-keyboard"}, "etc/modprobe.d/blacklist-clevo-xsm-wmi.conf"},
+		}, []string{"tuxedo-keyboard"}, ""},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -371,6 +371,39 @@ func TestFixesVendors(t *testing.T) {
 	for _, f := range Fixes(m) {
 		if strings.HasPrefix(f.Name, "asus-") || strings.HasPrefix(f.Name, "dell-") || strings.HasPrefix(f.Name, "lenovo-") || f.Name == "tuxedo-keyboard" || f.Name == "framework16-qmk" {
 			t.Errorf("vendor fix %s on a plain machine", f.Name)
+		}
+	}
+}
+
+// #386: TUXEDO and Slimbook machines get the note and no blacklist. A file
+// already there, the user's or an earlier Subarchy's, is not touched.
+func TestNoClevoBlacklist(t *testing.T) {
+	for _, vendor := range []string{"TUXEDO", "SLIMBOOK", "Acme"} {
+		m, err := Detect(fixtureRoot(t, map[string]string{
+			"proc/cpuinfo":                "vendor_id\t: GenuineIntel\nmodel\t\t: 186\n",
+			"sys/class/dmi/id/sys_vendor": vendor + "\n",
+		}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := contains(fixNames(Fixes(m)), "tuxedo-keyboard"); got != (vendor != "Acme") {
+			t.Errorf("%s: tuxedo-keyboard listed = %v", vendor, got)
+		}
+		const path = "etc/modprobe.d/blacklist-clevo-xsm-wmi.conf"
+		target := t.TempDir()
+		if _, _, err := Apply(target, Fixes(m)); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.Stat(filepath.Join(target, path)); err == nil {
+			t.Errorf("%s: the Clevo WMI blacklist was written", vendor)
+		}
+		old := Header + " tuxedo-keyboard (ADR 0050)\nblacklist clevo_xsm_wmi\n"
+		target = fixtureRoot(t, map[string]string{path: old})
+		if _, _, err := Apply(target, Fixes(m)); err != nil {
+			t.Fatal(err)
+		}
+		if b, _ := os.ReadFile(filepath.Join(target, path)); string(b) != old {
+			t.Errorf("%s: an existing file was changed: %q", vendor, b)
 		}
 	}
 }

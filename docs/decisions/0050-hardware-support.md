@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 50
 created: 2026-11-06
-updated: 2026-11-28
+updated: 2026-12-19
 tags: [decision, adr, delivery, hardware]
 aliases: [ADR 0050, R3, Hardware support]
 ---
@@ -139,5 +139,11 @@ port with them.
   comes later. The table is generated from the catalogue in
   `internal/hw/fixes.go` (b1). Whether to get a second test machine is
   decided after the first release (c3).
+- 2026-12-19: the Clevo WMI blacklist is gone (#386). It only stopped the
+  out-of-tree `clevo_xsm_wmi` module, which neither kernel in the pinned
+  snapshot has, to make way for TUXEDO drivers that Subarchy never
+  installed. `tuxedo-keyboard` stays in the catalogue as a note. A migration
+  offers to set an unchanged file aside on a machine without those drivers.
+  Untested on TUXEDO, Slimbook or any other Clevo or Uniwill hardware.
 
 Related: [[decision-map|Decision map]] · [[0005-firmware|ADR 0005]] · [[0006-gpu-drivers|ADR 0006]] · [[0049-installer|ADR 0049]]

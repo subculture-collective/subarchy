@@ -36,7 +36,16 @@ case $1 in
     ;;
   verify)
     [[ $2 == --json ]] || exit 1
-    for file in "$SB_TEST"/root/boot/EFI/*/*; do
+    shift 2
+    if (($# == 0)); then
+      set -- "$SB_TEST"/root/boot/EFI/*/* "$SB_TEST/root/boot/machine/limine_history/old.efi_sha256_abc"
+    fi
+    for file in "$@"; do
+      if [[ $file == *limine_history* ]]; then
+        echo '{"file_name":"history","is_signed":0}'
+        continue
+      fi
+      [[ -f $file ]] || continue
       signed=1
       if [[ $file == */BOOTX64.EFI ]]; then
         [[ ! -e $SB_TEST/skip ]] || continue
@@ -100,6 +109,7 @@ setup >/dev/null 2>&1 && fail "unsigned boot files were accepted"
 
 status() { SUBCULT_TEST_ROOT="$work/root" "$root/bin/subcult-secureboot-status"; }
 out=$(status)
+[[ $out == *"Snapshot history is outside this check"* ]] || fail "$out"
 [[ $out == *"unsigned: "*/BOOTX64.EFI* ]] || fail "$out"
 rm "$work/unsigned"
 touch "$work/skip"
@@ -117,7 +127,7 @@ for expected in unknown mismatch; do
   : >"$work/calls"
   out=$(status)
   [[ $out == *"enforcement: on"* && $out == *"db: $expected"* && $out == *"signatures: signed"* ]] || fail "$out"
-  grep -Ev '^sbctl (list-enrolled-keys|verify) --json$' "$work/calls" && fail "status changed state"
+  grep -Ev '^sbctl (list-enrolled-keys --json|verify --json .+)$' "$work/calls" && fail "status changed state"
   out=$(setup 2>&1) && fail "unsafe rerun: $out"
   [[ $out == *"db: $expected"* && -z $(line 'limine-update') && -z $(line 'enroll-keys') ]] || fail "$out"
 done

@@ -1606,7 +1606,7 @@ def boot_secureboot(disk: Path, vars_file: Path) -> bool:
         "status before enrollment": "Firmware setup mode: on" in before and "Secure Boot enforcement: off" in before
         and "firmware db: unknown" in before,
         "status after enforcing boot": "Secure Boot enforcement: on" in status and "Firmware setup mode: off" in status
-        and "firmware db: match" in status and "Boot file signatures: signed" in status,
+        and "firmware db: match" in status and "Active boot file signatures: signed" in status,
         "subcult secureboot setup succeeded": "SETUP_EXIT=0" in setup,
         "boots with Secure Boot on": after.split()[:1] == ["1"] and after.split()[-1] in ("running", "degraded"),
         "still boots after limine.conf changed": again.split()[:1] == ["1"] and again.split()[-1] in ("running", "degraded"),

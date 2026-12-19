@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# subcult:summary=Show whether Secure Boot is on and boot files are signed
+# subcult:summary=Show Secure Boot enforcement, firmware trust and active boot signatures
 # subcult:examples=subcult secureboot status
 set -euo pipefail
 
@@ -43,7 +43,9 @@ check_signatures() {
   # sbctl verify creates a missing file database, even for a query.
   default_layout && [[ -f $root/var/lib/sbctl/files.json ]] || return 1
   files=("$root/boot/EFI/limine/limine_x64.efi" "$root/boot/EFI/BOOT/BOOTX64.EFI" "$root"/boot/EFI/Linux/*.efi)
-  results=$(sbctl verify --json) || return 1
+  # A whole-ESP scan includes old, unsigned snapshot copies made before
+  # enrollment. Never sign archived images or claim they were verified.
+  results=$(sbctl verify --json "${files[@]}") || return 1
   jq -er --args '
     select(type == "array") |
     (map(select(.is_signed == 1) | .file_name | ascii_downcase)) as $signed |
@@ -60,7 +62,8 @@ echo "Firmware setup mode: $(firmware_flag SetupMode)"
 trust=$(db_match 2>/dev/null) || trust=unknown
 signatures=$(check_signatures 2>/dev/null) || signatures=unknown
 echo "Local signing certificate in firmware db: $trust"
-echo "Boot file signatures: $signatures"
+echo "Active boot file signatures: $signatures"
+echo "Snapshot history is outside this check. Older snapshots may need Secure Boot off for recovery."
 if [[ $trust != match || $signatures != signed ]]; then
   echo "Before enabling Secure Boot, retry status with sudo and check the boot partition and local keys."
   echo "Back up keys and prepare recovery media before changing firmware enrollment."

@@ -679,7 +679,7 @@
    "route": "subcult secureboot status",
    "group": "secureboot",
    "args": "",
-   "summary": "Show whether Secure Boot is on and boot files are signed",
+   "summary": "Show Secure Boot enforcement, firmware trust and active boot signatures",
    "examples": [
     "subcult secureboot status"
    ],

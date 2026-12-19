@@ -5,7 +5,7 @@
 # subcult:examples=sudo subcult secureboot setup
 #
 # ADR 0012. With the firmware in setup mode: create keys with sbctl, sign
-# Limine and the UKIs, enroll Limine's config hash, check that every boot
+# Limine and the UKIs, enroll Limine's config hash, check that each active boot
 # file is signed, and only then enroll the keys next to Microsoft's (GPU and
 # network option ROMs need those). Kernel and bootloader updates are then
 # signed by the sbctl and limine-entry-tool hooks.
@@ -80,6 +80,7 @@ fi
 
 cat <<'EOF'
 
-Boot files are signed and the local signing certificate matches firmware db.
+Active boot files are signed and the local signing certificate matches firmware db.
+Older snapshot images remain unchanged and may need Secure Boot off for recovery.
 Reboot and check enforcement with `sudo subcult secureboot status`.
 EOF

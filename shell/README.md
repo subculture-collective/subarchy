@@ -177,11 +177,18 @@ uses fewer columns and long lists scroll.
 - Clipboard history: `$` and Super+Ctrl+V list what `subcult clipboard`
   keeps: text and PNG copies, newest first, 200 entries, under
   `~/.local/state/subcult/clipboard`. Typing after `$` filters; Enter puts
-  the entry back on the clipboard; the last row clears the history. The
-  watcher is `subcult-clipboard.service` (`wl-paste --watch`, which sleeps
-  on the Wayland socket between copies; no timers). Copies marked
+  the entry back on the clipboard; the last row empties the clipboard and
+  its history (`subcult clipboard clear`). The watcher is
+  `subcult-clipboard.service` (`wl-paste --watch`, which sleeps on the
+  Wayland socket between copies; no timers). Copies marked
   `x-kde-passwordManagerHint` are never stored and are cleared from the
   clipboard after 30 s.
+- A copy outlives the program it came from: `subcult-clipboard-persist.service`
+  (`wl-clip-persist`) takes it over in memory, with or without a history.
+  It leaves copies marked secret with their source, so they go when it does,
+  and it writes nothing to disk. An application's own clear empties the
+  clipboard as before. To turn it off:
+  `systemctl --user mask --now subcult-clipboard-persist.service`.
 - Preview: the pane beside the results shows the selected symbol, an image
   file, a folder's first entries, a text file's first lines, a clipboard
   entry, an expanded snippet or the agent's answer. Long text scrolls;

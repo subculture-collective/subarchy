@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 56
 created: 2026-11-07
-updated: 2026-11-14
+updated: 2026-12-19
 tags: [decision, adr, shell, apps]
 aliases: [ADR 0056, Quality of life, QoL, Keybindings]
 ---
@@ -122,6 +122,12 @@ offers a mode that keeps `@home` and the user. Needs the installer changes in
   state ("idle") were checked against the pinned 1.2.1 source
   (`src/config/root.rs`, `src/app/status.rs`). Voxtype's own hotkey
   (ScrollLock, needs the `input` group) stays as shipped.
+
+- 2026-12-19 (#399): a copy now outlives its source. `wl-clip-persist`
+  (`subcult-clipboard-persist.service`) holds the current selection in
+  memory, apart from the history, and takes no copy marked
+  `x-kde-passwordManagerHint`. `subcult clipboard clear` empties the
+  clipboard too.
 
 ## Consequences
 

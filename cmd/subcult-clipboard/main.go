@@ -1,12 +1,15 @@
 // Command subcult-clipboard serves `subcult clipboard ...`: the clipboard
 // history behind the launcher's "$" prefix and Super+Ctrl+V (ADR 0056,
-// 0057). `clipboard watch` (the session service) runs `wl-paste --watch`,
+// 0057). `clipboard watch` (a session service) runs `wl-paste --watch`,
 // which starts `clipboard store` on every copy: it reads the offered MIME
 // types, skips copies marked secret (and clears them from the clipboard
 // after 30 s), and keeps text and PNG images under
 // ~/.local/state/subcult/clipboard, newest first and capped. `list`,
-// `copy`, `show`, `remove` and `clear` work on that store. Nothing polls:
-// wl-paste sleeps on the Wayland socket between copies.
+// `copy`, `show` and `remove` work on that store; `clear` empties it and
+// the clipboard. `clipboard persist` (a second service) runs
+// wl-clip-persist, which holds the current copy in memory so it outlives
+// its source. Nothing polls: both sleep on the Wayland socket between
+// copies.
 package main
 
 import (
@@ -18,6 +21,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"text/tabwriter"
@@ -40,11 +44,13 @@ var routes = []dispatch.Described{
 	{Words: []string{"clipboard", "remove"}, Metadata: dispatch.Metadata{
 		Summary: "Drop one entry from the history", Args: "<id>"}},
 	{Words: []string{"clipboard", "clear"}, Metadata: dispatch.Metadata{
-		Summary: "Drop the whole clipboard history", Examples: []string{"subcult clipboard clear"}}},
+		Summary: "Drop the clipboard history and empty the clipboard", Examples: []string{"subcult clipboard clear"}}},
 	{Words: []string{"clipboard", "store"}, Metadata: dispatch.Metadata{
 		Summary: "Record the current copy (wl-paste --watch runs this)", Hidden: true}},
 	{Words: []string{"clipboard", "watch"}, Metadata: dispatch.Metadata{
 		Summary: "Record every copy (the session service runs this)", Hidden: true}},
+	{Words: []string{"clipboard", "persist"}, Metadata: dispatch.Metadata{
+		Summary: "Keep a copy after its source closes (the session service runs this)", Hidden: true}},
 }
 
 type app struct {
@@ -83,6 +89,8 @@ func (a *app) run(args []string) int {
 	switch args[0] {
 	case "watch":
 		return a.watch()
+	case "persist":
+		return a.persist()
 	case "store":
 		return a.store()
 	case "list":
@@ -116,6 +124,20 @@ func (a *app) watch() int {
 	}
 	if err := a.execve([]string{"wl-paste", "--watch", exe, "store"}); err != nil {
 		return a.fail(fmt.Errorf("wl-paste: %w", err))
+	}
+	return 0
+}
+
+// persist hands the process to wl-clip-persist, which takes each selection
+// over as it is copied, so it stays when its source closes. It holds it in
+// memory only, leaves a copy marked secret with its source, and leaves alone
+// one it cannot read whole. A later clear empties the clipboard as usual.
+func (a *app) persist() int {
+	if err := a.execve([]string{"wl-clip-persist", "--clipboard", "regular",
+		"--all-mime-type-regex", clipboard.KeptTypes,
+		"--selection-size-limit", strconv.Itoa(clipboard.MaxKept),
+		"--ignore-event-on-error"}); err != nil {
+		return a.fail(fmt.Errorf("wl-clip-persist: %w", err))
 	}
 	return 0
 }
@@ -271,6 +293,17 @@ func (a *app) one(verb, id string) int {
 }
 
 func (a *app) clear() int {
+	// The clipboard first: persist would go on holding what it has. The
+	// history is dropped even when there is no clipboard to empty.
+	_, emptyErr := a.output([]string{"wl-copy", "--clear"}, nil)
+	code := a.clearHistory()
+	if emptyErr != nil {
+		return a.fail(fmt.Errorf("wl-copy --clear: %w", emptyErr))
+	}
+	return code
+}
+
+func (a *app) clearHistory() int {
 	s, err := clipboard.Load(a.dir)
 	if err != nil {
 		return a.clearUnreadable(err)

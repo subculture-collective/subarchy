@@ -162,9 +162,14 @@ func TestListCopyShowRemoveClear(t *testing.T) {
 		t.Error("removing an image entry deletes its file")
 	}
 	out.Reset()
+	f.calls = nil
 	a.run([]string{"clear"})
 	if len(entries(t, a)) != 0 || !strings.Contains(out.String(), "dropped 2") {
 		t.Errorf("clear: %s", out)
+	}
+	// The retained selection goes with the history.
+	if len(f.calls) != 1 || f.calls[0] != "wl-copy --clear" {
+		t.Errorf("clear ran %q", f.calls)
 	}
 }
 
@@ -230,6 +235,23 @@ func TestWatch(t *testing.T) {
 	}
 	if len(ran) != 4 || ran[0] != "wl-paste" || ran[1] != "--watch" || ran[3] != "store" {
 		t.Errorf("execve %q", ran)
+	}
+}
+
+func TestPersist(t *testing.T) {
+	a, _ := newApp(t, &fake{})
+	var ran []string
+	a.execve = func(argv []string) error { ran = argv; return nil }
+	if code := a.run([]string{"persist"}); code != 0 {
+		t.Fatal("persist")
+	}
+	got := strings.Join(ran, " ")
+	if !strings.HasPrefix(got, "wl-clip-persist --clipboard regular ") ||
+		!strings.Contains(got, "--all-mime-type-regex (?i)^(?!"+clipboard.SecretType+").+") {
+		t.Errorf("execve %q", ran)
+	}
+	if entries(t, a) != nil {
+		t.Error("persisting wrote a history")
 	}
 }
 

@@ -190,7 +190,7 @@
    "route": "subcult clipboard clear",
    "group": "clipboard",
    "args": "",
-   "summary": "Drop the whole clipboard history",
+   "summary": "Drop the clipboard history and empty the clipboard",
    "examples": [
     "subcult clipboard clear"
    ],

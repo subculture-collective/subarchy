@@ -615,4 +615,4 @@ function when(iso) {
   return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()] + " " + d.getDate() + " " + hm
 }
 
-const clipClear = { kind: "clipclear", id: "clip:clear", name: "Clear clipboard history", genericName: "Drops every entry and its image files", icon: "edit-clear" }
+const clipClear = { kind: "clipclear", id: "clip:clear", name: "Clear clipboard and history", genericName: "Empties the clipboard and drops every entry", icon: "edit-clear" }

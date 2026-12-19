@@ -13,7 +13,7 @@ pkgdesc="Subarchy: SUBCULT's Arch Linux desktop (subcult CLI, defaults and OS id
 arch=('x86_64')
 url="https://git.subcult.tv/subculture-collective/subarchy"
 license=('GPL-3.0-or-later')
-depends=('bash' 'glibc' 'pam' 'pacman-contrib' 'fakeroot' 'hypridle' 'python-pyte' 'python-pillow' 'ffmpeg' 'qt6-multimedia' 'power-profiles-daemon' 'python-gobject' 'adw-gtk-theme' 'breeze')
+depends=('bash' 'glibc' 'pam' 'pacman-contrib' 'fakeroot' 'hypridle' 'python-pyte' 'python-pillow' 'ffmpeg' 'qt6-multimedia' 'power-profiles-daemon' 'python-gobject' 'adw-gtk-theme' 'breeze' 'wl-clip-persist')
 makedepends=('go' 'git' 'librsvg' 'imagemagick' 'xorg-xcursorgen' 'hyprcursor' 'ttf-dejavu' 'ttf-jetbrains-mono-nerd')
 optdepends=('fprintd: fingerprint unlock on the lock screen (subcult setup fingerprint)')
 options=('!debug')
@@ -268,6 +268,9 @@ package() {
   # Clipboard history for the launcher (ADR 0056); wl-paste sleeps between copies.
   install -Dm644 "$sys/subcult-clipboard.service" "$pkgdir/usr/lib/systemd/user/subcult-clipboard.service"
   ln -s ../subcult-clipboard.service "$pkgdir/usr/lib/systemd/user/graphical-session.target.wants/subcult-clipboard.service"
+  # The current copy stays after its source closes, in memory only (#399).
+  install -Dm644 "$sys/subcult-clipboard-persist.service" "$pkgdir/usr/lib/systemd/user/subcult-clipboard-persist.service"
+  ln -s ../subcult-clipboard-persist.service "$pkgdir/usr/lib/systemd/user/graphical-session.target.wants/subcult-clipboard-persist.service"
 
   # Migrations run once per user by `subcult update` (ADR 0026).
   install -dm755 "$pkgdir/usr/share/subcult/migrations"

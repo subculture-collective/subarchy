@@ -21,6 +21,14 @@ import (
 // SecretType marks a copy that password managers want kept out of history.
 const SecretType = "x-kde-passwordManagerHint"
 
+// KeptTypes matches the MIME types of a copy that may outlive its source:
+// none of them SecretType. wl-clip-persist's --all-mime-type-regex takes it.
+const KeptTypes = "(?i)^(?!" + SecretType + ").+"
+
+// MaxKept is the most bytes of one copy, all its types together, that is
+// held after its source closes; a larger one goes with the source.
+const MaxKept = 128 << 20
+
 // SecretClearAfter is how long a secret copy stays on the clipboard.
 const SecretClearAfter = 30 * time.Second
 

@@ -127,6 +127,7 @@ util-linux = [
 uwsm = ["uwsm", "uwsm-app"]
 voxtype-bin = ["voxtype"]
 wireplumber = ["wpctl"]
+wl-clip-persist = ["wl-clip-persist"]
 wl-clipboard = ["wl-copy", "wl-paste"]
 wtype = ["wtype"]
 xdg-terminal-exec = ["xdg-terminal-exec"]

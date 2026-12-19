@@ -1,0 +1,20 @@
+[Unit]
+Description=Keep the clipboard after its source closes (subcult clipboard persist)
+Documentation=https://git.subcult.tv/subculture-collective/subarchy
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+# Not for system users: the greeter runs a compositor as sddm.
+ConditionUser=!@system
+
+[Service]
+Type=exec
+# wl-clip-persist sleeps on the Wayland socket and holds the last copy in
+# memory; no timers (ADR 0054). A core dump would put it on disk.
+ExecStart=/usr/bin/subcult-clipboard persist
+LimitCORE=0
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

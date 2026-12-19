@@ -87,6 +87,10 @@ for path in usr/share/glib-2.0/schemas/90-subarchy.gschema.override etc/xdg/gtk-
   mode=$(bsdtar -tvf "$pkg" "$path" 2>/dev/null | cut -c1-10) || true
   [[ $mode == -rw-r--r-- ]] || fail "missing $path or mode ${mode:-none}, want 0644"
 done
+# The session keeps a copy after its source closes (#399).
+grep -qx usr/lib/systemd/user/graphical-session.target.wants/subcult-clipboard-persist.service <<<"$list" || fail "clipboard persistence is not started"
+bsdtar -xOf "$pkg" .PKGINFO | grep -qx 'depend = wl-clip-persist' || fail "does not depend on wl-clip-persist"
+
 # The GTK settings above name adw-gtk3-dark; without it GTK 3 falls back to
 # light Adwaita, so the package must pull it in on upgrades too.
 bsdtar -xOf "$pkg" .PKGINFO | grep -qx 'depend = adw-gtk-theme' || fail "does not depend on adw-gtk-theme"

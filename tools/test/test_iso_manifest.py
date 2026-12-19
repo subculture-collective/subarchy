@@ -194,7 +194,7 @@ class Manifest(unittest.TestCase):
         xorriso.write_text("#!/usr/bin/env bash\nprintf '%s\\n' \"$@\"\n")
         xorriso.chmod(0o755)
         result = subprocess.run(
-            ["bash", "-euc", '. "$1"; xorriso -as mkisofs "$2/"', "_", ROOT / "iso/profile/profiledef.sh", staged],
+            ["bash", "-euc", 'declare -A file_permissions; . "$1"; xorriso -as mkisofs "$2/"', "_", ROOT / "iso/profile/profiledef.sh", staged],
             env=dict(self.env, SOURCE_DATE_EPOCH=str(EPOCH)), text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.splitlines(), ["-as", "mkisofs", f"{staged}/"])

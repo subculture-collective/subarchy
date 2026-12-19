@@ -63,8 +63,58 @@ commit and any local changes, the epoch, the edition, the Arch snapshot date,
 the builder's installed packages (archiso among them), and the SHA-256 of the
 repository databases and of every package file in the live root and, for
 `full`, in the repository on the image. A missing or empty part fails the
-build. The manifest records inputs; it does not show that two builds give the
-same image (#381).
+build. The manifest records inputs; "Compare two builds" below checks whether
+two builds of them give the same image.
+
+## Compare two builds
+
+`tools/iso/compare.py` takes two images built from the same inputs and names
+the first layer that differs (#381):
+
+```bash
+python3 tools/iso/compare.py one/build/iso/subarchy-net-*.iso two/build/iso/subarchy-net-*.iso
+```
+
+It needs `bsdtar` and `unsquashfs`, no root, and room in `/var/tmp` (or
+`TMPDIR`) for both squashfs files. It reads the manifest beside each image and
+the core package in `../repo` from it; `--repo`, once per image, names another
+directory. Exit status 0 means no layer differs, 1 that one does, and 2 that
+the images cannot be compared: when the manifests disagree on an input, it
+names the input and both values and compares nothing. The core package and
+`subarchy.db` are built by `build.sh` itself, so a difference there counts as
+a result. The layers, in the order the build makes them:
+
+1. the contents of the core package, then the package file and `subarchy.db`;
+2. the files of the live root, then the squashfs that holds them;
+3. the boot files, with the EFI system partition;
+4. the ISO's metadata: file times and modes, its other files, the system area
+   and the volume descriptors;
+5. the whole image.
+
+The manifest lists locally modified files but not their contents, so build
+both images from a clean checkout. It does not record these either, so keep
+them the same: the checkout's path, which the core package's `.BUILDINFO`
+holds, and `SUBARCHY_ISO_WORK`.
+
+No CI job does this: two builds would hold the KVM runner for twice as long.
+By hand, on a machine with Docker and `/dev/kvm`, build the commit in two new
+containers, one after the other:
+
+```bash
+git bundle create source.bundle HEAD
+for n in 1 2; do
+  docker run --rm --privileged --device /dev/kvm --cpuset-cpus 0-3 --memory 8g \
+    -v "$PWD:/w" archlinux:latest bash -euc "
+      pacman -Syu --noconfirm git nodejs
+      git clone /w/source.bundle /src && cd /src
+      tools/ci/build-iso.sh net
+      mkdir -p /w/$n/build && cp -r build/iso build/repo /w/$n/build/"
+done
+```
+
+`build-iso.sh` also boots the image. Matching hashes alone do not show that an
+image works: before calling a build reproducible, run
+`tools/ci/install-test.sh` on one of the two as well.
 
 ## Build and test
 

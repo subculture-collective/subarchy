@@ -480,6 +480,32 @@ func TestFixesDellDX13260(t *testing.T) {
 	}
 }
 
+// #390: an adapter gets the pointer to the opt-in command and nothing is
+// written; without one the fix is not listed.
+func TestBluetoothPrivacyIsOnlyOffered(t *testing.T) {
+	for _, adapter := range []bool{true, false} {
+		files := map[string]string{"proc/cpuinfo": "vendor_id\t: AuthenticAMD\n"}
+		if adapter {
+			files["sys/class/bluetooth/hci0/uevent"] = "DEVTYPE=host\n"
+		}
+		m, err := Detect(fixtureRoot(t, files))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := contains(fixNames(Fixes(m)), "bluetooth-privacy"); got != adapter {
+			t.Errorf("adapter %v: bluetooth-privacy listed = %v", adapter, got)
+		}
+		const path, text = "etc/bluetooth/main.conf", "[General]\n#Privacy = off\n"
+		target := fixtureRoot(t, map[string]string{path: text})
+		if _, _, err := Apply(target, Fixes(m)); err != nil {
+			t.Fatal(err)
+		}
+		if b, _ := os.ReadFile(filepath.Join(target, path)); string(b) != text {
+			t.Errorf("adapter %v: main.conf was changed: %q", adapter, b)
+		}
+	}
+}
+
 // #386: TUXEDO and Slimbook machines get the note and no blacklist. A file
 // already there, the user's or an earlier Subarchy's, is not touched.
 func TestNoClevoBlacklist(t *testing.T) {

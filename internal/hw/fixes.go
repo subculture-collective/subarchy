@@ -333,6 +333,14 @@ var catalogue = []Fix{
 		applies:  func(m Machine) bool { return m.hasPCI(vendorBroadcom, broadcomWLRadios) },
 	},
 	{
+		// #390: opt-in, because a device paired before may not recognise the
+		// computer afterwards. The command checks the adapter and main.conf.
+		Name: "bluetooth-privacy", Summary: "Bluetooth LE controllers that forget their pairing, such as Xbox pads: BlueZ device privacy (nothing is changed)",
+		Source:  "install/hardware/bluetooth-privacy.sh, bin/omarchy-apply-bluetooth-privacy (4.6.1)",
+		Note:    "off unless you run `subcult setup bluetooth privacy on`, which refuses while any device is paired; `off` undoes it",
+		applies: func(m Machine) bool { return m.Facts.Bluetooth },
+	},
+	{
 		Name: "synaptics-intertouch", Summary: "Synaptics touchpads over RMI4 instead of PS/2 (psmouse synaptics_intertouch)",
 		Source: "install/hardware/fix-synaptic-touchpad.sh",
 		Note: "Omarchy enables intertouch for the running session only when psmouse is not loaded, so the kernel's allowlist decides; " +

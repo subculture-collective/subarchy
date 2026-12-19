@@ -41,7 +41,8 @@ type Facts struct {
 	Modules       []string // loaded kernel modules (/proc/modules), on the live system
 	// LapMode: thinkpad_acpi exposes DYTC lap mode (whatever its value), so
 	// the firmware manages heat and thermald refuses to run.
-	LapMode bool
+	LapMode   bool
+	Bluetooth bool // a Bluetooth adapter under /sys/class/bluetooth
 	// PlatformProfiles are the firmware platform-profile devices by name
 	// (/sys/class/platform-profile/*/name), e.g. dell-pc.
 	PlatformProfiles []string
@@ -102,6 +103,7 @@ func readFacts(root string) Facts {
 	}
 	_, err := os.Stat(filepath.Join(root, "sys/devices/platform/thinkpad_acpi/dytc_lapmode"))
 	f.LapMode = err == nil
+	f.Bluetooth = len(glob(root, "sys/class/bluetooth/hci*")) > 0
 	for _, name := range glob(root, "sys/class/platform-profile/*/name") {
 		if b, err := os.ReadFile(name); err == nil {
 			f.PlatformProfiles = append(f.PlatformProfiles, strings.TrimSpace(string(b)))

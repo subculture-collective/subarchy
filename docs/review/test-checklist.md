@@ -202,7 +202,7 @@ Run the installer on tty1 with the dock unplugged, so Ethernet is off.
 
 ### Optional widgets
 
-- [ ] **D25** Add `subcult.agents`, `subcult.downloads` and `subcult.auto-wallpaper` to the layout. Paste a video URL into Downloads. *Expect:* Agents shows today's Claude Code and Codex use; the download reaches 100%; auto-wallpaper rotates every 30 min on AC. (#170)
+- [ ] **D25** Add `subcult.agents`, `subcult.downloads` and `subcult.auto-wallpaper` to the layout. Paste a video URL into Downloads. *Expect:* Agents shows today's Claude Code and Codex use, its New session and Resume… buttons open the agent and its session picker in a terminal (Claude Code's in the folder of its newest session); the download reaches 100%; auto-wallpaper rotates every 30 min on AC. (#170)
 - [ ] **D26** Optional, with an n8n server: store the key with `secret-tool store --label='n8n API key' service subcult-n8n` and set the URL in the n8n panel. *Expect:* active workflows and recent failures show.
 
 ### Launcher

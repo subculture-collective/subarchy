@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 47
 created: 2026-11-06
-updated: 2026-11-06
+updated: 2026-12-19
 tags: [decision, adr, apps, ai]
 aliases: [ADR 0047, A8, AI agents]
 ---
@@ -64,5 +64,13 @@ Built into the base system, lighter than Omarchy:
   keyed by file size and modification time keeps a refresh to the sessions
   still running (about 0.2 s warm on `sputnik`, 2 s cold). Two providers
   for now; the Omarchy readers that call provider APIs were not ported.
+- 2026-12-19: the panel starts and resumes agents (issue #384). `subcult
+  agent launch <agent> [--resume]` replaces itself with the tool, so
+  accounts, settings and defaults stay the tool's, and it passes no prompt.
+  Resume opens the tool's own picker: `claude --resume`, started in the
+  folder of the newest session because that picker lists one project at a
+  time, and `codex resume --all` (flags checked against Claude Code 2.1.353
+  and Codex 0.179.0). A rate-limit window that has reset since Codex wrote
+  it no longer counts in the bar.
 
 Related: [[decision-map|Decision map]] · [[0046-distribution-cli|ADR 0046]] · [[0044-default-apps|ADR 0044]]

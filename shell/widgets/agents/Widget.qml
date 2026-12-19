@@ -10,7 +10,7 @@ import "../../Commons/Glyphs.js" as Glyphs
 // which reads Claude Code's and Codex's local files, on its timer and only
 // while the widget is in the bar; nothing on the network. The bar shows each
 // agent's tightest limit, or its tokens today when it keeps no limits on
-// disk. Hidden until an agent has files. A click opens the panel.
+// disk. Hidden until an agent is installed or has files. A click opens the panel.
 BarWidget {
   id: root
 
@@ -18,7 +18,7 @@ BarWidget {
   readonly property var agents: Model.shown(report, settings.agents)
   readonly property string label: Model.barLabel(agents)
 
-  hidden: agents.length === 0
+  hidden: !Model.present(report, settings.agents)
   implicitWidth: button.implicitWidth
 
   function refresh() {

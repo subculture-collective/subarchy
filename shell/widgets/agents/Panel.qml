@@ -1,12 +1,15 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import QtQuick.Controls
+import Quickshell
 import Quickshell.Io
 import qs.Commons
 import qs.Ui
 import "Model.js" as Model
 
 // Per agent: tokens today and this week, the pace over the last hour, the
-// sessions active today, and each rate limit with its reset. Runs the usage
+// sessions active today, each rate limit with its reset, and buttons that
+// start the agent or open its own session picker in a terminal. Runs the usage
 // command once when it opens (the command's cache makes that cheap); exists
 // only while open.
 PanelBase {
@@ -19,6 +22,31 @@ PanelBase {
   implicitHeight: column.implicitHeight
 
   Component.onCompleted: query.running = true
+
+  function launch(id, resume) {
+    Quickshell.execDetached(Model.launchArgv(id, resume))
+    panel.closePanel()
+  }
+
+  component ActionButton: Button {
+    id: control
+    height: 28
+    font.family: Style.uiFontFamily
+    font.pixelSize: Style.fontSize - 1
+    contentItem: Text {
+      text: control.text
+      horizontalAlignment: Text.AlignHCenter
+      verticalAlignment: Text.AlignVCenter
+      color: Theme.text
+      font: control.font
+    }
+    background: Rectangle {
+      radius: 3
+      color: control.down ? Theme.selection : Theme.surface
+      border.width: 1
+      border.color: control.activeFocus ? Theme.accent : Theme.surface
+    }
+  }
 
   Process {
     id: query
@@ -62,8 +90,10 @@ PanelBase {
           }
         }
         Text {
-          visible: !agent.modelData.found
-          text: "Not set up on this machine"
+          visible: text !== ""
+          width: parent.width
+          text: Model.note(agent.modelData)
+          wrapMode: Text.Wrap
           color: Theme.muted
           font.family: Style.uiFontFamily
           font.pixelSize: Style.fontSize - 1
@@ -90,13 +120,14 @@ PanelBase {
             spacing: 2
             Text {
               width: parent.width
-              text: Model.window(lim.modelData) + " window: " + Math.round(lim.used) + "%  " + Model.resets(lim.modelData, Clock.now)
+              text: Model.limitText(lim.modelData, Clock.now)
               textFormat: Text.PlainText
               color: Theme.subtext
               font.family: Style.uiFontFamily
               font.pixelSize: Style.fontSize - 1
             }
             Rectangle {
+              visible: !lim.modelData.expired
               width: parent.width
               height: 4
               radius: 2
@@ -111,11 +142,25 @@ PanelBase {
           }
         }
         Text {
-          visible: agent.modelData.found && (!Array.isArray(agent.modelData.limits) || agent.modelData.limits.length === 0)
-          text: "No limits on disk; the tool shows them itself"
+          visible: agent.modelData.found
+          text: Array.isArray(agent.modelData.limits) && agent.modelData.limits.length > 0
+            ? Model.limitsAt(agent.modelData) : "No limits on disk; the tool shows them itself"
           color: Theme.muted
           font.family: Style.uiFontFamily
           font.pixelSize: Style.fontSize - 2
+        }
+        Row {
+          visible: agent.modelData.installed === true
+          spacing: 6
+          ActionButton {
+            text: "New session"
+            onClicked: panel.launch(agent.modelData.id, false)
+          }
+          ActionButton {
+            visible: agent.modelData.resume === true
+            text: "Resume…"
+            onClicked: panel.launch(agent.modelData.id, true)
+          }
         }
       }
     }

@@ -2,7 +2,8 @@
 // reads what the coding agents on this machine used today and this week,
 // their pace and the rate limits they last wrote to disk, from their own
 // local files (Claude Code and Codex); nothing on the network. The agents
-// bar widget shows its JSON.
+// bar widget shows its JSON. `agent launch` starts an agent in this terminal,
+// or opens its own session picker; the agent keeps its account and settings.
 package main
 
 import (
@@ -12,6 +13,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"syscall"
 	"time"
 
 	"git.subcult.tv/subculture-collective/subarchy/internal/agentusage"
@@ -24,6 +26,29 @@ var routes = []dispatch.Described{
 		Summary:  "Show the coding agents' token use today and this week, their pace and rate limits",
 		Args:     "[--json]",
 		Examples: []string{"subcult agent usage", "subcult agent usage --json"}}},
+	{Words: []string{"agent", "launch"}, Metadata: dispatch.Metadata{
+		Values:   map[string][]string{"": {"claude", "codex"}, "*": {"--resume"}},
+		Summary:  "Start a coding agent in this terminal, or pick one of its sessions to resume",
+		Args:     "<agent> [--resume]",
+		Examples: []string{"subcult agent launch claude", "subcult agent launch codex --resume"}}},
+}
+
+// launch replaces this process with the agent, so the terminal, its signals
+// and the exit code are the agent's own.
+func launch(args []string, stderr io.Writer) int {
+	if len(args) == 0 || len(args) > 2 || len(args) == 2 && args[1] != "--resume" {
+		fmt.Fprintln(stderr, "Usage: subcult agent launch <agent> [--resume]")
+		return 2
+	}
+	argv, dir, err := agentusage.Launch(os.Getenv("HOME"), args[0], len(args) == 2)
+	if err == nil && dir != "" {
+		err = os.Chdir(dir)
+	}
+	if err == nil {
+		err = syscall.Exec(argv[0], argv, os.Environ())
+	}
+	fmt.Fprintf(stderr, "subcult agent: %v\n", err)
+	return 1
 }
 
 func run(args []string, stdout, stderr io.Writer, now time.Time) int {
@@ -33,8 +58,11 @@ func run(args []string, stdout, stderr io.Writer, now time.Time) int {
 		}
 		return 0
 	}
+	if len(args) > 0 && args[0] == "launch" {
+		return launch(args[1:], stderr)
+	}
 	if len(args) == 0 || args[0] != "usage" {
-		fmt.Fprintln(stderr, "Usage: subcult agent usage [--json]")
+		fmt.Fprintln(stderr, "Usage: subcult agent usage [--json] | launch <agent> [--resume]")
 		return 2
 	}
 	fs := flag.NewFlagSet("subcult agent usage", flag.ContinueOnError)
@@ -74,14 +102,20 @@ func run(args []string, stdout, stderr io.Writer, now time.Time) int {
 	}
 	for _, a := range report.Agents {
 		if !a.Found {
-			fmt.Fprintf(stdout, "%-12s not set up\n", a.Name)
+			state := "not installed"
+			if a.Installed {
+				state = "no sessions yet"
+			}
+			fmt.Fprintf(stdout, "%-12s %s\n", a.Name, state)
 			continue
 		}
 		fmt.Fprintf(stdout, "%-12s today %s (%s out)  week %s  pace %s/h", a.Name,
 			tokens(a.Today.Total), tokens(a.Today.Output), tokens(a.Week.Total), tokens(a.PaceHour))
 		for _, l := range a.Limits {
 			fmt.Fprintf(stdout, "  %s %.0f%%", l.Name, l.UsedPercent)
-			if !l.ResetsAt.IsZero() {
+			if l.Expired {
+				fmt.Fprint(stdout, " (before its last reset)")
+			} else if !l.ResetsAt.IsZero() {
 				fmt.Fprintf(stdout, " (resets %s)", l.ResetsAt.Local().Format("Mon 15:04"))
 			}
 		}

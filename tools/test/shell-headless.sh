@@ -974,13 +974,11 @@ st=$(status "$home1")
 [[ $(json '"subcult.auto-wallpaper" in d["loaded"]["HEADLESS-1"]') == True ]] || fail "auto-wallpaper did not load when enabled: $st"
 [[ $(json 'd["intervals"].get("subcult.auto-wallpaper.rotate", {}).get("interval")') == 1800000 ]] || fail "auto-wallpaper timer not reported: $st"
 HOME=$home1 quickshell ipc -p "$shell" call subcult.wallpaper next >/dev/null || fail "auto-wallpaper IPC failed"
-sleep 2
-[[ $(cat "$home1/.local/state/subcult/wallpaper" 2>/dev/null) == "$home1/walls/a.png" ]] || fail "auto-wallpaper did not write the first image: $(cat "$home1/.local/state/subcult/wallpaper" 2>/dev/null)"
-shot HEADLESS-1
+filewait "$home1/.local/state/subcult/wallpaper" "$home1/walls/a.png" || fail "auto-wallpaper did not write the first image: $(cat "$home1/.local/state/subcult/wallpaper" 2>/dev/null)"
+for _ in $(seq 20); do shot HEADLESS-1; [[ $(pixel 640 300) == FF0000 ]] && break; sleep 0.5; done
 [[ $(pixel 640 300) == FF0000 ]] || fail "the background does not show the chosen wallpaper (got $(pixel 640 300))"
 HOME=$home1 quickshell ipc -p "$shell" call subcult.wallpaper next >/dev/null
-sleep 2
-[[ $(cat "$home1/.local/state/subcult/wallpaper") == "$home1/walls/b.png" ]] || fail "auto-wallpaper did not go to the next image"
+filewait "$home1/.local/state/subcult/wallpaper" "$home1/walls/b.png" || fail "auto-wallpaper did not go to the next image"
 rm -f "$home1/.local/state/subcult/wallpaper"
 # The downloads widget, off by default: enabled in bar.json it loads and
 # shows even when idle, so its panel can take the first URL; a queued URL

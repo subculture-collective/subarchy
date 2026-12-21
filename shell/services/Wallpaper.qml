@@ -37,6 +37,7 @@ Singleton {
   readonly property string defaultImage: "/usr/share/backgrounds/subarchy/01-acid-negative-space.png"
   readonly property string image: root.current !== "" ? root.current : root.defaultImage
   property bool readable: false
+  property bool waiting: false
   onImageChanged: check.start()
 
   function acquire(settings) {
@@ -58,6 +59,11 @@ Singleton {
   function rotate() {
     if (root.users === 0)
       return
+    // The folder is listed in the background: a request that comes first
+    // waits for the listing instead of finding no images.
+    root.waiting = folder.status === FolderListModel.Loading
+    if (root.waiting)
+      return
     const name = Model.next(root.images, Model.fileName(root.current), String(root.settings.mode || "sequential"))
     if (name !== "")
       stateFile.setText(root.directory + "/" + name + "\n")
@@ -68,6 +74,10 @@ Singleton {
     folder: root.directory !== "" ? "file://" + root.directory : ""
     nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.avif"]
     showDirs: false
+    onStatusChanged: {
+      if (root.waiting && folder.status === FolderListModel.Ready)
+        root.rotate()
+    }
   }
 
   WatchedFile {

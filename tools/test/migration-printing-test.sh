@@ -13,8 +13,15 @@ mkdir -p "$work/bin"
 export MIG_TEST="$work"
 bash=$(command -v bash)
 
-printf '#!/bin/bash\nexec "$@"\n' >"$work/bin/sudo"
-printf '#!/bin/bash\necho "systemctl $*" >>"$MIG_TEST/calls"\n[[ ! -e $MIG_TEST/systemctl-fails ]]\n' >"$work/bin/systemctl"
+cat >"$work/bin/sudo" <<'STUB'
+#!/bin/bash
+exec "$@"
+STUB
+cat >"$work/bin/systemctl" <<'STUB'
+#!/bin/bash
+echo "systemctl $*" >>"$MIG_TEST/calls"
+[[ ! -e $MIG_TEST/systemctl-fails ]]
+STUB
 # pacman -T prints the packages not in $MIG_TEST/installed and exits 127 if any.
 cat >"$work/bin/pacman" <<'STUB'
 #!/bin/bash

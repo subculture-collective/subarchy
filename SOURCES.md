@@ -116,7 +116,7 @@ without installing it. `.BUILDINFO` records the recipe SHA-256, build date,
 architecture and installed package versions; binary Go metadata records
 the toolchain/build settings. The workflow/helper explains setup and flags.
 The helper uses `archlinux:latest`, so today's container is not proof of the
-old environment. The stable installation snapshot is `2026/11/15`; it is
+old environment. The stable installation snapshot is `2026/12/20`; it is
 separate from the builder's recorded package set. Obtain required Arch
 package sources through the official [version-specific packaging route](https://man.archlinux.org/man/pkgctl-repo-clone.1.en),
 using `.BUILDINFO` versions and the Arch Linux Archive as needed for build

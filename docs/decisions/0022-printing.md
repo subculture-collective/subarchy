@@ -65,5 +65,8 @@ activation.
   is in Arch snapshots from 2026/12/09 on; stable gets it when the snapshot
   moves, which is paused until the first tag
   ([[ci-runner#Weekly snapshot timer]]). The manual's note can go then.
+- 2026-12-21: the stable snapshot moved to 2026/12/20, which has CUPS
+  2.4.21, so a found printer prints without being added first. The manual's
+  note is gone, and the VM install test prints to the found printer only.
 
 Related: [[decision-map|Decision map]] · [[0020-dns|ADR 0020]]

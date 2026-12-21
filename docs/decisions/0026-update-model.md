@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 26
 created: 2026-11-06
-updated: 2026-12-19
+updated: 2026-12-21
 tags: [decision, adr, packages, updates]
 aliases: [ADR 0026, P3, Update model, Channels]
 ---
@@ -220,5 +220,12 @@ delays stable updates rather than breaking them.
   `SigLevel` alone; pacman still rejects a bad signature itself. A sync
   that starts after the check is not caught. Evidence is in
   [[omarchy-461-security]].
+- 2026-12-21: the owner approved moving the stable snapshot from
+  2026/11/15 to 2026/12/20 before the first tag, which replaces the hold
+  decided on #258 for the snapshot. Reasons: CUPS 2.4.21 (direct printing
+  to a found printer, and its security fixes) and five weeks of Arch
+  security updates. A trial install on 2026/12/20 passed 130 checks on
+  Kvant on 2026-12-21. The weekly timer stays off; the build is promoted to
+  stable by hand once its main install test passes.
 
 Related: [[decision-map|Decision map]] · [[0025-package-repository|ADR 0025]] · [[0011-snapshots|ADR 0011]]

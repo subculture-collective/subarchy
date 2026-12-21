@@ -176,9 +176,10 @@ main on the qualified candidate `9e32591` (core `0.0.0-638`) until the first
 release is tagged. It was disabled with
 `systemctl --user disable --now subarchy-snapshot.timer`; the owner's readback
 on #258 was `is-enabled` disabled and `is-active` inactive. The service unit
-and its files are unchanged. While it is paused the stable channel stays on
-Arch snapshot `2026/11/15`, and no Arch security or package updates reach
-stable through this path. Since #350 nothing else reaches stable on its own
+and its files are unchanged. On 2026-12-21 the owner approved one move by
+hand to Arch snapshot `2026/12/20`, promoted to stable once its install
+test passed (ADR 0026); the timer stayed off. While it is paused no other
+Arch security or package updates reach stable through this path. Since #350 nothing else reaches stable on its own
 either: no promotion starts while the timer is off. To resume after the tag
 (or earlier, if the owner chooses to re-qualify a new head):
 

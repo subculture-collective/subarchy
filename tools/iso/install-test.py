@@ -1093,23 +1093,19 @@ finally:
         results["mem_processes"] = serial.run("ps -u $(id -u) -o rss=,comm=")
         # Printing (ADR 0022): CUPS is not running until something asks for a
         # printer; then it finds an IPP printer through Avahi and prints to
-        # it. The printer is CUPS's own test printer, in the guest. CUPS
-        # before 2.4.21 cannot print to a printer that was only found
-        # ('Bad device URI "://"'), so there it is saved first, as Print
-        # Settings does; from 2.4.21 on the job goes straight to it.
+        # it. The printer is CUPS's own test printer, in the guest, and the
+        # job goes straight to it without saving it first (CUPS 2.4.21 on).
         # The test printer is reached as localhost: the guest's own .local
         # name also has Tailscale's link-local address, which ippeveprinter
         # cannot listen on.
         results["cups_idle"] = serial.run("systemctl is-enabled cups.socket; systemctl is-active cups.socket cups.service")
         results["printing"] = serial.run(
-            "mkdir -p /tmp/print; echo hello >/tmp/print.txt; queue=Subarchy_Test;"
-            " if (( $(vercmp \"$(pacman -Q cups | cut -d' ' -f2)\" 2:2.4.21) < 0 )); then queue=Saved; fi;"
+            "mkdir -p /tmp/print; echo hello >/tmp/print.txt;"
             " (ippeveprinter -n localhost -f application/pdf,image/urf -d /tmp/print -k 'Subarchy Test' >/tmp/print.log 2>&1 &);"
             " for i in $(seq 15); do lpstat -e | grep -x Subarchy_Test && break; sleep 1; done;"
-            " [[ $queue != Saved ]] || lpadmin -p Saved -E -v ipp://localhost:8000/ipp/print -m everywhere;"
-            " echo \"QUEUE=$queue\"; lp -d $queue /tmp/print.txt;"
+            " lp -d Subarchy_Test /tmp/print.txt;"
             " for i in $(seq 40); do grep -q '^%PDF' /tmp/print/*.pdf 2>/dev/null && echo PRINTED && break; sleep 1; done; tail -n 2 /tmp/print.log;"
-            " ss -Hlnt 'sport = :631' | awk '{print \"LISTEN\", $4}'; lpadmin -x Saved 2>/dev/null; pkill -x ippeveprinter", timeout=120)
+            " ss -Hlnt 'sport = :631' | awk '{print \"LISTEN\", $4}'; pkill -x ippeveprinter", timeout=120)
         pkgs = serial.run("pacman -Qq | wc -l").strip()
         results["packages"] = int(pkgs) if pkgs.isdigit() else -1
         # A catalog theme recolours the bar through Pult alone (issue #76);

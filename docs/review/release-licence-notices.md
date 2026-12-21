@@ -4,7 +4,7 @@ type: review
 status: active
 review: pending
 created: 2026-11-16
-updated: 2026-11-28
+updated: 2026-12-21
 tags: [review, release, legal]
 ---
 
@@ -146,5 +146,20 @@ as supplied. They are not independent rights proof. The prior Claude
 Commercial Terms acceptance in [[0053-licence|ADR 0053]] remains the recorded
 owner decision. No new contract, permission, entitlement or legal clearance
 is asserted. #84, #51 and #195 remain open; the owner decides release.
+
+## Gaps accepted, 2026-12-21
+
+The owner accepted all seven notice gaps above for the first release (#283):
+`subarchy-keyring`, `limine-mkinitcpio-hook`, `limine-snapper-sync`,
+`localsend-bin`, `proton-authenticator-bin`, `proton-mail-bin` and
+`proton-pass-cli` ship without the missing notices. The matrix's `accepted`
+column records it, and `tools/test/notice-matrix-test.py` now fails on a gap
+row with no acceptance, so a new gap cannot ship unnoticed. The packages are
+unchanged.
+
+The first installed-system readback passed on 2026-11-29 (Gitea run 23593,
+main `36abb1c`, 11 packages checked; [#283](https://github.com/subculture-collective/subarchy/issues/283)).
+The same readback runs again on the tagged image through the release
+procedure's manual `iso.yml` run.
 
 Related: [[0053-licence|ADR 0053]] · [[0066-versioning|ADR 0066]] · [[review-index|Review]]

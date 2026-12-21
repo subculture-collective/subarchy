@@ -86,6 +86,7 @@ class NoticeMatrix(unittest.TestCase):
         for row in self.rows:
             if row["status"] == "gap":
                 self.assertTrue(row["note"].strip(), f"{row['package']}: a gap needs a note")
+                self.assertNotEqual(row["accepted"], "-", f"{row['package']}: a new gap needs the owner's acceptance (#283)")
             self.assertTrue(row["source"].strip() and row["licence"].strip())
 
     def test_the_k1_rulings_are_recorded(self):

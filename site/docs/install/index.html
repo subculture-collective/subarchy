@@ -109,9 +109,9 @@
 </ul>
 
 <h2 id="printers">Printers</h2>
-<p>A network printer that works without drivers (AirPrint or IPP Everywhere) needs no setup. Connect it to the same network and pick it in an app's print dialog.</p>
+<p>Network printers that work without drivers (AirPrint or IPP Everywhere) are found on their own. Connect the printer to the same network, open <strong>Print Settings</strong> from the <a class="wl" href="/docs/glossary/#launcher">launcher</a>, choose Add, and pick it under Network Printer. It asks for your password. After that it is in every app's print dialog.</p>
 <ul class="plain">
-<li>To keep a printer with its own settings, open <strong>Print Settings</strong> from the <a class="wl" href="/docs/glossary/#launcher">launcher</a>, choose Add, and pick it under Network Printer. It asks for your password.</li>
+<li>The print dialog may also list a printer you have not added. With the CUPS version Subarchy ships now, 2.4.20, printing to it fails, so add it first.</li>
 <li>If a printer is not found, choose Add there and enter its address, such as <code>ipp://192.168.1.20/ipp/print</code>.</li>
 <li><code>lpstat -e</code> lists the printers your system can see.</li>
 </ul>

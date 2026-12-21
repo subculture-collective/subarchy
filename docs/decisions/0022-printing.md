@@ -51,12 +51,19 @@ activation.
     enabling it starts CUPS at every boot, against the first point of the
     Decision. CUPS 2.4 finds driverless printers through Avahi when an app
     asks: `lpstat -e` listed the test printer in about 1 second, and a PDF
-    and a text file printed. What is lost is queues from CUPS servers that
+    and a text file printed. That was CUPS 2.4.21; see the next note. What is lost is queues from CUPS servers that
     do not announce themselves as IPP printers.
   - **CUPS stays up after its first use**, until shutdown. Its
     `IdleExitTimeout` did not end it within 140 seconds. Idle it held 10 MB
     and woke zero times in 45 seconds, so its settings stay as shipped.
   - **Network:** CUPS listens on this machine only (port 631 on loopback).
     No firewall rule was added.
+- 2026-12-21: on the stable snapshot (2026/11/15, CUPS 2.4.20) a found
+  printer cannot be printed to directly: the job fails with `Bad device URI
+  "://"`. The VM install test caught it. A printer added in Print Settings
+  works on both versions, so the manual says to add it first. CUPS 2.4.21
+  is in Arch snapshots from 2026/12/09 on; stable gets it when the snapshot
+  moves, which is paused until the first tag
+  ([[ci-runner#Weekly snapshot timer]]). The manual's note can go then.
 
 Related: [[decision-map|Decision map]] · [[0020-dns|ADR 0020]]

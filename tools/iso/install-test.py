@@ -1093,15 +1093,22 @@ finally:
         results["mem_processes"] = serial.run("ps -u $(id -u) -o rss=,comm=")
         # Printing (ADR 0022): CUPS is not running until something asks for a
         # printer; then it finds an IPP printer through Avahi and prints to
-        # it. The printer is CUPS's own test printer, in the guest.
+        # it. The printer is CUPS's own test printer, in the guest. CUPS
+        # before 2.4.21 cannot print to a printer that was only found
+        # ('Bad device URI "://"'), so there it is saved first, as Print
+        # Settings does. From 2.4.21 on, saving one that runs on the same
+        # machine times out, so there the job goes straight to it.
         results["cups_idle"] = serial.run("systemctl is-enabled cups.socket; systemctl is-active cups.socket cups.service")
         results["printing"] = serial.run(
             "mkdir -p /tmp/print; echo hello >/tmp/print.txt;"
             " (ippeveprinter -n localhost -f application/pdf,image/urf -d /tmp/print -k 'Subarchy Test' >/tmp/print.log 2>&1 &);"
             " for i in $(seq 15); do lpstat -e | grep -x Subarchy_Test && break; sleep 1; done;"
-            " lp -d Subarchy_Test /tmp/print.txt;"
+            " if (( $(vercmp \"$(pacman -Q cups | cut -d' ' -f2)\" 2:2.4.21) < 0 )); then queue=Saved;"
+            " uri=$(lpstat -l -e | sed -n 's/^Subarchy_Test .* \\([a-z]*:.*\\)$/\\1/p');"
+            " lpadmin -p Saved -E -v \"$uri\" -m everywhere; else queue=Subarchy_Test; fi;"
+            " echo \"QUEUE=$queue\"; lp -d $queue /tmp/print.txt;"
             " for i in $(seq 40); do grep -q '^%PDF' /tmp/print/*.pdf 2>/dev/null && echo PRINTED && break; sleep 1; done;"
-            " ss -Hlnt 'sport = :631' | awk '{print \"LISTEN\", $4}'; pkill -x ippeveprinter", timeout=120)
+            " ss -Hlnt 'sport = :631' | awk '{print \"LISTEN\", $4}'; lpadmin -x Saved 2>/dev/null; pkill -x ippeveprinter", timeout=120)
         pkgs = serial.run("pacman -Qq | wc -l").strip()
         results["packages"] = int(pkgs) if pkgs.isdigit() else -1
         # A catalog theme recolours the bar through Pult alone (issue #76);
@@ -1394,6 +1401,7 @@ finally:
     print(f"install-test: shell idle minutes sampled (main thread): {' '.join(map(str, r['idle_minutes'])) or 'none'}")
     print(f"install-test: session idle memory: {r['mem']} KiB resident; packages installed: {r['packages']}")
     (VM / "session-processes.txt").write_text(r["mem_processes"])
+    print("install-test: printing: " + " | ".join(r["printing"].splitlines()[-8:]))
     print("install-test: largest session processes (KiB resident, name; all in "
           f"{VM / 'session-processes.txt'}):\n" + "\n".join(f"  {kib:>8} {name}" for kib, name in session_processes(r["mem_processes"])))
     print(f"install-test: screenshots {VM / 'greeter.png'}, {VM / 'session.png'}, {VM / 'bar.png'}"

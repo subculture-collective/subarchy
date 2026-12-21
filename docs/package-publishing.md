@@ -3,7 +3,7 @@ title: "Package publishing"
 type: guide
 status: active
 created: 2026-11-08
-updated: 2026-11-28
+updated: 2026-12-21
 tags: [guide, ci, packages]
 ---
 
@@ -100,6 +100,20 @@ HTTP failures, including authentication errors and the 100 MB limit below,
 fail immediately. If recovery cannot establish the registry state or exhausts
 the attempts, the job fails; rerunning it skips files that reached the
 registry. No existing package is deleted or replaced.
+
+**Connection resets (#287).** Until 2026-12-07 the runners reached
+`git.subcult.tv` through Cloudflare's tunnel, so a drop of Almaz's WAN or
+its egress broke a running transfer; Almaz's host note records such drops
+on 2026-12-07 that failed running CI jobs. Since then the runners resolve
+`git.subcult.tv` to `10.0.0.200` and reach Caddy over the LAN. From
+2026-11-28 to 2026-12-21, none of the 59 publish, ISO and promotion job logs
+Gitea still keeps shows a retry or a reset, and Caddy logged no failed
+package request from a runner. On 2026-12-21, 20 downloads in a row of the
+377 MB `nvidia-580xx-utils` archive from Kvant (10 in a job container, 10 on
+the host) all completed without a retry, at 140 to 290 MB/s. The three
+failures in #287 (jobs 44000, 44035 and 44228, all on 2026-11-16) predate
+the LAN path; their logs and both hosts' journals for that day have expired,
+so their cause is inferred, not shown. The retries above stay.
 
 ## Two registry limits
 

@@ -3,7 +3,7 @@ title: "Release procedure"
 type: guide
 status: draft
 created: 2026-11-28
-updated: 2026-12-01
+updated: 2026-12-21
 tags: [guide, release, security]
 aliases: [Release files, Tag-time release steps]
 ---
@@ -52,8 +52,9 @@ and the public key; object storage carries the full image with
    days. So start `iso.yml` by hand on the release commit, download both
    images and their `.sha256` files from that run within the 2 days, and
    record the run's number in the release notes. They are the bytes its
-   install tests passed. While #287 stops the full image's artifact upload
-   (Cloudflare 524), the full image can instead come from a
+   install tests passed. If the full image's artifact upload fails (it hit
+   Cloudflare's 524 before the runners moved to the LAN path on 2026-12-07,
+   #287; not retried since), the full image can instead come from a
    `tools/ci/build-iso.sh full` run on Kvant at the release commit, but
    only one whose `tools/ci/install-test.sh full` passed on those bytes.
 3. **Prepare the files** on any machine that holds the images. This copies,

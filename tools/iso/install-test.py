@@ -1350,6 +1350,7 @@ finally:
         "Alt-Tab switches to the previous window (global shortcuts)": "SWITCHED_GLOBAL" in r["altswitch"].splitlines(),
         "Alt-Tab switches back (IPC)": "SWITCHED_IPC" in r["altswitch"].splitlines(),
         "shell idle within budget": idle_ok(r["idle"]),
+        "no printer applet without a printer": bool(r["mem_processes"].strip()) and "applet.py" not in r["mem_processes"],
         "session idle memory within budget": budget_ok("session_rss_kb", r["mem"], 20480),
         "package count within budget": budget_ok("packages", r["packages"], 5),
     }

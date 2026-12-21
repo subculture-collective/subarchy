@@ -38,4 +38,11 @@ install rather than on every update.
 `sputnik` enables `cups.service` directly; Subarchy switches it to socket
 activation.
 
+## Progress
+
+- 2026-12-21: `system-config-printer`'s queue applet used about 42 MB in
+  every session, with or without a printer (#289). A drop-in now starts it
+  only when `/etc/cups/printers.conf` holds a printer, from the next
+  sign-in after one is added.
+
 Related: [[decision-map|Decision map]] · [[0020-dns|ADR 0020]]

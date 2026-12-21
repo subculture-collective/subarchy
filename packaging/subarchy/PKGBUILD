@@ -177,6 +177,10 @@ package() {
   # Taildrop into the installed user's Downloads (ADR 0058); the installer
   # enables the instance. Waits on tailscaled between files.
   install -Dm644 "$sys/subcult-taildrop@.service" "$pkgdir/usr/lib/systemd/system/subcult-taildrop@.service"
+  # The printer applet waits for a printer (#289). The unit is the one
+  # systemd makes from /etc/xdg/autostart/print-applet.desktop.
+  install -Dm644 "$sys/print-applet-condition.conf" \
+    "$pkgdir/usr/lib/systemd/user/app-print\\x2dapplet@autostart.service.d/50-subarchy.conf"
   # Dell firmware power and charging profiles (ADR 0021): the files wheel
   # writes from the bar; the widget itself is enabled by `subcult hw`.
   install -Dm644 "$sys/dell-power.rules" "$pkgdir/usr/lib/udev/rules.d/90-subarchy-dell-power.rules"

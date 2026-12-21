@@ -75,7 +75,7 @@ Singleton {
     nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.avif"]
     showDirs: false
     onStatusChanged: {
-      if (root.waiting && folder.status === FolderListModel.Ready)
+      if (root.waiting && status === FolderListModel.Ready)
         root.rotate()
     }
   }

@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 54
 created: 2026-11-06
-updated: 2026-11-06
+updated: 2026-12-21
 tags: [decision, adr, principle, power]
 aliases: [ADR 0054, Design principle, Battery first]
 ---
@@ -55,6 +55,24 @@ owner keeps the earlier choice explicitly.
 | [[0040-terminal\|ADR 0040]] terminals | kitty only; WezTerm offered in the installer |
 | [[0043-file-manager\|ADR 0043]] Dolphin | Kept; its KDE Frameworks cost counts against the budget |
 | [[0004-kernel\|ADR 0004]] `linux-zen` | Kept |
+
+## Progress
+
+- 2026-12-21: the idle memory budget went from 840,044 to 880,000 KiB
+  (#289). The VM install test fails above 1.2 times the budget, so the limit
+  moved from 1,008,053 to 1,056,000 KiB.
+  - **What had grown:** `system-config-printer`'s queue applet, 42 MB in
+    every session. It arrived with the app list on 2026-11-13 (#168), when
+    the sum rose by about 37 MB. It now starts only once a printer is set up
+    ([[0022-printing|ADR 0022]]), and the next run fell from 984,648 to
+    943,040 KiB (Gitea runs 25039 and 25052).
+  - **What is left:** Quickshell 433,836 KiB, Hyprland 230,288 and Xwayland
+    37,360. Quickshell was at 420,280 on 2026-11-28, before the dock, camera
+    and gesture work.
+  - **Why the budget rose too:** the original figure was one run on
+    2026-11-08 with 557 packages, and no process list was kept, so growth
+    before 2026-11-13 cannot be named. The new limit leaves 10.7%. Idle
+    wake-ups were 10 to 13 a minute in the last eight runs read, against 15.
 
 The rice features kept under this principle are in
 [[rice-port-review|the rice port review]].

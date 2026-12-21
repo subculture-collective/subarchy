@@ -64,7 +64,8 @@ Ten cold starts.
 | Interrupts per second, whole system | 101 | 93 | 109 |
 
 The first idle minute after a start had 13 to 19 main-thread wake-ups. The
-CI limits are 1,008,053 KiB and 15 wake-ups.
+CI limits were 1,008,053 KiB and 15 wake-ups on that day; the memory limit
+is 1,056,000 KiB since 2026-12-21 ([[0054-lightweight-battery-first|ADR 0054]]).
 
 ## Memory pressure
 

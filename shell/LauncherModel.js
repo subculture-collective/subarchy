@@ -140,6 +140,7 @@ const sources = [
   { mode: "files", name: "Files", prefix: ". ", hint: ".", icon: "folder-symbolic", description: "Find files in your home folder" },
   { mode: "clipboard", name: "Clipboard", prefix: "$ ", hint: "$", icon: "edit-copy-symbolic", description: "Text and images you copied" },
   { mode: "symbols", name: "Symbols & emoji", prefix: ": ", hint: ":", icon: "face-smile-symbolic", description: "Find a character to copy" },
+  { mode: "keys", name: "Keybindings", prefix: "? ", hint: "?", icon: "input-keyboard-symbolic", description: "Look up what a key does" },
   { mode: "web", name: "Web search", prefix: "@ ", hint: "@", icon: "web-browser-symbolic", description: "Search engines and quicklinks" },
   { mode: "calc", name: "Calculator", prefix: "= ", hint: "=", icon: "accessories-calculator-symbolic", description: "Math, units and conversions" }
 ]
@@ -151,8 +152,8 @@ function sourceRows(query) {
 }
 
 // What a query asks for: "=" is the calculator, "@" web search, "." files,
-// ":" symbols and emoji, "$" the clipboard history; anything else is root
-// search.
+// ":" symbols and emoji, "$" the clipboard history, "?" the keybindings;
+// anything else is root search.
 function parseQuery(query) {
   const q = String(query || "")
   if (q.startsWith("/")) {
@@ -171,6 +172,8 @@ function parseQuery(query) {
     return { mode: "symbols", text: q.slice(1).trim() }
   if (q.startsWith("$"))
     return { mode: "clipboard", text: q.slice(1).trim() }
+  if (q.startsWith("?"))
+    return { mode: "keys", text: q.slice(1).trim() }
   return { mode: "root", text: q.trim() }
 }
 
@@ -616,3 +619,55 @@ function when(iso) {
 }
 
 const clipClear = { kind: "clipclear", id: "clip:clear", name: "Clear clipboard and history", genericName: "Empties the clipboard and drops every entry", icon: "edit-clear" }
+
+// --- Keybindings -----------------------------------------------------------
+
+// Hyprland's modifier bits, in the order a key is written.
+const MODIFIERS = [[64, "Super"], [4, "Ctrl"], [8, "Alt"], [1, "Shift"]]
+
+// A binding from `hyprctl binds -j` as it is written: "Super+Shift+F".
+// names is default/hypr/key-names.json.
+function keyLabel(bind, names) {
+  const id = (bind.keycode > 0 ? "code:" + bind.keycode : String(bind.key || "")).toLowerCase()
+  const own = Object.prototype.hasOwnProperty.call(names || {}, id) ? names[id] : ""
+  const key = own || (bind.keycode > 0 ? id : bind.key.length === 1 ? bind.key.toUpperCase() : bind.key)
+  return MODIFIERS.filter(m => bind.modmask & m[0]).map(m => m[1]).concat([key]).join("+")
+}
+
+// The cheat sheet's rows: every binding Hyprland has with a description,
+// the user's own included, in the order they were bound.
+function keybindings(text, namesText) {
+  let binds = null
+  let names = {}
+  try {
+    names = JSON.parse(namesText)
+  } catch (e) {
+    names = {}
+  }
+  try {
+    binds = JSON.parse(text)
+  } catch (e) {
+    return []
+  }
+  if (!Array.isArray(binds))
+    return []
+  return binds.filter(b => b && b.has_description && b.description && (b.key || b.keycode > 0))
+    .map(b => {
+      const keys = keyLabel(b, names)
+      return { kind: "key", id: "key:" + (b.submap || "") + ":" + keys, name: b.description, genericName: "",
+        keywords: keys.toLowerCase().split(/[\s+]+/), icon: "input-keyboard-symbolic", hint: keys }
+    })
+}
+
+// The rows a query leaves. Each word is a key of the binding or starts a
+// word of what it does; bindings that have every word as a key come first,
+// so "super shift f" leads with that key.
+function findKeys(rows, query) {
+  const words = String(query || "").toLowerCase().split(/[\s+]+/).filter(w => w !== "")
+  const named = r => words.every(w => r.keywords.indexOf(w) >= 0)
+  const found = (rows || []).filter(r => {
+    const starts = r.name.toLowerCase().split(/[^a-z0-9]+/)
+    return words.every(w => r.keywords.indexOf(w) >= 0 || starts.some(s => s.startsWith(w)))
+  })
+  return words.length === 0 ? found : found.filter(named).concat(found.filter(r => !named(r)))
+}

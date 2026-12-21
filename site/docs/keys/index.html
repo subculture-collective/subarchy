@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Keys · Subarchy docs</title>
-<meta name="description" content="Every default Subarchy key binding in one chart: apps, windows, workspaces, mouse, capture, media and system keys, and the launcher's prefixes.">
+<meta name="description" content="Every default Subarchy key binding in one chart: apps, windows, workspaces, displays, mouse, panels, capture, media and system keys, and the launcher's prefixes.">
 <link rel="canonical" href="https://subarchy.subcult.tv/docs/keys/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Keys · Subarchy docs">
-<meta property="og:description" content="Every default Subarchy key binding in one chart: apps, windows, workspaces, mouse, capture, media and system keys, and the launcher's prefixes.">
+<meta property="og:description" content="Every default Subarchy key binding in one chart: apps, windows, workspaces, displays, mouse, panels, capture, media and system keys, and the launcher's prefixes.">
 <meta property="og:url" content="https://subarchy.subcult.tv/docs/keys/">
 <meta property="og:image" content="https://subarchy.subcult.tv/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -36,7 +36,7 @@
 </div></header>
 <div class="wrap docs">
 <div class="rail"><button type="button" class="side-toggle" data-side-toggle aria-controls="docs-side" hidden>hide</button>
-<nav class="side" id="docs-side" aria-label="Docs"><details class="toc"><summary>Docs pages</summary><ol><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/keys/" aria-current="page">Keys</a><ol class="sections"><li><a href="#apps">Apps</a></li><li><a href="#windows">Windows</a></li><li><a href="#workspaces">Workspaces</a></li><li><a href="#mouse">Mouse</a></li><li><a href="#touchpad">Touchpad</a></li><li><a href="#capture">Capture</a></li><li><a href="#system">System</a></li><li><a href="#media">Media</a></li><li><a href="#launcher">Launcher prefixes</a></li><li><a href="#custom">Add your own</a></li></ol></li><li><a href="/docs/commands/">Commands</a></li><li><a href="/docs/shell/">Shell aliases</a></li><li><a href="/docs/look/">Theme and fonts</a></li><li><a href="/docs/updates/">Updates and recovery</a></li><li><a href="/docs/glossary/">Glossary</a></li><li><a href="/docs/developers/">Developers</a></li></ol></details></nav></div>
+<nav class="side" id="docs-side" aria-label="Docs"><details class="toc"><summary>Docs pages</summary><ol><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/">Install</a></li><li><a href="/docs/keys/" aria-current="page">Keys</a><ol class="sections"><li><a href="#apps">Apps</a></li><li><a href="#launcher-keys">Launcher</a></li><li><a href="#clipboard">Clipboard</a></li><li><a href="#windows">Windows</a></li><li><a href="#groups">Window groups</a></li><li><a href="#workspaces">Workspaces</a></li><li><a href="#displays">Displays</a></li><li><a href="#mouse">Mouse</a></li><li><a href="#touchpad">Touchpad</a></li><li><a href="#panels">Panels and notifications</a></li><li><a href="#capture">Capture</a></li><li><a href="#system">System</a></li><li><a href="#media">Media</a></li><li><a href="#launcher">Launcher prefixes</a></li><li><a href="#custom">Add your own</a></li></ol></li><li><a href="/docs/commands/">Commands</a></li><li><a href="/docs/shell/">Shell aliases</a></li><li><a href="/docs/look/">Theme and fonts</a></li><li><a href="/docs/updates/">Updates and recovery</a></li><li><a href="/docs/glossary/">Glossary</a></li><li><a href="/docs/developers/">Developers</a></li></ol></details></nav></div>
 <main id="main">
 <p class="crumbs"><a href="/docs/">Docs</a> / Keys</p>
 <h1>Keys</h1>
@@ -44,38 +44,96 @@
 
 <div class="charts">
 <section class="chart" aria-labelledby="apps"><h2 id="apps">Apps</h2>
-<table><caption class="sr">App keys</caption><tbody>
+<table><caption class="sr">Apps keys</caption><tbody>
 <tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Return</kbd></span></th><td>Terminal</td></tr>
-<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Space</kbd></span></th><td><a class="wl" href="/docs/glossary/#launcher">Launcher</a></td></tr>
 <tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd></span></th><td>Browser</td></tr>
 <tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>F</kbd></span></th><td>File manager</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd></span></th><td>System activity (btop)</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Alt</kbd> + <kbd>Space</kbd></span></th><td>Start or stop dictation</td></tr>
+</tbody></table>
+<p class="muted small">The first press for dictation starts voxtype, which needs a speech model: <code>voxtype setup model</code>.</p></section>
+
+<section class="chart" aria-labelledby="launcher-keys"><h2 id="launcher-keys">Launcher</h2>
+<table><caption class="sr">Launcher keys</caption><tbody>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Space</kbd></span></th><td>Launcher</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>K</kbd></span></th><td>Keybindings</td></tr>
 <tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>V</kbd></span></th><td>Clipboard history</td></tr>
-<tr><th scope="row"><span class="keys"><kbd>Alt</kbd> + <kbd>Space</kbd></span></th><td>Start or stop dictation; the first press starts voxtype, which needs a speech model (<code>voxtype setup model</code>)</td></tr>
-</tbody></table></section>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>E</kbd></span></th><td>Emoji and symbols</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Esc</kbd></span></th><td>Lock, suspend, restart or shut down</td></tr>
+</tbody></table>
+<p class="muted small"><span class="keys"><kbd>Super</kbd> + <kbd>K</kbd></span> searches every key, your own included, by what it does or by its name: <code>move window</code>, <code>super shift f</code>.</p></section>
+
+<section class="chart" aria-labelledby="clipboard"><h2 id="clipboard">Clipboard</h2>
+<table><caption class="sr">Clipboard keys</caption><tbody>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>C</kbd></span></th><td>Copy</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>V</kbd></span></th><td>Paste</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>X</kbd></span></th><td>Cut</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>A</kbd></span></th><td>Select all</td></tr>
+</tbody></table>
+<p class="muted small">The same keys in terminals and in every other app.</p></section>
 
 <section class="chart" aria-labelledby="windows"><h2 id="windows">Windows</h2>
-<table><caption class="sr">Window keys</caption><tbody>
-<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>W</kbd></span> or <span class="keys"><kbd>Super</kbd> + <kbd>Q</kbd></span></th><td>Close</td></tr>
+<table><caption class="sr">Windows keys</caption><tbody>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>W</kbd></span> or <span class="keys"><kbd>Super</kbd> + <kbd>Q</kbd></span></th><td>Close window</td></tr>
 <tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>F</kbd></span></th><td>Full screen</td></tr>
 <tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd></span></th><td>Full width</td></tr>
 <tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>T</kbd></span></th><td>Float or tile</td></tr>
 <tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>J</kbd></span></th><td>Turn the split</td></tr>
-<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <em>arrow</em></span></th><td>Move focus</td></tr>
-<tr><th scope="row"><span class="keys"><kbd>Alt</kbd> + <kbd>Tab</kbd></span></th><td>Next window, most recent first</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>O</kbd></span></th><td>Pop out and pin, or put back</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <em>arrow</em></span></th><td>Focus in that direction</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Shift</kbd> + <em>arrow</em></span></th><td>Swap window in that direction</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>-</kbd></span></th><td>Move the right edge left</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>=</kbd></span></th><td>Move the right edge right</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>-</kbd></span></th><td>Move the bottom edge up</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>=</kbd></span></th><td>Move the bottom edge down</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Alt</kbd> + <kbd>Tab</kbd></span></th><td>Next window</td></tr>
 <tr><th scope="row"><span class="keys"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>Tab</kbd></span></th><td>Previous window</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>D</kbd></span></th><td>Dock</td></tr>
+</tbody></table>
+<p class="muted small">Alt+Tab goes by most recent use. A popped-out window floats above the others on every workspace.</p></section>
+
+<section class="chart" aria-labelledby="groups"><h2 id="groups">Window groups</h2>
+<table><caption class="sr">Window groups keys</caption><tbody>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>G</kbd></span></th><td>Group windows, or ungroup</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>G</kbd></span></th><td>Move window out of the group</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Alt</kbd> + <em>arrow</em></span></th><td>Move window into the group in that direction</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Tab</kbd></span></th><td>Next window in the group</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>Tab</kbd></span></th><td>Previous window in the group</td></tr>
 </tbody></table></section>
 
 <section class="chart" aria-labelledby="workspaces"><h2 id="workspaces">Workspaces</h2>
-<table><caption class="sr">Workspace keys</caption><tbody>
-<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>1</kbd></span> to <span class="keys"><kbd>Super</kbd> + <kbd>0</kbd></span></th><td>Go to workspace 1 to 10</td></tr>
-<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd></span> to <span class="keys"><kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>0</kbd></span></th><td>Move the window there</td></tr>
-<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>S</kbd></span></th><td>Show or hide the <a class="wl" href="/docs/glossary/#scratchpad">scratchpad</a></td></tr>
-</tbody></table></section>
+<table><caption class="sr">Workspaces keys</caption><tbody>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>1</kbd></span> to <span class="keys"><kbd>Super</kbd> + <kbd>0</kbd></span></th><td>Workspace 1 to 10</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd></span> to <span class="keys"><kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>0</kbd></span></th><td>Move window to workspace 1 to 10</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd></span> to <span class="keys"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>0</kbd></span></th><td>Move window, but stay here, to workspace 1 to 10</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Tab</kbd></span></th><td>Next workspace</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>Tab</kbd></span></th><td>Previous workspace</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Tab</kbd></span></th><td>Last used workspace</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>S</kbd></span></th><td>Scratchpad</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd></span></th><td>Move window to the scratchpad</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>`</kbd></span></th><td>Drop-down terminal</td></tr>
+</tbody></table>
+<p class="muted small">The <a class="wl" href="/docs/glossary/#scratchpad">scratchpad</a> and the drop-down terminal show over any workspace and hide with the same key.</p></section>
+
+<section class="chart" aria-labelledby="displays"><h2 id="displays">Displays</h2>
+<table><caption class="sr">Displays keys</caption><tbody>
+<tr><th scope="row"><span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Tab</kbd></span></th><td>Focus the next display</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>Tab</kbd></span></th><td>Focus the previous display</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <em>arrow</em></span></th><td>Move window to the display in that direction</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <em>arrow</em></span></th><td>Move workspace to the display in that direction</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>/</kbd></span></th><td>Increase display scale</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>/</kbd></span></th><td>Decrease display scale</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Z</kbd></span></th><td>Zoom in around the pointer</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Z</kbd></span></th><td>Zoom back out</td></tr>
+</tbody></table>
+<p class="muted small">Closing the lid is handled by <code>subcult display</code>.</p></section>
 
 <section class="chart" aria-labelledby="mouse"><h2 id="mouse">Mouse</h2>
-<table><caption class="sr">Mouse bindings</caption><tbody>
-<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <em>left drag</em></span></th><td>Move a window</td></tr>
-<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <em>right drag</em></span></th><td>Resize a window</td></tr>
+<table><caption class="sr">Mouse keys</caption><tbody>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Left drag</kbd></span></th><td>Move window</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Right drag</kbd></span></th><td>Resize window</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Scroll down</kbd></span></th><td>Next workspace</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Scroll up</kbd></span></th><td>Previous workspace</td></tr>
 </tbody></table></section>
 
 <section class="chart" aria-labelledby="touchpad"><h2 id="touchpad">Touchpad</h2>
@@ -86,33 +144,51 @@
 </tbody></table>
 <p class="muted small">To turn them off, add <code>sub.gestures_off()</code> to <code>~/.config/hypr/hyprland.lua</code>. To replace one, add your own <code>hl.gesture</code> there on the same fingers and direction; <code>action = "unset"</code> removes one. Delete the line to get the default back.</p></section>
 
+<section class="chart" aria-labelledby="panels"><h2 id="panels">Panels and notifications</h2>
+<table><caption class="sr">Panels and notifications keys</caption><tbody>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>A</kbd></span></th><td>Audio</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>B</kbd></span></th><td>Bluetooth</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>D</kbd></span></th><td>Display</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>N</kbd></span></th><td>Network</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>P</kbd></span></th><td>Battery and power</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>,</kbd></span></th><td>Dismiss the newest notification</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>,</kbd></span></th><td>Dismiss all notifications</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>,</kbd></span></th><td>Notification history</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>,</kbd></span></th><td>Do not disturb, on or off</td></tr>
+</tbody></table>
+<p class="muted small">A panel opens only if its icon is on your bar.</p></section>
+
 <section class="chart" aria-labelledby="capture"><h2 id="capture">Capture</h2>
-<table><caption class="sr">Screenshot and recording keys</caption><tbody>
-<tr><th scope="row"><span class="keys"><kbd>Print</kbd></span></th><td>Screenshot: drag a region, or click a window or display</td></tr>
+<table><caption class="sr">Capture keys</caption><tbody>
+<tr><th scope="row"><span class="keys"><kbd>Print</kbd></span></th><td>Screenshot of a region, window or display</td></tr>
 <tr><th scope="row"><span class="keys"><kbd>Shift</kbd> + <kbd>Print</kbd></span></th><td>Screenshot of a window</td></tr>
 <tr><th scope="row"><span class="keys"><kbd>Ctrl</kbd> + <kbd>Print</kbd></span></th><td>Screenshot of the display</td></tr>
-<tr><th scope="row"><span class="keys"><kbd>Alt</kbd> + <kbd>Print</kbd></span></th><td>Start or stop a screen recording</td></tr>
-<tr><th scope="row"><span class="keys"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>Print</kbd></span></th><td>The same, with desktop and microphone audio</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Alt</kbd> + <kbd>Print</kbd></span></th><td>Start or stop screen recording</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>Print</kbd></span></th><td>Start or stop screen recording with audio</td></tr>
 </tbody></table>
 <p class="muted small">Screenshots go to Pictures and the clipboard; click the notification to annotate. Recordings go to Videos. While a recording with sound runs, the bar shows the microphone's level.</p></section>
 
 <section class="chart" aria-labelledby="system"><h2 id="system">System</h2>
 <table><caption class="sr">System keys</caption><tbody>
-<tr><th scope="row"><span class="keys"><kbd>Power</kbd></span></th><td>Lock. Holding it still powers off.</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>L</kbd></span> or <span class="keys"><kbd>Power</kbd></span></th><td>Lock</td></tr>
 <tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd></span></th><td>Log out</td></tr>
-<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>/</kbd></span></th><td>Display scale up</td></tr>
-<tr><th scope="row"><span class="keys"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>/</kbd></span></th><td>Display scale down</td></tr>
-<tr><th scope="row">Closing the lid</th><td>Handled by <code>subcult display</code></td></tr>
-</tbody></table></section>
+</tbody></table>
+<p class="muted small">Holding the power button still powers off.</p></section>
 
 <section class="chart" aria-labelledby="media"><h2 id="media">Media</h2>
 <table><caption class="sr">Media keys</caption><tbody>
-<tr><th scope="row">Volume keys</th><td>Up and down 5 %, with the <a class="wl" href="/docs/glossary/#osd">OSD</a></td></tr>
-<tr><th scope="row">Mute keys</th><td>Speaker or microphone</td></tr>
-<tr><th scope="row">Brightness keys</th><td>Up and down, with the OSD</td></tr>
-<tr><th scope="row"><span class="keys"><kbd>Caps Lock</kbd></span></th><td>Shows its new state in the OSD</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Volume up</kbd></span></th><td>Volume up</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Volume down</kbd></span></th><td>Volume down</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Mute</kbd></span></th><td>Mute</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Microphone mute</kbd></span></th><td>Mute microphone</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Play</kbd></span> or <span class="keys"><kbd>Pause</kbd></span></th><td>Play or pause</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Next track</kbd></span></th><td>Next track</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Previous track</kbd></span></th><td>Previous track</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Brightness up</kbd></span></th><td>Brightness up</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Brightness down</kbd></span></th><td>Brightness down</td></tr>
+<tr><th scope="row"><span class="keys"><kbd>Caps Lock</kbd></span></th><td>Caps Lock indicator</td></tr>
 </tbody></table>
-<p class="muted small">These work at the lock screen too.</p></section>
+<p class="muted small">These work at the lock screen too. Volume, brightness and Caps Lock show in the <a class="wl" href="/docs/glossary/#osd">OSD</a>.</p></section>
 </div>
 
 <h2 id="launcher">Launcher prefixes</h2>
@@ -123,6 +199,7 @@
 <tr><th scope="row"><code>@</code></th><td>Web search and quicklinks: <code>@yt cats</code>, <code>@gh subarchy</code></td><td>Opens the browser</td></tr>
 <tr><th scope="row"><code>.</code></th><td>Files and folders under your home folder</td><td>Opens the pick</td></tr>
 <tr><th scope="row"><code>:</code></th><td>Emoji and symbols</td><td>Copies the pick</td></tr>
+<tr><th scope="row"><code>?</code></th><td>Key bindings, also <span class="keys"><kbd>Super</kbd> + <kbd>K</kbd></span></td><td>Closes the list</td></tr>
 <tr><th scope="row"><code>$</code></th><td>Clipboard history, also <span class="keys"><kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>V</kbd></span></td><td>Puts it back on the clipboard</td></tr>
 </tbody></table></div>
 <ul class="plain">

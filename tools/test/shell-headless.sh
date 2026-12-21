@@ -161,6 +161,8 @@ chmod +x "$work/bin/uwsm-app"
 cat >"$work/bin/hyprctl" <<'STUB'
 #!/bin/sh
 printf '%s\n' "$*" >>"$HOME/hyprctl-log"
+[ "$1 $2" != "binds -j" ] || echo '[{"has_description": true, "modmask": 65, "key": "F", "keycode": 0, "description": "File manager"},
+  {"has_description": true, "modmask": 64, "key": "", "keycode": 61, "description": "Increase display scale"}]'
 STUB
 chmod +x "$work/bin/hyprctl"
 # A stand-in for curl: SomaFM's channel list for the radio widget, nothing
@@ -729,6 +731,12 @@ lwait "\$old" '[x["id"] for x in r] == ["clip:bbbb"]' || fail "typing after \$ d
 launcher enter >/dev/null
 filewait "$home1/clipboard-actions" "copy bbbb" || fail "Enter did not copy the entry back: $(cat "$home1/clipboard-actions" 2>/dev/null)"
 [[ $(json 'd.get("launcher")') == False ]] || fail "the launcher stayed open after a copy"
+
+# The key bindings: "?" lists Hyprland's, and root search leads there.
+lwait '?' '[x["name"] for x in r] == ["File manager", "Increase display scale"]' || fail "the key bindings are not listed: $ls"
+lwait '? super /' '[x["id"] for x in r] == ["key::Super+/"]' || fail "a key is not found by its name: $ls"
+lwait 'keybindings' '"source:keys" in [x["id"] for x in r]' || fail "root search does not find the key bindings: $ls"
+launcher close >/dev/null
 
 # Script commands with Raycast headers, aliases and snippets. The script
 # runs silently and writes its argument where the test can read it.

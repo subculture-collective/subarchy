@@ -428,4 +428,35 @@ TestCase {
     verify(Model.confirms(false), "a new press confirms")
     verify(!Model.confirms(true), "a repeat of the press that asked does not")
   }
+
+  readonly property string binds: JSON.stringify([
+    { has_description: true, modmask: 65, key: "F", keycode: 0, description: "File manager" },
+    { has_description: true, modmask: 64, key: "F", keycode: 0, description: "Full screen" },
+    { has_description: true, modmask: 73, key: "", keycode: 61, description: "Swap window left" },
+    { has_description: true, modmask: 0, key: "XF86AudioPlay", keycode: 0, description: "Play or pause" },
+    { has_description: false, modmask: 8, key: "ALT_L", keycode: 0, description: "" },
+    { has_description: true, modmask: 76, key: "Y", keycode: 0, description: "My own key" }
+  ])
+  readonly property string keyNames: '{"code:61": "/", "xf86audioplay": "Play"}'
+
+  function test_keybindings() {
+    const rows = Model.keybindings(binds, keyNames)
+    compare(rows.map(r => r.hint), ["Super+Shift+F", "Super+F", "Super+Alt+Shift+/", "Play", "Super+Ctrl+Alt+Y"])
+    compare(rows[0].name, "File manager")
+    compare(Model.keybindings("no such instance", keyNames), [], "no Hyprland")
+    compare(Model.keybindings(binds, "").map(r => r.hint)[2], "Super+Alt+Shift+code:61", "no names file")
+    compare(Model.parseQuery("? move window"), { mode: "keys", text: "move window" })
+  }
+
+  function test_findKeys() {
+    const rows = Model.keybindings(binds, keyNames)
+    const find = q => Model.findKeys(rows, q).map(r => r.name)
+    compare(find(""), rows.map(r => r.name))
+    compare(find("super shift f"), ["File manager"], "a single letter is a key, not any f")
+    compare(find("Super+F"), ["File manager", "Full screen"])
+    compare(find("f"), ["File manager", "Full screen"])
+    compare(find("swap win"), ["Swap window left"])
+    compare(find("play"), ["Play or pause"])
+    compare(find("nothing"), [])
+  }
 }

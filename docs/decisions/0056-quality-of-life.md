@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 56
 created: 2026-11-07
-updated: 2026-12-19
+updated: 2026-12-21
 tags: [decision, adr, shell, apps]
 aliases: [ADR 0056, Quality of life, QoL, Keybindings]
 ---
@@ -128,6 +128,23 @@ offers a mode that keeps `@home` and the user. Needs the installer changes in
   memory, apart from the history, and takes no copy marked
   `x-kde-passwordManagerHint`. `subcult clipboard clear` empties the
   clipboard too.
+
+- 2026-12-21 (#292): the full keymap and its cheat sheet.
+  - **One list:** `default/hypr/bindings.lua`. The manual's Keys page is
+    made from it (`make site-keys`), and `tools/test/keymap-test.sh` fails
+    when two bindings share a key.
+  - **Cheat sheet:** Super+K opens the launcher on `?`, which lists what
+    `hyprctl binds` reports, so your own keys are in it. Enter only closes
+    it: Hyprland does not say what a Lua binding runs.
+  - **Added on Omarchy's keys:** universal copy, paste, cut and select all;
+    swap, resize, group and pop-out for windows; next, previous and last
+    workspace; the drop-down terminal; moves between displays; zoom; panel,
+    notification and media-player keys; emoji and Super+Ctrl+L to lock.
+  - **Not bound, because the feature does not exist here yet:** theme and
+    wallpaper pickers, OCR, colour picker, reminders, transcode, quick
+    share, and turning the laptop screen off or mirroring it by key.
+  - **Differs from Omarchy:** Super+Escape opens the launcher on the system
+    commands, and Alt+Tab stays the shell's own switcher.
 
 ## Consequences
 

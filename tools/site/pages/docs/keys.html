@@ -2,44 +2,55 @@
 title: Keys · Subarchy docs
 h1: Keys
 nav: keys
-description: Every default Subarchy key binding in one chart: apps, windows, workspaces, mouse, capture, media and system keys, and the launcher's prefixes.
+description: Every default Subarchy key binding in one chart: apps, windows, workspaces, displays, mouse, panels, capture, media and system keys, and the launcher's prefixes.
 -->
 <p class="lede">{{Super}} is the Windows or Command key. The bindings live in <code>default/hypr/bindings.lua</code>; add your own in <code>~/.config/hypr/hyprland.lua</code>.</p>
 
 <div class="charts">
 <section class="chart" aria-labelledby="apps"><h2 id="apps">Apps</h2>
-<table><caption class="sr">App keys</caption><tbody>
-<tr><th scope="row">{{Super+Return}}</th><td>Terminal</td></tr>
-<tr><th scope="row">{{Super+Space}}</th><td>[[Launcher]]</td></tr>
-<tr><th scope="row">{{Super+Shift+B}}</th><td>Browser</td></tr>
-<tr><th scope="row">{{Super+Shift+F}}</th><td>File manager</td></tr>
-<tr><th scope="row">{{Super+Ctrl+V}}</th><td>Clipboard history</td></tr>
-<tr><th scope="row">{{Alt+Space}}</th><td>Start or stop dictation; the first press starts voxtype, which needs a speech model (<code>voxtype setup model</code>)</td></tr>
-</tbody></table></section>
+<table><caption class="sr">Apps keys</caption><tbody>
+<!-- keys:Apps -->
+</tbody></table>
+<p class="muted small">The first press for dictation starts voxtype, which needs a speech model: <code>voxtype setup model</code>.</p></section>
+
+<section class="chart" aria-labelledby="launcher-keys"><h2 id="launcher-keys">Launcher</h2>
+<table><caption class="sr">Launcher keys</caption><tbody>
+<!-- keys:Launcher -->
+</tbody></table>
+<p class="muted small">{{Super+K}} searches every key, your own included, by what it does or by its name: <code>move window</code>, <code>super shift f</code>.</p></section>
+
+<section class="chart" aria-labelledby="clipboard"><h2 id="clipboard">Clipboard</h2>
+<table><caption class="sr">Clipboard keys</caption><tbody>
+<!-- keys:Clipboard -->
+</tbody></table>
+<p class="muted small">The same keys in terminals and in every other app.</p></section>
 
 <section class="chart" aria-labelledby="windows"><h2 id="windows">Windows</h2>
-<table><caption class="sr">Window keys</caption><tbody>
-<tr><th scope="row">{{Super+W}} or {{Super+Q}}</th><td>Close</td></tr>
-<tr><th scope="row">{{Super+F}}</th><td>Full screen</td></tr>
-<tr><th scope="row">{{Super+Alt+F}}</th><td>Full width</td></tr>
-<tr><th scope="row">{{Super+T}}</th><td>Float or tile</td></tr>
-<tr><th scope="row">{{Super+J}}</th><td>Turn the split</td></tr>
-<tr><th scope="row">{{Super+_arrow_}}</th><td>Move focus</td></tr>
-<tr><th scope="row">{{Alt+Tab}}</th><td>Next window, most recent first</td></tr>
-<tr><th scope="row">{{Alt+Shift+Tab}}</th><td>Previous window</td></tr>
+<table><caption class="sr">Windows keys</caption><tbody>
+<!-- keys:Windows -->
+</tbody></table>
+<p class="muted small">Alt+Tab goes by most recent use. A popped-out window floats above the others on every workspace.</p></section>
+
+<section class="chart" aria-labelledby="groups"><h2 id="groups">Window groups</h2>
+<table><caption class="sr">Window groups keys</caption><tbody>
+<!-- keys:Window groups -->
 </tbody></table></section>
 
 <section class="chart" aria-labelledby="workspaces"><h2 id="workspaces">Workspaces</h2>
-<table><caption class="sr">Workspace keys</caption><tbody>
-<tr><th scope="row">{{Super+1}} to {{Super+0}}</th><td>Go to workspace 1 to 10</td></tr>
-<tr><th scope="row">{{Super+Shift+1}} to {{Super+Shift+0}}</th><td>Move the window there</td></tr>
-<tr><th scope="row">{{Super+S}}</th><td>Show or hide the [[scratchpad]]</td></tr>
-</tbody></table></section>
+<table><caption class="sr">Workspaces keys</caption><tbody>
+<!-- keys:Workspaces -->
+</tbody></table>
+<p class="muted small">The [[scratchpad]] and the drop-down terminal show over any workspace and hide with the same key.</p></section>
+
+<section class="chart" aria-labelledby="displays"><h2 id="displays">Displays</h2>
+<table><caption class="sr">Displays keys</caption><tbody>
+<!-- keys:Displays -->
+</tbody></table>
+<p class="muted small">Closing the lid is handled by <code>subcult display</code>.</p></section>
 
 <section class="chart" aria-labelledby="mouse"><h2 id="mouse">Mouse</h2>
-<table><caption class="sr">Mouse bindings</caption><tbody>
-<tr><th scope="row">{{Super+_left drag_}}</th><td>Move a window</td></tr>
-<tr><th scope="row">{{Super+_right drag_}}</th><td>Resize a window</td></tr>
+<table><caption class="sr">Mouse keys</caption><tbody>
+<!-- keys:Mouse -->
 </tbody></table></section>
 
 <section class="chart" aria-labelledby="touchpad"><h2 id="touchpad">Touchpad</h2>
@@ -50,33 +61,29 @@ description: Every default Subarchy key binding in one chart: apps, windows, wor
 </tbody></table>
 <p class="muted small">To turn them off, add <code>sub.gestures_off()</code> to <code>~/.config/hypr/hyprland.lua</code>. To replace one, add your own <code>hl.gesture</code> there on the same fingers and direction; <code>action = "unset"</code> removes one. Delete the line to get the default back.</p></section>
 
+<section class="chart" aria-labelledby="panels"><h2 id="panels">Panels and notifications</h2>
+<table><caption class="sr">Panels and notifications keys</caption><tbody>
+<!-- keys:Panels and notifications -->
+</tbody></table>
+<p class="muted small">A panel opens only if its icon is on your bar.</p></section>
+
 <section class="chart" aria-labelledby="capture"><h2 id="capture">Capture</h2>
-<table><caption class="sr">Screenshot and recording keys</caption><tbody>
-<tr><th scope="row">{{Print}}</th><td>Screenshot: drag a region, or click a window or display</td></tr>
-<tr><th scope="row">{{Shift+Print}}</th><td>Screenshot of a window</td></tr>
-<tr><th scope="row">{{Ctrl+Print}}</th><td>Screenshot of the display</td></tr>
-<tr><th scope="row">{{Alt+Print}}</th><td>Start or stop a screen recording</td></tr>
-<tr><th scope="row">{{Alt+Shift+Print}}</th><td>The same, with desktop and microphone audio</td></tr>
+<table><caption class="sr">Capture keys</caption><tbody>
+<!-- keys:Capture -->
 </tbody></table>
 <p class="muted small">Screenshots go to Pictures and the clipboard; click the notification to annotate. Recordings go to Videos. While a recording with sound runs, the bar shows the microphone's level.</p></section>
 
 <section class="chart" aria-labelledby="system"><h2 id="system">System</h2>
 <table><caption class="sr">System keys</caption><tbody>
-<tr><th scope="row">{{Power}}</th><td>Lock. Holding it still powers off.</td></tr>
-<tr><th scope="row">{{Super+Shift+Esc}}</th><td>Log out</td></tr>
-<tr><th scope="row">{{Super+/}}</th><td>Display scale up</td></tr>
-<tr><th scope="row">{{Super+Alt+/}}</th><td>Display scale down</td></tr>
-<tr><th scope="row">Closing the lid</th><td>Handled by <code>subcult display</code></td></tr>
-</tbody></table></section>
+<!-- keys:System -->
+</tbody></table>
+<p class="muted small">Holding the power button still powers off.</p></section>
 
 <section class="chart" aria-labelledby="media"><h2 id="media">Media</h2>
 <table><caption class="sr">Media keys</caption><tbody>
-<tr><th scope="row">Volume keys</th><td>Up and down 5 %, with the [[OSD]]</td></tr>
-<tr><th scope="row">Mute keys</th><td>Speaker or microphone</td></tr>
-<tr><th scope="row">Brightness keys</th><td>Up and down, with the OSD</td></tr>
-<tr><th scope="row">{{Caps Lock}}</th><td>Shows its new state in the OSD</td></tr>
+<!-- keys:Media -->
 </tbody></table>
-<p class="muted small">These work at the lock screen too.</p></section>
+<p class="muted small">These work at the lock screen too. Volume, brightness and Caps Lock show in the [[OSD]].</p></section>
 </div>
 
 <h2 id="launcher">Launcher prefixes</h2>
@@ -87,6 +94,7 @@ description: Every default Subarchy key binding in one chart: apps, windows, wor
 <tr><th scope="row"><code>@</code></th><td>Web search and quicklinks: <code>@yt cats</code>, <code>@gh subarchy</code></td><td>Opens the browser</td></tr>
 <tr><th scope="row"><code>.</code></th><td>Files and folders under your home folder</td><td>Opens the pick</td></tr>
 <tr><th scope="row"><code>:</code></th><td>Emoji and symbols</td><td>Copies the pick</td></tr>
+<tr><th scope="row"><code>?</code></th><td>Key bindings, also {{Super+K}}</td><td>Closes the list</td></tr>
 <tr><th scope="row"><code>$</code></th><td>Clipboard history, also {{Super+Ctrl+V}}</td><td>Puts it back on the clipboard</td></tr>
 </tbody></table></div>
 <ul class="plain">

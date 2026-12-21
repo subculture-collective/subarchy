@@ -10,8 +10,12 @@ function sub.launch(command)
   return "uwsm-app -- " .. command
 end
 
--- Bind keys to a dispatcher, or to a shell command given as a string.
--- The description feeds the keybindings list in the shell.
+-- Names the group the bindings after it belong to in the manual's Keys
+-- page (tools/hypr/keymap.lua); Hyprland has no use for it.
+function sub.section() end
+
+-- Bind keys to a dispatcher, a Lua function, or a shell command given as a
+-- string. The description is what Super+K lists; without one it does not.
 function sub.bind(keys, description, action, options)
   local opts = options or {}
   opts.description = description

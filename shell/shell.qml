@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import qs.Commons
 import qs.services
@@ -41,6 +42,29 @@ ShellRoot {
     id: launcher
   }
 
+  ShellKeys {
+    togglePanel: id => shell.togglePanel(id)
+  }
+
+  // A widget's panel, on the focused output when its bar has the widget.
+  function togglePanel(id) {
+    const focused = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
+    const order = bars.instances.slice().sort((a, b) => (b.screen.name === focused) - (a.screen.name === focused))
+    // The panel may be open from another output's bar: the key closes it.
+    if (Panels.host && Panels.host.widgetId === id) {
+      Panels.close()
+      return
+    }
+    for (const b of order) {
+      const h = (b as Bar).hostFor(id)
+      if (h) {
+        launcher.hide()
+        Panels.toggle(h)
+        return
+      }
+    }
+  }
+
   // Off by default: nothing of the dock exists until the config enables it.
   LazyLoader {
     id: dockLoader
@@ -73,13 +97,7 @@ ShellRoot {
         Panels.close()
         return
       }
-      for (const b of bars.instances) {
-        const h = (b as Bar).hostFor(id)
-        if (h) {
-          Panels.toggle(h)
-          return
-        }
-      }
+      shell.togglePanel(id)
     }
 
     // Used by the tests: a loaded widget's property, as text ("" when the

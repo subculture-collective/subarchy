@@ -20,7 +20,8 @@ import "LauncherModel.js" as Model
 // root search asks the default agent (`subcult app ask`); it says the text
 // leaves the machine, and the answer shows in the preview pane. "$" (and
 // Super+Ctrl+V) lists the clipboard history `subcult clipboard` keeps;
-// Enter copies an entry back. Each alias
+// Enter copies an entry back. "?" (and Super+K) lists the key bindings
+// Hyprland has right now. Each alias
 // the user names is also a global shortcut, subcult:alias.<name>, for
 // Hyprland bindings.
 // Quickshell keeps the app list and refreshes it when desktop entries
@@ -59,6 +60,8 @@ PanelWindow { // qmllint disable uncreatable-type
   property var asking: null
   // The clipboard history, read when "$" is typed and after a copy or clear.
   property var clips: []
+  // The key bindings, read from Hyprland when "?" is typed.
+  property var keyRows: []
 
   readonly property string systemDir: (Quickshell.env("SUBCULT_PATH") || "/usr/share/subcult") + "/default/launcher/"
   readonly property string userDir: Quickshell.env("HOME") + "/.config/subcult/launcher/"
@@ -78,7 +81,8 @@ PanelWindow { // qmllint disable uncreatable-type
   readonly property var quicklinks: Model.quicklinks(launcher.systemQuicklinks, userQuicklinks.text)
   readonly property var snippets: Model.snippets(launcher.systemSnippets, userSnippets.text)
   readonly property var aliasNames: Model.aliases(aliasFile.text)
-  readonly property var items: launcher.apps.concat(launcher.commands, launcher.scripts, launcher.snippets)
+  // "keybindings" also finds the cheat sheet from root search.
+  readonly property var items: launcher.apps.concat(launcher.commands, launcher.scripts, launcher.snippets, Model.sourceRows("keybindings"))
   readonly property var symbolItems: Model.symbols(launcher.systemSymbols).concat(launcher.emojiItems)
   readonly property var parsed: Model.parseQuery(launcher.query)
   readonly property string calcExpr: launcher.parsed.mode === "calc"
@@ -98,6 +102,7 @@ PanelWindow { // qmllint disable uncreatable-type
   readonly property bool sidePreview: launcher.previewing && box.width >= 880
   readonly property string actionLabel: !launcher.selected ? "Open"
     : ["source", "quicklink"].includes(launcher.selected.kind) ? "Browse"
+    : launcher.selected.kind === "key" ? "Close"
     : ["symbol", "clip", "calc"].includes(launcher.selected.kind) ? "Copy"
     : launcher.selected.kind === "snippet" ? "Paste"
     : launcher.selected.kind === "argument" ? "Continue"
@@ -168,6 +173,8 @@ PanelWindow { // qmllint disable uncreatable-type
       return launcher.fileResult.text === p.text ? launcher.fileResult.rows : []
     if (p.mode === "symbols")
       return Model.rank(launcher.symbolItems, [], launcher.history, p.text, Date.now(), 50, true)
+    if (p.mode === "keys")
+      return Model.findKeys(launcher.keyRows, p.text)
     if (p.mode === "clipboard") {
       if (p.text === "")
         return launcher.clips.length > 0 ? launcher.clips.concat([Model.clipClear]) : []
@@ -285,6 +292,8 @@ PanelWindow { // qmllint disable uncreatable-type
     } else if (row.kind === "snippet") {
       launcher.paste(Model.expand(row.text, new Date(), Quickshell.clipboardText))
       launcher.remember(row.id)
+    } else if (row.kind === "key") {
+      // Only looked up: Hyprland does not say what a Lua binding runs.
     } else if (row.kind === "calc") {
       Quickshell.clipboardText = row.name
     } else if (row.kind === "symbol") {
@@ -447,6 +456,8 @@ PanelWindow { // qmllint disable uncreatable-type
       launcher.wantSymbols = true
     if (launcher.parsed.mode === "clipboard" && !clipList.running)
       clipList.running = true
+    if (launcher.parsed.mode === "keys" && !keyList.running)
+      keyList.running = true
   }
   onSelectedChanged: {
     launcher.preview = ""
@@ -483,6 +494,25 @@ PanelWindow { // qmllint disable uncreatable-type
     stdout: StdioCollector {
       onStreamFinished: launcher.clips = Model.clipboard(text)
     }
+  }
+
+  Process {
+    id: keyList
+    command: ["hyprctl", "binds", "-j"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const k = Model.keybindings(text, keyNames.text())
+        if (!Model.same(k, launcher.keyRows))
+          launcher.keyRows = k
+      }
+    }
+  }
+
+  FileView {
+    id: keyNames
+    path: launcher.systemDir + "../hypr/key-names.json"
+    blockLoading: true
+    printErrors: false
   }
 
   // copy puts an entry back and closes; clear empties the list and stays.
@@ -627,14 +657,42 @@ PanelWindow { // qmllint disable uncreatable-type
     onPressed: launcher.open ? launcher.hide() : launcher.show()
   }
 
-  GlobalShortcut {
+  // The launcher opened on one source; the same key closes it again.
+  component OpenOn: GlobalShortcut {
+    property string prefix
     appid: "subcult"
+    onPressed: {
+      if (launcher.open && launcher.query === prefix) {
+        launcher.hide()
+        return
+      }
+      launcher.show()
+      launcher.query = prefix
+    }
+  }
+
+  OpenOn {
     name: "clipboard"
     description: "Open the launcher on the clipboard history"
-    onPressed: {
-      launcher.show()
-      launcher.query = "$"
-    }
+    prefix: "$"
+  }
+
+  OpenOn {
+    name: "keybindings"
+    description: "Open the launcher on the key bindings"
+    prefix: "? "
+  }
+
+  OpenOn {
+    name: "symbols"
+    description: "Open the launcher on emoji and symbols"
+    prefix: ": "
+  }
+
+  OpenOn {
+    name: "system"
+    description: "Open the launcher on lock, suspend, restart and shut down"
+    prefix: "/commands system "
   }
 
   IpcHandler {
@@ -1107,7 +1165,7 @@ PanelWindow { // qmllint disable uncreatable-type
               }
             }
             Text {
-              visible: row.modelData.kind === "source"
+              visible: ["source", "key"].includes(row.modelData.kind)
               anchors.right: parent.right
               anchors.rightMargin: 12
               anchors.verticalCenter: parent.verticalCenter

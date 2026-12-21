@@ -85,6 +85,16 @@ Singleton {
       n.dismiss()
   }
 
+  function dismissNewest() {
+    if (root.popups.length > 0)
+      root.dismiss(root.popups[root.popups.length - 1])
+  }
+
+  function dismissAll() {
+    for (const n of root.popups.slice())
+      root.dismiss(n)
+  }
+
   // Off screen: the app hears the notification expired, and it stops
   // being tracked (its record stays in the history).
   function expire(n) {

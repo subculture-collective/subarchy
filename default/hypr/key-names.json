@@ -1,0 +1,16 @@
+{
+  "_comment": "How the cheat sheet (Super+K) and the manual write a key Hyprland names. Keys are lower case; code:N is a position on the keyboard.",
+  "code:10": "1", "code:11": "2", "code:12": "3", "code:13": "4", "code:14": "5",
+  "code:15": "6", "code:16": "7", "code:17": "8", "code:18": "9", "code:19": "0",
+  "code:20": "-", "code:21": "=", "code:49": "`", "code:61": "/",
+  "return": "Return", "space": "Space", "tab": "Tab", "escape": "Esc", "print": "Print",
+  "backspace": "Backspace", "delete": "Delete", "home": "Home", "end": "End",
+  "left": "Left", "right": "Right", "up": "Up", "down": "Down",
+  "comma": ",", "period": ".", "slash": "/", "minus": "-", "equal": "=", "grave": "`",
+  "mouse:272": "Left drag", "mouse:273": "Right drag", "mouse_down": "Scroll down", "mouse_up": "Scroll up",
+  "caps_lock": "Caps Lock", "xf86poweroff": "Power",
+  "xf86audioraisevolume": "Volume up", "xf86audiolowervolume": "Volume down",
+  "xf86audiomute": "Mute", "xf86audiomicmute": "Microphone mute",
+  "xf86audioplay": "Play", "xf86audiopause": "Pause", "xf86audionext": "Next track", "xf86audioprev": "Previous track",
+  "xf86monbrightnessup": "Brightness up", "xf86monbrightnessdown": "Brightness down"
+}

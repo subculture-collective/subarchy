@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 57
 created: 2026-11-07
-updated: 2026-11-15
+updated: 2026-12-21
 tags: [decision, adr, shell]
 aliases: [ADR 0057, Launcher, Raycast]
 ---
@@ -35,6 +35,7 @@ launcher process or backend daemon.
 | `=` | Calculator (`libqalculate`; [[app-list\|App list]]) |
 | `@` | Web search and quicklinks |
 | `$` | Clipboard history |
+| `?` | Keybindings (added 2026-12-21, [[0056-quality-of-life\|ADR 0056]]) |
 
 - **Ranking**: pinned favorites first in their fixed order, then results by
   frecency (how often and how recently each was used). Usage history stays in

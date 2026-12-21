@@ -978,6 +978,8 @@ def boot(disk: Path, vars_file: Path, online_full: bool = False) -> bool:
             "&& hyprctl -i 0 getoption general:gaps_out && hyprctl -i 0 binds | grep 'description: Terminal'",
             60,
         )
+        # What Super+K lists (ADR 0056): every default key with a description.
+        results["keymap"] = serial.run("hyprctl -i 0 binds | sed -n 's/^\\s*description: //p' | sort -u")
         results["uwsm"] = serial.run("systemctl --user list-units --plain --no-legend 'wayland-wm@*'")
         # The session turns off upstream's update news and donation request,
         # and neither window runs (the greeter's were counted above).
@@ -1330,6 +1332,8 @@ finally:
         and r["lock_shutdown"]["frames"] >= 5 and not r["lock_shutdown"]["exposed"],
         "Hyprland session started": r["hyprland"].strip() != "",
         "session runs under uwsm": "wayland-wm@" in r["uwsm"],
+        "every default key binding is loaded": set(r["keymap"].splitlines()) >= {
+            b["description"] for b in json.loads((ROOT / "tools/site/keys.json").read_text())["bindings"]},
         "Subarchy Hyprland defaults loaded (flat look)": "gap data: 0 0 0 0" in r["hypr_opts"]
         and "description: Terminal" in r["hypr_opts"],
         "session drew something": r["session_colours"] > 1,

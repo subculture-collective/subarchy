@@ -10,7 +10,7 @@ QT6BIN ?= /usr/lib/qt6/bin
 QT6QML ?= /usr/lib/qt6/qml
 .DEFAULT_GOAL := verify
 
-.PHONY: verify fmt-check vet test build smoke shellcheck docs-check package iso iso-test install-test install-test-offline install-test-online install-test-net hypr-check shell-test shell-lint shell-index-check shell-native-test site-commands hw-fix-table
+.PHONY: verify fmt-check vet test build smoke shellcheck docs-check package iso iso-test install-test install-test-offline install-test-online install-test-net hypr-check shell-test shell-lint shell-index-check shell-native-test site-commands site-keys hw-fix-table
 
 # Quickshell shell (shell and look design). Pure JavaScript models are tested
 # with Qt 6's qmltestrunner; QML files are linted. Needs qt6-declarative and,
@@ -123,6 +123,7 @@ smoke: build
 	tools/test/hypr-theme-test.sh
 	tools/test/hypr-motion-test.sh
 	tools/test/hypr-gesture-test.sh
+	tools/test/keymap-test.sh
 	tools/test/nvim-theme-test.sh
 	tools/test/shell-rc-test.sh
 
@@ -130,6 +131,11 @@ shellcheck:
 	@if [ -n "$(SHELL_SCRIPTS)" ]; then shellcheck -x $(SHELL_SCRIPTS); fi
 
 # Refresh the command list on the docs' commands page from the built commands.
+# The manual's list of keys, from the bindings themselves (needs lua).
+site-keys:
+	SUBCULT_PATH=$(CURDIR) lua tools/hypr/keymap.lua >tools/site/keys.json.new && mv tools/site/keys.json.new tools/site/keys.json
+	python3 tools/site/build.py
+
 site-commands: build
 	PATH="$(abspath $(BUILD)):$(CURDIR)/bin:$$PATH" $(BUILD)/subcult commands --json | python3 tools/site/build.py --commands -
 	python3 tools/site/build.py

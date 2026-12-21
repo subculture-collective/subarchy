@@ -16,6 +16,7 @@ layout for pages under docs/. In the body it expands:
     [[TPM]]                 a glossary term (the id of its <dt>)
     {{Super+Shift+B}}       keyboard keys
     <!-- commands -->       the command tables, from commands.json
+    <!-- keys:Windows -->   the rows of one group of keys, from keys.json
 
 It also writes the plugins catalogue, /plugins/ and one page per shell
 widget, from shell/widgets/index.json, default/shell/bar.json and the
@@ -152,6 +153,41 @@ def external(page_html):
             return m.group(0)
         return f'{tag} target="_blank" rel="noopener">{inner}{NEW_TAB}</a>'
     return re.sub(r'(<a href="https?://(?!subarchy\.subcult\.tv)[^"]*"([^>]*))>(.*?)</a>', fix, page_html, flags=re.S)
+
+
+def key_rows():
+    """The table rows of each group of default keys. A run over the number
+    row or the four arrows is one row, and so are neighbours that do the
+    same thing."""
+    names = json.loads((ROOT / "default/hypr/key-names.json").read_text())
+    arrows = ("left", "right", "up", "down")
+    groups = {}
+    for b in json.loads((HERE / "keys.json").read_text())["bindings"]:
+        name = names.get(b["key"].lower(), b["key"].upper() if len(b["key"]) == 1 else b["key"])
+        first = b["description"].rsplit(" ", 1)
+        groups.setdefault(b["section"], []).append(
+            {"mods": "".join(m.capitalize() + "+" for m in b["mods"]), "key": name, "does": b["description"],
+             "stem": first[0], "last": first[-1]})
+    out = {}
+    for section, rows in groups.items():
+        lines, i = [], 0
+        while i < len(rows):
+            r = rows[i]
+            run = [x["last"] for x in rows[i:i + 10] if (x["mods"], x["stem"]) == (r["mods"], r["stem"])]
+            if run == [str(n) for n in range(1, 11)]:
+                spec, does, n = "{{%s1}} to {{%s0}}" % (r["mods"], r["mods"]), r["stem"] + " 1 to 10", 10
+            elif tuple(run[:4]) == arrows:
+                spec, does, n = "{{%s_arrow_}}" % r["mods"], r["stem"] + " in that direction", 4
+            else:
+                n = 1
+                while i + n < len(rows) and rows[i + n]["does"] == r["does"]:
+                    n += 1
+                spec = " or ".join("{{%s%s}}" % (x["mods"], x["key"]) for x in rows[i:i + n])
+                does = r["does"]
+            lines.append(f'<tr><th scope="row">{spec}</th><td>{html.escape(does)}</td></tr>')
+            i += n
+        out[section] = "\n".join(lines)
+    return out
 
 
 def commands_html():
@@ -490,6 +526,12 @@ def build():
     for (kind, s), (meta, body) in list(sources.items()):
         if "<!-- commands -->" in body:
             sources[(kind, s)] = (meta, body.replace("<!-- commands -->", commands_html()))
+    meta, body = sources[("docs", "keys")]
+    rows = key_rows()
+    used = re.findall(r"<!-- keys:(.+?) -->", body)
+    if sorted(used) != sorted(rows):
+        raise BuildError(f"docs/keys must show each group of keys once: {sorted(set(rows) ^ set(used))}")
+    sources[("docs", "keys")] = (meta, re.sub(r"<!-- keys:(.+?) -->", lambda m: rows[m.group(1)], body))
     meta, body = sources[("docs", "glossary")]
     first = {}
     for gid, term in re.findall(r'<dt id="([^"]+)">(.*?)</dt>', body):

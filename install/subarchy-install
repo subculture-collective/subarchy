@@ -555,7 +555,9 @@ EOF
   # pacstrap left the image's unsigned [subarchy] database in the new
   # system's sync directory. The repository now requires a signed one, so
   # every pacman command would fail with "missing required signature"
-  # until it is gone; the next sync fetches the signed database.
+  # until it is gone. The new system fetches the signed one, and
+  # [multilib]'s, when its network first comes up
+  # (package-databases-dispatcher.sh).
   rm -f "$target"/var/lib/pacman/sync/subarchy.db "$target"/var/lib/pacman/sync/subarchy.db.sig
   # Services the detected hardware needs (ADR 0050): thermald on Intel CPUs
   # (ADR 0021), displaylink for a DisplayLink adapter.

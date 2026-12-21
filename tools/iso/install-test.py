@@ -877,6 +877,16 @@ def boot(disk: Path, vars_file: Path, online_full: bool = False) -> bool:
             # The installer drops the image's unsigned [subarchy] database, so
             # pacman does not refuse it before the first signed sync.
             "pacman_db": serial.run("pacman -Q pacman 2>&1 >/dev/null | grep -c signature"),
+            # Packages install without a manual `pacman -Sy` (#369): the
+            # first network connection fetches the databases the installer
+            # could not leave.
+            "pacman_ready": serial.run(
+                "for i in $(seq 60); do LC_ALL=C pacman -Sp fprintd >/tmp/plan 2>&1 && break; sleep 2; done;"
+                " tail -5 /tmp/plan; ls /var/lib/pacman/sync;"
+                " grep -q '/fprintd-' /tmp/plan && ! grep -q 'does not exist' /tmp/plan && echo READY;"
+                f" {sudo} journalctl -b -u subcult-package-databases -o cat | tail -5",
+                timeout=180,
+            ),
             # Hardware fixes (ADR 0050): the VM gets the ones every x86 machine
             # gets; their files are in place; the regulatory domain follows the zone
             # and wireless-regdb's database is there to apply it.
@@ -1235,6 +1245,7 @@ finally:
         and "options hid_apple fnmode=2" in r["fixes"] and 'WIRELESS_REGDOM="US"' in r["fixes"] and "regdb-ok" in r["fixes"],
         "new install on the stable channel, switches to edge and back": channel_ok(r["channel"]),
         "repository key trusted (subarchy-keyring)": r["keyring"].strip().splitlines()[-1:] == ["1"],
+        "packages install without a manual sync": "READY" in r["pacman_ready"].splitlines(),
         "no unsigned repository database left behind": r["pacman_db"].strip().splitlines()[-1:] == ["0"],
         "daily update check timer and count": r["update_timer"].splitlines()[0:1] == ["1"]
         and r["update_timer"].strip().splitlines()[-1].isdigit(),

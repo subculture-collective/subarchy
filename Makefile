@@ -109,6 +109,7 @@ smoke: build
 	tools/test/migration-fnmode-test.sh
 	tools/test/tailscale-helper-test.sh
 	tools/test/taildrop-test.sh
+	tools/test/package-databases-test.sh
 	tools/test/capture-test.sh
 	tools/test/dictation-test.sh
 	tools/test/docker-tui-test.sh

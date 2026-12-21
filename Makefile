@@ -103,6 +103,7 @@ smoke: build
 	tools/test/migration-linecast-test.sh
 	tools/test/migration-hostname-test.sh
 	tools/test/migration-tools-test.sh
+	tools/test/migration-printing-test.sh
 	tools/test/migration-multilib-test.sh
 	tools/test/migration-clevo-wmi-test.sh
 	tools/test/migration-dell-dx13260-test.sh

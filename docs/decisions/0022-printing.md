@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 22
 created: 2026-11-06
-updated: 2026-11-06
+updated: 2026-12-21
 tags: [decision, adr, system]
 aliases: [ADR 0022, S8, Printing]
 ---
@@ -42,7 +42,21 @@ activation.
 
 - 2026-12-21: `system-config-printer`'s queue applet used about 42 MB in
   every session, with or without a printer (#289). A drop-in now starts it
-  only when `/etc/cups/printers.conf` holds a printer, from the next
-  sign-in after one is added.
+  only when `/etc/cups/ppd` holds a saved printer, from the next sign-in
+  after one is added.
+- 2026-12-21 (#294): printing is installed: `cups`, `cups-filters` and
+  `cups-pk-helper`, with `cups.socket` enabled. Tested with two containers
+  on one network and CUPS's own IPP test printer.
+  - **`cups-browsed` is left out.** Its service requires `cups.service`, so
+    enabling it starts CUPS at every boot, against the first point of the
+    Decision. CUPS 2.4 finds driverless printers through Avahi when an app
+    asks: `lpstat -e` listed the test printer in about 1 second, and a PDF
+    and a text file printed. What is lost is queues from CUPS servers that
+    do not announce themselves as IPP printers.
+  - **CUPS stays up after its first use**, until shutdown. Its
+    `IdleExitTimeout` did not end it within 140 seconds. Idle it held 10 MB
+    and woke zero times in 45 seconds, so its settings stay as shipped.
+  - **Network:** CUPS listens on this machine only (port 631 on loopback).
+    No firewall rule was added.
 
 Related: [[decision-map|Decision map]] · [[0020-dns|ADR 0020]]

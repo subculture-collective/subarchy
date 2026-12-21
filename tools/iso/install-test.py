@@ -1089,6 +1089,17 @@ finally:
         mem = serial.run("ps -u $(id -u) -o rss= | awk '{s += $1} END {print s + 0}'").strip()
         results["mem"] = int(mem) if mem.isdigit() else -1
         results["mem_processes"] = serial.run("ps -u $(id -u) -o rss=,comm=")
+        # Printing (ADR 0022): CUPS is not running until something asks for a
+        # printer; then it finds an IPP printer through Avahi and prints to
+        # it. The printer is CUPS's own test printer, in the guest.
+        results["cups_idle"] = serial.run("systemctl is-enabled cups.socket; systemctl is-active cups.socket cups.service")
+        results["printing"] = serial.run(
+            "mkdir -p /tmp/print; echo hello >/tmp/print.txt;"
+            " (ippeveprinter -n localhost -f application/pdf,image/urf -d /tmp/print -k 'Subarchy Test' >/tmp/print.log 2>&1 &);"
+            " for i in $(seq 15); do lpstat -e | grep -x Subarchy_Test && break; sleep 1; done;"
+            " lp -d Subarchy_Test /tmp/print.txt;"
+            " for i in $(seq 40); do grep -q '^%PDF' /tmp/print/*.pdf 2>/dev/null && echo PRINTED && break; sleep 1; done;"
+            " ss -Hlnt 'sport = :631' | awk '{print \"LISTEN\", $4}'; pkill -x ippeveprinter", timeout=120)
         pkgs = serial.run("pacman -Qq | wc -l").strip()
         results["packages"] = int(pkgs) if pkgs.isdigit() else -1
         # A catalog theme recolours the bar through Pult alone (issue #76);
@@ -1350,6 +1361,9 @@ finally:
         "Alt-Tab switches to the previous window (global shortcuts)": "SWITCHED_GLOBAL" in r["altswitch"].splitlines(),
         "Alt-Tab switches back (IPC)": "SWITCHED_IPC" in r["altswitch"].splitlines(),
         "shell idle within budget": idle_ok(r["idle"]),
+        "CUPS waits on its socket": r["cups_idle"].split() == ["enabled", "active", "inactive"],
+        "a network printer is found and prints": "PRINTED" in r["printing"].splitlines(),
+        "CUPS listens on this machine only": set(re.findall(r"^LISTEN (\S+)", r["printing"], re.M)) == {"127.0.0.1:631", "[::1]:631"},
         "no printer applet without a printer": bool(r["mem_processes"].strip()) and "applet.py" not in r["mem_processes"],
         "session idle memory within budget": budget_ok("session_rss_kb", r["mem"], 20480),
         "package count within budget": budget_ok("packages", r["packages"], 5),

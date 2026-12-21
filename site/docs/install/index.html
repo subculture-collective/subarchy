@@ -36,7 +36,7 @@
 </div></header>
 <div class="wrap docs">
 <div class="rail"><button type="button" class="side-toggle" data-side-toggle aria-controls="docs-side" hidden>hide</button>
-<nav class="side" id="docs-side" aria-label="Docs"><details class="toc"><summary>Docs pages</summary><ol><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/" aria-current="page">Install</a><ol class="sections"><li><a href="#requirements">Requirements</a></li><li><a href="#download">Download</a></li><li><a href="#usb">Write the USB stick</a></li><li><a href="#boot">Boot it</a></li><li><a href="#installer">The installer</a></li><li><a href="#first-login">First login</a></li><li><a href="#secure-boot">Secure Boot and TPM unlock</a></li></ol></li><li><a href="/docs/keys/">Keys</a></li><li><a href="/docs/commands/">Commands</a></li><li><a href="/docs/shell/">Shell aliases</a></li><li><a href="/docs/look/">Theme and fonts</a></li><li><a href="/docs/updates/">Updates and recovery</a></li><li><a href="/docs/glossary/">Glossary</a></li><li><a href="/docs/developers/">Developers</a></li></ol></details></nav></div>
+<nav class="side" id="docs-side" aria-label="Docs"><details class="toc"><summary>Docs pages</summary><ol><li><a href="/docs/">Overview</a></li><li><a href="/docs/install/" aria-current="page">Install</a><ol class="sections"><li><a href="#requirements">Requirements</a></li><li><a href="#download">Download</a></li><li><a href="#usb">Write the USB stick</a></li><li><a href="#boot">Boot it</a></li><li><a href="#installer">The installer</a></li><li><a href="#first-login">First login</a></li><li><a href="#printers">Printers</a></li><li><a href="#secure-boot">Secure Boot and TPM unlock</a></li></ol></li><li><a href="/docs/keys/">Keys</a></li><li><a href="/docs/commands/">Commands</a></li><li><a href="/docs/shell/">Shell aliases</a></li><li><a href="/docs/look/">Theme and fonts</a></li><li><a href="/docs/updates/">Updates and recovery</a></li><li><a href="/docs/glossary/">Glossary</a></li><li><a href="/docs/developers/">Developers</a></li></ol></details></nav></div>
 <main id="main">
 <p class="crumbs"><a href="/docs/">Docs</a> / Install</p>
 <h1>Install</h1>
@@ -106,6 +106,14 @@
 <li><code>subcult update</code> brings the system up to date. See <a class="wl" href="/docs/updates/">Updates and recovery</a>.</li>
 <li><code>subcult setup fingerprint</code> lets the lock screen take a touch, on supported readers.</li>
 <li><code>subcult setup toolchain</code>, run in a project, installs the tools it pins with mise, after showing what it would do.</li>
+</ul>
+
+<h2 id="printers">Printers</h2>
+<p>A network printer that works without drivers (AirPrint or IPP Everywhere) needs no setup. Connect it to the same network and pick it in an app's print dialog.</p>
+<ul class="plain">
+<li>To keep a printer with its own settings, open <strong>Print Settings</strong> from the <a class="wl" href="/docs/glossary/#launcher">launcher</a>, choose Add, and pick it under Network Printer. It asks for your password.</li>
+<li>If a printer is not found, choose Add there and enter its address, such as <code>ipp://192.168.1.20/ipp/print</code>.</li>
+<li><code>lpstat -e</code> lists the printers your system can see.</li>
 </ul>
 
 <h2 id="secure-boot">Secure Boot and TPM unlock</h2>

@@ -108,6 +108,10 @@ halloy
 obsidian
 bitwarden-cli
 system-config-printer
+# CUPS starts on demand from cups.socket (ADR 0022).
+cups
+cups-filters
+cups-pk-helper
 qalculate-qt
 libqalculate
 okular

@@ -1096,16 +1096,19 @@ finally:
         # it. The printer is CUPS's own test printer, in the guest. CUPS
         # before 2.4.21 cannot print to a printer that was only found
         # ('Bad device URI "://"'), so there it is saved first, as Print
-        # Settings does. From 2.4.21 on, saving one that runs on the same
-        # machine times out, so there the job goes straight to it.
+        # Settings does; from 2.4.21 on the job goes straight to it.
+        # The test printer listens only on the address of the name it is
+        # given. Saving connects to the guest's .local name; printing
+        # straight to it connects to localhost, which CUPS puts for its own
+        # machine. A printer elsewhere has one name for both.
         results["cups_idle"] = serial.run("systemctl is-enabled cups.socket; systemctl is-active cups.socket cups.service")
         results["printing"] = serial.run(
-            "mkdir -p /tmp/print; echo hello >/tmp/print.txt;"
-            " (ippeveprinter -n localhost -f application/pdf,image/urf -d /tmp/print -k 'Subarchy Test' >/tmp/print.log 2>&1 &);"
+            "mkdir -p /tmp/print; echo hello >/tmp/print.txt; queue=Subarchy_Test name=localhost;"
+            " if (( $(vercmp \"$(pacman -Q cups | cut -d' ' -f2)\" 2:2.4.21) < 0 )); then queue=Saved name=$(uname -n).local; fi;"
+            " (ippeveprinter -n $name -f application/pdf,image/urf -d /tmp/print -k 'Subarchy Test' >/tmp/print.log 2>&1 &);"
             " for i in $(seq 15); do lpstat -e | grep -x Subarchy_Test && break; sleep 1; done;"
-            " if (( $(vercmp \"$(pacman -Q cups | cut -d' ' -f2)\" 2:2.4.21) < 0 )); then queue=Saved;"
-            " uri=$(lpstat -l -e | sed -n 's/^Subarchy_Test .* \\([a-z]*:.*\\)$/\\1/p');"
-            " lpadmin -p Saved -E -v \"$uri\" -m everywhere; else queue=Subarchy_Test; fi;"
+            " if [[ $queue == Saved ]]; then uri=$(lpstat -l -e | sed -n 's/^Subarchy_Test .* \\([a-z]*:.*\\)$/\\1/p');"
+            " lpadmin -p Saved -E -v \"$uri\" -m everywhere; fi;"
             " echo \"QUEUE=$queue\"; lp -d $queue /tmp/print.txt;"
             " for i in $(seq 40); do grep -q '^%PDF' /tmp/print/*.pdf 2>/dev/null && echo PRINTED && break; sleep 1; done;"
             " ss -Hlnt 'sport = :631' | awk '{print \"LISTEN\", $4}'; lpadmin -x Saved 2>/dev/null; pkill -x ippeveprinter", timeout=120)

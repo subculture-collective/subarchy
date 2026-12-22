@@ -869,6 +869,19 @@
    "dangerous": false
   },
   {
+   "route": "subcult system factory reset",
+   "group": "system",
+   "args": "[--keep-home] [--yes] | list-old | remove-old [--yes]",
+   "summary": "Put the system back the way it was installed, from the next boot",
+   "examples": [
+    "sudo subcult system factory-reset --keep-home",
+    "sudo subcult system factory-reset list-old",
+    "sudo subcult system factory-reset remove-old"
+   ],
+   "requires_sudo": true,
+   "dangerous": true
+  },
+  {
    "route": "subcult system logout",
    "group": "system",
    "args": "",

@@ -1,0 +1,192 @@
+#!/usr/bin/env bash
+# subcult:summary=Put the system back the way it was installed, from the next boot
+# subcult:args=[--keep-home] [--yes] | list-old | remove-old [--yes]
+# subcult:values=--keep-home | list-old | remove-old
+# subcult:values *=--yes
+# subcult:examples=sudo subcult system factory-reset --keep-home | sudo subcult system factory-reset list-old | sudo subcult system factory-reset remove-old
+# subcult:requires-sudo=true
+# subcult:dangerous=true
+#
+# ADR 0049 and 0056, #262. The installer keeps read-only snapshots of the
+# fresh root (@factory) and, on installs from 2026-12-21, of the fresh home
+# (@home-factory). A reset makes a writable copy of @factory, carries over
+# what belongs to this disk and firmware rather than to the installed
+# system (the boot settings in /etc/default/limine and /etc/kernel/cmdline,
+# and sbctl's Secure Boot keys, so Secure Boot and TPM unlock keep
+# working), rebuilds the boot files from the copy, and only then swaps it
+# in as @. The boot files must come from the copy: its kernel modules are
+# the ones from the install, and the current UKIs may hold a newer kernel.
+#
+# Without --keep-home, @home is swapped for a copy of @home-factory too.
+# Nothing is deleted: the old root and home stay on the disk as
+# @old-root-<time> and @old-home-<time> until `remove-old`. The logs (@log)
+# and the package cache (@pkg) stay as they are.
+set -euo pipefail
+
+die() { echo "subcult system factory-reset: $*" >&2; exit 1; }
+say() { echo ">> $*"; }
+
+top=/run/subcult-factory-reset/top
+chroot_dir=/run/subcult-factory-reset/root
+cleanup() {
+  ! mountpoint -q "$chroot_dir" || umount -R "$chroot_dir"
+  ! mountpoint -q "$top" || umount "$top"
+}
+trap cleanup EXIT
+
+# mount_top: the volume's top level, where @, @home and the snapshots sit.
+mount_top() {
+  [[ $(findmnt -no FSTYPE /) == btrfs ]] ||
+    die "the root is not btrfs; if you booted a snapshot, boot the default entry first"
+  findmnt -no OPTIONS / | tr , '\n' | grep -qx 'subvol=/@' ||
+    die "the running root is not @; boot the default entry first"
+  local dev
+  dev=$(findmnt -no SOURCE / | sed 's/\[.*//')
+  mkdir -p "$top"
+  mount -o subvolid=5 "$dev" "$top"
+}
+
+old_subvolumes() {
+  local path
+  for path in "$top"/@old-root-* "$top"/@old-home-*; do
+    [[ -d $path ]] && basename "$path"
+  done
+  return 0
+}
+
+confirm() { # prompt
+  local answer
+  printf '%s' "$1"
+  read -r answer || true
+  [[ $answer == "${2:-yes}" ]] || die "nothing was changed"
+}
+
+list_old() {
+  local old
+  old=$(old_subvolumes)
+  if [[ -z $old ]]; then
+    echo "No old root or home is left on the disk."
+  else
+    echo "$old"
+  fi
+}
+
+remove_old() {
+  local yes=$1 old name
+  old=$(old_subvolumes)
+  [[ -n $old ]] || { echo "No old root or home is left on the disk."; return; }
+  echo "These are deleted for good, with any snapshots inside them:"
+  while read -r name; do echo "  $name"; done <<<"$old"
+  ((yes)) || confirm "Type delete to continue: " delete
+  while read -r name; do
+    btrfs subvolume delete --recursive "$top/$name" >/dev/null
+    echo "deleted $name"
+  done <<<"$old"
+}
+
+# in_new_root: run a command in the new root, with this system's /boot.
+in_new_root() {
+  mkdir -p "$chroot_dir"
+  mount --bind "$top/@reset-new" "$chroot_dir"
+  mount -t proc proc "$chroot_dir/proc"
+  mount --rbind /sys "$chroot_dir/sys"
+  mount --make-rslave "$chroot_dir/sys"
+  mount --rbind /dev "$chroot_dir/dev"
+  mount --make-rslave "$chroot_dir/dev"
+  mount -t tmpfs tmpfs "$chroot_dir/run"
+  mount --bind /boot "$chroot_dir/boot"
+  local rc=0
+  chroot "$chroot_dir" "$@" || rc=$?
+  umount -R "$chroot_dir"
+  return "$rc"
+}
+
+reset() {
+  local keep_home=$1 yes=$2 stamp new=$top/@reset-new
+  [[ -d $top/@factory ]] || die "this disk has no @factory snapshot; the installer makes it"
+  if ((!keep_home)) && [[ ! -d $top/@home-factory ]]; then
+    die "this disk has no @home-factory snapshot (installs before 2026-12-21 have none). Use --keep-home to keep your home folder, or reinstall to start with an empty one"
+  fi
+  mountpoint -q /boot || die "/boot is not mounted"
+  stamp=$(date +%Y%m%d-%H%M%S)
+  cat <<EOF
+From the next boot, this system goes back to how it was installed:
+  - Everything outside /home returns to its state at install: packages
+    installed since, system settings, and users and passwords (yours is
+    the one you chose at install).
+EOF
+  if ((keep_home)); then
+    echo "  - /home stays as it is, with your files and settings."
+  else
+    echo "  - /home returns to its state at install: your files and settings go."
+  fi
+  cat <<EOF
+Kept: the disk passphrase, Secure Boot and TPM unlock, the logs and the
+package cache. Nothing is deleted yet: the current root$( ((keep_home)) || echo " and home") stay
+on the disk as @old-root-$stamp$( ((keep_home)) || echo " and @old-home-$stamp") until you run
+  sudo subcult system factory-reset remove-old
+EOF
+  ((yes)) || confirm "Type reset to continue: " reset
+
+  # A copy left by a run that failed before the swap is not in use.
+  [[ ! -e $new ]] || btrfs subvolume delete --recursive "$new" >/dev/null
+  [[ ! -e $top/@home-reset-new ]] || btrfs subvolume delete "$top/@home-reset-new" >/dev/null
+  say "copying the installed system"
+  btrfs subvolume snapshot "$top/@factory" "$new" >/dev/null
+  # Snapper's snapshots are a subvolume inside @; a snapshot of @ holds only
+  # an empty directory in its place (a subvolume's root has inode 256).
+  if [[ -d $new/.snapshots && $(stat -c %i "$new/.snapshots") != 256 ]]; then
+    rmdir "$new/.snapshots"
+  fi
+  [[ -d $new/.snapshots ]] || btrfs subvolume create "$new/.snapshots" >/dev/null
+  chmod 750 "$new/.snapshots"
+  say "keeping the boot settings and Secure Boot keys"
+  local file
+  for file in /etc/default/limine /etc/kernel/cmdline; do
+    [[ ! -e $file ]] || cp -a "$file" "$new$file"
+  done
+  if [[ -d /var/lib/sbctl ]]; then
+    rm -rf "${new:?}/var/lib/sbctl"
+    cp -a /var/lib/sbctl "$new/var/lib/sbctl"
+  fi
+  if ((!keep_home)); then
+    btrfs subvolume snapshot "$top/@home-factory" "$top/@home-reset-new" >/dev/null
+  fi
+
+  say "building the boot files from the installed system"
+  if ! in_new_root limine-update; then
+    echo "subcult system factory-reset: building the boot files failed; rebuilding them for this system" >&2
+    limine-update || echo "subcult system factory-reset: that failed too; run sudo limine-update before you reboot" >&2
+    btrfs subvolume delete --recursive "$new" >/dev/null
+    [[ ! -e $top/@home-reset-new ]] || btrfs subvolume delete "$top/@home-reset-new" >/dev/null
+    die "nothing was swapped; this system is unchanged"
+  fi
+
+  say "swapping in the installed system"
+  mv "$top/@" "$top/@old-root-$stamp"
+  mv "$new" "$top/@"
+  if ((!keep_home)); then
+    mv "$top/@home" "$top/@old-home-$stamp"
+    mv "$top/@home-reset-new" "$top/@home"
+  fi
+  echo "Done. Reboot to start the reset system (sudo reboot). Until then this"
+  echo "session runs on the old one, and what you save goes to @old-root-$stamp."
+}
+
+keep_home=0 yes=0 action=reset
+for arg in "$@"; do
+  case $arg in
+    --keep-home) keep_home=1 ;;
+    --yes) yes=1 ;;
+    list-old | remove-old) action=$arg ;;
+    -h | --help) sed -n '2,/^set -euo/{/^# subcult:/d;/^set -euo/d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;;
+    *) die "unknown argument $arg (see --help)" ;;
+  esac
+done
+((EUID == 0)) || die "run with sudo"
+mount_top
+case $action in
+  list-old) list_old ;;
+  remove-old) remove_old "$yes" ;;
+  reset) reset "$keep_home" "$yes" ;;
+esac

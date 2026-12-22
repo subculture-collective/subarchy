@@ -3,7 +3,7 @@ title: "Marketing context"
 type: brand
 status: draft
 created: 2026-11-13
-updated: 2026-11-28
+updated: 2026-12-21
 tags: [brand, marketing]
 aliases: [Marketing context, Positioning]
 ---
@@ -34,8 +34,8 @@ The owner chose object storage for the ISO ([[pending-decisions|decisions of
 2026-11-28]], #259), but no bucket or URL exists, so the install page gives no
 link and describes the planned files (`subarchy-0.0.0-x86_64.iso`,
 `SHA256SUMS` and its signature) as what the first release will provide.
-Factory reset (#262) and the offline manual (#257, after the tag) are not
-built and the site says so. Support follows #265: owner first, public source,
+The offline manual (#257, after the tag) is not built and the site says
+so. Factory reset (#262) was built on 2026-12-21. Support follows #265: owner first, public source,
 no support promise; security reports go through GitHub private vulnerability
 reporting ([SECURITY.md](../../SECURITY.md)).
 

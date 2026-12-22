@@ -1658,15 +1658,15 @@ def unlock_and_login(serial: Serial) -> float:
     return prompted
 
 
-def boot_secureboot(disk: Path, vars_file: Path) -> bool:
-    """Enroll keys with `subcult secureboot setup`, then boot with Secure
-    Boot enforced, take a snapshot (rewrites limine.conf, so the enrolled
-    config hash must follow) and boot once more (ADR 0012)."""
-    # A software TPM for this phase (ADR 0010 TPM unlock); fresh each run.
+def start_swtpm(fresh: bool) -> tuple[subprocess.Popen, list[str]]:
+    """A software TPM 2.0 and the QEMU arguments for it. Its state is kept
+    in build/vm/tpm; `fresh` starts with an empty one."""
     tpm_dir = VM / "tpm"
-    shutil.rmtree(tpm_dir, ignore_errors=True)
-    tpm_dir.mkdir(parents=True)
+    if fresh:
+        shutil.rmtree(tpm_dir, ignore_errors=True)
+    tpm_dir.mkdir(parents=True, exist_ok=True)
     tpm_sock = socket_path("swtpm.sock")
+    tpm_sock.unlink(missing_ok=True)
     swtpm = subprocess.Popen(
         ["swtpm", "socket", "--tpm2", "--tpmstate", f"dir={tpm_dir}", "--ctrl", f"type=unixio,path={tpm_sock}"],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -1675,11 +1675,17 @@ def boot_secureboot(disk: Path, vars_file: Path) -> bool:
         if tpm_sock.exists():
             break
         time.sleep(0.1)
-    cmd = qemu_command(
-        vars_file, "-drive", f"file={disk},if=virtio,format=qcow2",
-        "-chardev", f"socket,id=chrtpm,path={tpm_sock}", "-tpmdev", "emulator,id=tpm0,chardev=chrtpm",
-        "-device", "tpm-tis,tpmdev=tpm0",
-    )
+    return swtpm, ["-chardev", f"socket,id=chrtpm,path={tpm_sock}", "-tpmdev", "emulator,id=tpm0,chardev=chrtpm",
+                   "-device", "tpm-tis,tpmdev=tpm0"]
+
+
+def boot_secureboot(disk: Path, vars_file: Path) -> bool:
+    """Enroll keys with `subcult secureboot setup`, then boot with Secure
+    Boot enforced, take a snapshot (rewrites limine.conf, so the enrolled
+    config hash must follow) and boot once more (ADR 0012)."""
+    # A software TPM for this phase (ADR 0010 TPM unlock); fresh each run.
+    swtpm, tpm_args = start_swtpm(fresh=True)
+    cmd = qemu_command(vars_file, "-drive", f"file={disk},if=virtio,format=qcow2", *tpm_args)
     proc, serial, log = start(cmd, VM / "secureboot-serial.log")
     sb_state = f"od -An -t u1 -j4 -N1 {SB_VAR}"
     tpm_boot = b""
@@ -1754,6 +1760,90 @@ def boot_secureboot(disk: Path, vars_file: Path) -> bool:
         "TPM unlock enabled": "TPM_EXIT=0" in tpm and "TPM unlock: on" in tpm,
         "boots without the passphrase (TPM)": b"assphrase for" not in tpm_boot
         and tpm_state.strip().splitlines()[-1:] in (["running"], ["degraded"]),
+    }
+    for name, ok in checks.items():
+        print(f"install-test: {'ok  ' if ok else 'FAIL'} {name}")
+    return all(checks.values())
+
+
+def login_tpm_or_passphrase(serial: Serial) -> bool:
+    """Log in after a boot that may unlock the disk with the TPM; True when
+    no passphrase was asked for."""
+    seen = serial.expect(re.compile(rb"assphrase for|login: "), 240)
+    if b"assphrase for" in seen:
+        serial.send(PASSPHRASE + "\n")
+        serial.expect(re.compile(rb"login: "), 180)
+    serial.send(USER + "\n")
+    serial.expect(re.compile(rb"Password: "), 30)
+    serial.send(PASSWORD + "\n")
+    serial.claim_prompt(60)
+    return b"assphrase for" not in seen
+
+
+def boot_factory_reset(disk: Path, vars_file: Path) -> bool:
+    """`subcult system factory-reset` (#262) on the disk the Secure Boot
+    phase left: Secure Boot on, TPM unlock on, a snapshot and a recoloured
+    boot menu. First a reset that keeps /home, then a full one; each must
+    boot with Secure Boot and the TPM as before, and leave the old root on
+    the disk until `remove-old`."""
+    swtpm, tpm_args = start_swtpm(fresh=False)
+    cmd = qemu_command(vars_file, "-drive", f"file={disk},if=virtio,format=qcow2", *tpm_args)
+    proc, serial, log = start(cmd, VM / "factory-reset-serial.log")
+    sudo = f"echo {PASSWORD} | sudo -S -p ''"
+    sb_state = f"echo SB=$(od -An -t u1 -j4 -N1 {SB_VAR} | tr -d ' ')"
+    after = ("test -e /etc/subarchy-reset-marker && echo ROOT_MARKER || echo ROOT_CLEAN;"
+             " test -e ~/reset-home-marker && echo HOME_KEPT || echo HOME_GONE;"
+             f" {sb_state}; test -d /usr/lib/modules/$(uname -r) && echo MODULES_MATCH;"
+             " findmnt -no OPTIONS / | tr , '\\n' | grep subvol=;"
+             f" {sudo} snapper -c root list >/dev/null && echo SNAPPER_OK;"
+             f" {sudo} subcult system factory-reset list-old | sed 's/^/OLD /';"
+             " echo STATE=$(systemctl is-system-running --wait)")
+    keep = full = after_keep = after_full = removed = ""
+    tpm_keep = tpm_full = False
+    try:
+        login_tpm_or_passphrase(serial)
+        serial.run(f"{sudo} sh -c 'echo changed >/etc/subarchy-reset-marker' && touch ~/reset-home-marker")
+        keep = serial.run(f"{sudo} subcult system factory-reset --keep-home --yes; echo RESET_EXIT=$?", timeout=900)
+        serial.send(f"{sudo} reboot\n")
+        tpm_keep = login_tpm_or_passphrase(serial)
+        after_keep = serial.run(after, timeout=180)
+        full = serial.run(f"{sudo} subcult system factory-reset --yes; echo RESET_EXIT=$?", timeout=900)
+        serial.send(f"{sudo} reboot\n")
+        tpm_full = login_tpm_or_passphrase(serial)
+        after_full = serial.run(after + "; test -s ~/.zshrc && echo ZSHRC; echo OWNER=$(stat -c %U ~)", timeout=180)
+        removed = serial.run(f"{sudo} subcult system factory-reset remove-old --yes; echo REMOVE_EXIT=$?;"
+                             f" {sudo} subcult system factory-reset list-old", timeout=300)
+        serial.send(f"{sudo} poweroff\n")
+    except (TimeoutError, ValueError) as e:
+        proc.kill()
+        print(f"install-test: FAIL in the factory reset phase, {e}", file=sys.stderr)
+        print(serial.tail(), file=sys.stderr)
+    finally:
+        stop(proc, log)
+        swtpm.terminate()
+        swtpm.wait(timeout=10)
+    for name, out in (("keep-home", keep), ("full", full)):
+        print(f"install-test: factory reset ({name}): " + " | ".join(out.strip().splitlines()[-6:]))
+
+    def booted_ok(out: str) -> bool:
+        return ("ROOT_CLEAN" in out and "SB=1" in out and "MODULES_MATCH" in out and "SNAPPER_OK" in out
+                and re.search(r"^subvol=/@$", out, re.M) is not None
+                and re.search(r"^STATE=(running|degraded)$", out, re.M) is not None)
+
+    def old(out: str) -> list[str]:
+        return re.findall(r"^OLD (@old-\S+)$", out, re.M)
+
+    checks = {
+        "factory reset keeping /home succeeded": "RESET_EXIT=0" in keep,
+        "after reset: system back as installed, Secure Boot on, kernel matches its modules": booted_ok(after_keep),
+        "after reset: /home kept and the old root kept": "HOME_KEPT" in after_keep
+        and [o.split("-")[1] for o in old(after_keep)] == ["root"],
+        "after reset: TPM unlock still works": tpm_keep,
+        "full factory reset succeeded": "RESET_EXIT=0" in full,
+        "after full reset: boots as installed": booted_ok(after_full) and tpm_full,
+        "after full reset: /home as installed, the old one kept": "HOME_GONE" in after_full and "ZSHRC" in after_full
+        and f"OWNER={USER}" in after_full and sorted(o.split("-")[1] for o in old(after_full)) == ["home", "root", "root"],
+        "remove-old deletes the old roots and home": "REMOVE_EXIT=0" in removed and "No old root or home is left" in removed,
     }
     for name, ok in checks.items():
         print(f"install-test: {'ok  ' if ok else 'FAIL'} {name}")
@@ -1974,6 +2064,7 @@ def main() -> int:
     ok = boot(disk, vars_file, args.guided and not args.offline and not args.net)
     ok = boot_snapshot(disk, vars_file) and ok
     ok = boot_secureboot(disk, vars_file) and ok
+    ok = boot_factory_reset(disk, vars_file) and ok
     return 0 if ok else 1
 
 

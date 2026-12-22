@@ -145,6 +145,16 @@ offers a mode that keeps `@home` and the user. Needs the installer changes in
     share, and turning the laptop screen off or mirroring it by key.
   - **Differs from Omarchy:** Super+Escape opens the launcher on the system
     commands, and Alt+Tab stays the shell's own switcher.
+- 2026-12-21: factory reset (#262). `sudo subcult system factory-reset`
+  puts back the installed system from the next boot; `--keep-home` keeps
+  `/home`. It copies `@factory`, keeps the boot settings and Secure Boot
+  keys, rebuilds the boot files from the copy (its kernel modules are the
+  installed ones) and swaps it in. The old root and home stay as
+  `@old-root-<time>` and `@old-home-<time>` until `remove-old`. Unlike
+  Omarchy's, it keeps the user account from the install and has no
+  first-boot setup. Full mode needs `@home-factory`, which only installs
+  from 2026-12-21 have; older ones get `--keep-home` only. The VM install
+  test runs both modes with Secure Boot and TPM unlock on.
 
 ## Consequences
 

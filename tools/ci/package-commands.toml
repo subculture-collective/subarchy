@@ -47,7 +47,7 @@ btrfs-progs = ["btrfs", "mkfs.btrfs"]
 chromium = ["chromium"]
 claude-code = ["claude"]
 coreutils = [
-  "base64", "basename", "cat", "chgrp", "chmod", "chown", "cp", "cut", "date",
+  "base64", "basename", "cat", "chgrp", "chroot", "chmod", "chown", "cp", "cut", "date",
   "dirname", "env", "head", "id", "install", "ln", "ls", "mkdir", "mktemp",
   "mv", "od", "printf", "readlink", "realpath", "rm", "rmdir", "sha256sum", "sleep", "sort",
   "stat", "sync", "tail", "tee", "test", "timeout", "tr", "true", "uname", "wc",
@@ -123,7 +123,7 @@ tmux = ["tmux"]
 ufw = ["ufw"]
 ufw-docker = ["ufw-docker"]
 util-linux = [
-  "dmesg", "findmnt", "flock", "hwclock", "kill", "lsblk", "mount", "runuser",
+  "dmesg", "findmnt", "flock", "hwclock", "kill", "lsblk", "mount", "mountpoint", "runuser",
   "setpriv", "setsid", "umount", "unshare", "wipefs",
 ]
 uwsm = ["uwsm", "uwsm-app"]

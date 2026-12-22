@@ -77,7 +77,13 @@
 </ol>
 
 <h2 id="factory-reset">Factory reset</h2>
-<p><strong>Not built yet.</strong> There is no factory reset command or menu entry. The installer does keep a read-only snapshot of the fresh system, outside the snapshot rotation, so a reset can be added later. Today the way back is a boot entry from the snapshot list above.</p>
+<p><code>sudo subcult system factory-reset</code> puts the system back the way it was installed, from the next boot. Add <code>--keep-home</code> to keep your files and settings in <code>/home</code>. It asks you to type <code>reset</code> first, then you reboot.</p>
+<ul class="plain">
+<li>Packages, system settings and passwords go back to their state at install; your account and its password are the ones you chose then.</li>
+<li>The disk passphrase, Secure Boot, TPM unlock, the logs and the package cache stay as they are.</li>
+<li>Nothing is deleted at once: the old system stays on the disk. <code>sudo subcult system factory-reset list-old</code> shows it and <code>remove-old</code> deletes it.</li>
+<li>Systems installed before 21 December 2026 can only reset with <code>--keep-home</code>.</li>
+</ul>
 
 <h2 id="lock">If the shell or lock screen crashes</h2>
 <blockquote><p>The lock screen is a separate program from the shell. <em>A shell crash cannot unlock the session.</em></p></blockquote>

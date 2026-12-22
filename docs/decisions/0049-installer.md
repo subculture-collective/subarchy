@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 49
 created: 2026-11-06
-updated: 2026-11-20
+updated: 2026-12-21
 tags: [decision, adr, delivery]
 aliases: [ADR 0049, R2, Installer, ISO]
 ---
@@ -197,5 +197,9 @@ Decision map item R2. Accepted 2026-11-06.
   Checked with `tools/test/installer-check-test.sh` only: the full image's
   online path has not run in a VM or on hardware, since CI's full job
   installs with the network off.
+- 2026-12-21: the installer also keeps a read-only `@home-factory` snapshot
+  of the fresh `@home`, for the full mode of factory reset (#262,
+  [[0056-quality-of-life|ADR 0056]]). There is no first-boot owner setup:
+  a reset keeps the account made at install.
 
 Related: [[decision-map|Decision map]] · [[0050-hardware-support|ADR 0050]]

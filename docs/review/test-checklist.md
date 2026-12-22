@@ -4,7 +4,7 @@ type: review
 status: draft
 review: pending
 created: 2026-11-13
-updated: 2026-12-01
+updated: 2026-12-21
 tags: [review, testing, hardware]
 aliases: [Test checklist, Owner test checklist]
 ---
@@ -311,7 +311,7 @@ Run the installer on tty1 with the dock unplugged, so Ethernet is off.
 - [ ] **R4** Press F12 and boot Omarchy's entry, labelled "Limine". On images before #197 both entries read "Limine"; Omarchy's is the one whose partition GUID in `efibootmgr -v` is the Crucial ESP's (on Subarchy, `lsblk -o NAME,MODEL,PARTUUID` shows which ESP is on the Crucial disk). *Expect:* Omarchy boots from the Crucial disk, untouched.
 - [ ] **R5** After 10 wrong passwords, run `faillock --user <your user name> --reset` from a root shell opened before the failed attempts (for example `sudo -s` in a terminal; sudo may refuse your password while the account is locked). `id -un` in your own session prints the name. *Expect:* sign-in works at once.
 - [ ] **R6** If the lock prompt does not come back (K4), from Ctrl+Alt+F3 run `journalctl --user -b -u subcult-lock`, `systemctl --user reset-failed subcult-lock` and `systemctl --user start subcult-lock`. *Expect:* the prompt returns and still needs the password. (ADR 0070)
-- [ ] **R7** Check that `@factory` exists (`sudo btrfs subvolume list /`). *Expect:* it exists; there is no factory-reset command yet (Q18).
+- [ ] **R7** Check that `@factory` exists (`sudo btrfs subvolume list /`). *Expect:* it exists. Do not run `subcult system factory-reset` on Sputnik: it puts back the installed system, and Sputnik's install has no `@home-factory`, so only `--keep-home` would run. The VM install test covers both modes (#262).
 
 ## 13 Decisions for the owner
 

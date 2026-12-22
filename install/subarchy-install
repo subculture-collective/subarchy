@@ -704,12 +704,14 @@ finish() {
   cp "$log" "$target/var/log/subarchy-install.log" 2>/dev/null || true
   sync
   umount -R "$target"
-  # Read-only snapshot of the fresh install for factory reset, outside
-  # snapper's rotation (ADR 0049, 0056).
+  # Read-only snapshots of the fresh root and home for factory reset
+  # (`subcult system factory-reset`), outside snapper's rotation (ADR 0049,
+  # 0056).
   local top=/run/subarchy-top
   mkdir -p "$top"
   mount -o subvolid=5 /dev/mapper/root "$top"
   btrfs subvolume snapshot -r "$top/@" "$top/@factory" >/dev/null
+  btrfs subvolume snapshot -r "$top/@home" "$top/@home-factory" >/dev/null
   umount "$top"
   cryptsetup close root
 }

@@ -172,7 +172,7 @@ What it builds:
 | Command-line tools | `packages/cli.txt`: the app list's command-line and terminal apps (shell tools, starship, atuin, btop, yazi, lazygit, tmux, forge clients, media tools, Codex and OpenCode) | 0041, 0044 |
 | Desktop | `packages/desktop.txt`: SDDM, Hyprland under uwsm, portals, PipeWire, kitty, fonts, and the app list's preinstalled desktop apps; the user's `~/.config/hypr/hyprland.lua` | 0017, 0029-0033, 0040 |
 | Boot entries | firmware entries named Limine or Subarchy whose partition no longer exists (left by an earlier install on a disk since wiped) are removed; other systems' entries are not touched | 0007 |
-| Factory reset | read-only `@factory` snapshot of the fresh `@` | 0049, 0056 |
+| Factory reset | read-only `@factory` and `@home-factory` snapshots of the fresh `@` and `@home` | 0049, 0056 |
 
 Not yet: a Limine entry that chainloads another disk's bootloader.
 

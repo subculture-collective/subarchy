@@ -184,6 +184,13 @@ for arg in "$@"; do
   esac
 done
 ((EUID == 0)) || die "run with sudo"
+# A private mount namespace: the chroot's /sys, /dev and /boot mounts would
+# otherwise propagate under the top-level mount (systemd makes mounts
+# shared), keep it busy and stay in the system's mount table. Here they all
+# go when the command exits.
+if [[ ${SUBCULT_FACTORY_RESET_NS:-} != 1 ]]; then
+  exec unshare --mount --propagation private env SUBCULT_FACTORY_RESET_NS=1 "$0" "$@"
+fi
 mount_top
 case $action in
   list-old) list_old ;;

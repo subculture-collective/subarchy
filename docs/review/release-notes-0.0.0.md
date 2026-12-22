@@ -302,6 +302,7 @@ that build since the same day.
 |---|---|---|
 | Printing | CUPS starts only when asked; a driverless network printer is found and prints a PDF without being added first (CUPS 2.4.21); CUPS listens on loopback only. Tested with CUPS's own test printer in the guest, not a physical or USB printer ([#294, 2026-12-21](https://github.com/subculture-collective/subarchy/issues/294)) | #294 |
 | Full keymap and cheat sheet | 126 described bindings load in Hyprland, and Super+K lists them in the launcher ([#292, 2026-12-21](https://github.com/subculture-collective/subarchy/issues/292)). Not yet tried on Sputnik: checklist D37 | #292 |
+| Factory reset | `sudo subcult system factory-reset`, with `--keep-home`. Both modes ran in the full offline VM install test on Kvant at `71ce693` (2026-12-21, 138 checks): after each reset the system booted as installed with Secure Boot on, TPM unlock working and the kernel matching its modules, and `remove-old` deleted the old root and home. Full mode needs the `@home-factory` snapshot, which installs before 2026-12-21, Sputnik's included, lack. Not run on Sputnik (#262) | #262 |
 
 ## Not in the first release
 
@@ -310,14 +311,13 @@ built at `9e32591`. This list states what was not found in the repository
 on 2026-11-20. On 2026-11-28 the owner put the manual's offline copy
 (#257) and printing (#294, checklist Q10) after the tag and kept same-disk
 install deferred (#272); the other rows have no ruling on whether they
-wait for a later release. Printing and the full keymap were built after
-that; see the section above.
+wait for a later release. Printing, the full keymap and factory reset were
+built after that; see the section above.
 
 | Missing | What the source says | Issue |
 |---|---|---|
 | User manual | ADR 0067 promises a Markdown manual under `docs/manual/`; the directory does not exist. The site has nine generated documentation pages under `site/docs/` ([#257, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/257#issuecomment-7034387179)). On 2026-11-28 the owner decided that they are the manual and that their offline copy ships after the tag (#257 a1, b1; [[0067-user-manual\|ADR 0067]]) | #257, #277 |
 | Backups | ADR 0060 chose restic backups; nothing is built ([#276, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/276)) | #276 |
-| Factory reset | No command exists; checklist row R7 expects the `@factory` snapshot and says there is no command yet ([#262, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/262)) | #262 |
 | Same-disk install | Deferred beyond the first release: the installer wipes the whole selected disk. Only whole-disk encrypted installs are supported ([[guided-installer-scope]], [#250 decisions, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/250)) | PR #233 |
 
 ## Verification of this note

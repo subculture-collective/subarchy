@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 63
 created: 2026-11-07
-updated: 2026-11-28
+updated: 2026-12-21
 tags: [decision, adr, security]
 aliases: [ADR 0063, Hardening]
 ---
@@ -68,5 +68,11 @@ recommendations.
   and to give the next image a separate serial boot entry (a3): the
   default entry stops using the serial console, and CI selects the serial
   entry. The release notes say so in one line (b1).
+- 2026-12-21: the security fast path's watch is built (#291). A weekly
+  GitHub workflow compares the Arch security tracker with the stable
+  snapshot for the packages a new install has, and keeps one issue listing
+  the fixes the snapshot lacks. A High or Critical row is the signal to
+  advance early through the normal tested path and promote at once
+  ([[package-publishing#Advancing early for a security fix]]).
 
 Related: [[decision-map|Decision map]] · [[0062-privilege-policy|ADR 0062]] · [[0012-secure-boot|ADR 0012]]

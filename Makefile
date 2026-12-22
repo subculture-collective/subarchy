@@ -157,6 +157,7 @@ docs-check:
 	python3 tools/test/test_package_publish.py
 	python3 tools/test/test_promote_stable.py
 	python3 tools/test/test_outdated_pins.py
+	python3 tools/test/test_security_advisories.py
 	python3 tools/test/test_iso_package_pins.py
 	python3 tools/test/test_iso_manifest.py
 	python3 tools/test/test_iso_compare.py

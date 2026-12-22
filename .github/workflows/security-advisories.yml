@@ -1,0 +1,43 @@
+name: Security advisories
+
+# Once a week, compares the Arch security tracker with the stable channel's
+# Arch snapshot (default/pacman/snapshot) for the packages a new install has,
+# and writes the result into one issue titled "Security fixes missing from
+# the stable snapshot" (#291): opens it when a fix is missing, rewrites it
+# when the list changes and closes it when nothing is missing. It changes no
+# snapshot; docs/package-publishing.md says when to advance early. The logic
+# and its tests are in tools/ci/security-advisories.py and
+# tools/test/test_security_advisories.py.
+#
+# To try it without writing an issue, run the script with --dry-run.
+#
+# GitHub runs schedules only from the default branch and turns them off after
+# 60 days without repository activity.
+'on':
+  schedule:
+    - cron: '17 7 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: security-advisories
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: Report missing security fixes
+    if: github.repository == 'subculture-collective/subarchy'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Write or update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 tools/ci/security-advisories.py

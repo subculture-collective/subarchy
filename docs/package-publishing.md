@@ -334,6 +334,49 @@ To try a given day without pushing or starting anything, run
 `SUBARCHY_SNAPSHOT_DATE=2026/11/11 SUBARCHY_SNAPSHOT_DRY=1 tools/ci/advance-snapshot.sh`.
 The edge channel needs none of this: it follows Arch's mirrors directly.
 
+## Advancing early for a security fix
+
+A fix that Arch ships today reaches stable only with the next snapshot
+advance and the promotion after it, one to two weeks later. Every Tuesday
+`.github/workflows/security-advisories.yml` runs
+`tools/ci/security-advisories.py`: it reads the
+[Arch security tracker](https://security.archlinux.org/) and the pinned
+snapshot's core, extra and multilib databases, and lists each advisory
+group whose fix is newer than the snapshot's version of a package a new
+install has (the install lists and their dependencies). It keeps the list
+in one issue, "Security fixes missing from the stable snapshot", and closes
+it when nothing is missing (#291). `--dry-run --snapshot YYYY/MM/DD` checks
+any archive date without writing the issue.
+
+**When to advance early:** when that issue lists a High or Critical row.
+Medium, Low and Unknown rows wait for the weekly advance. A version older
+than the tracker's affected version is not listed, so a much older snapshot
+may lack fixes this check cannot see.
+
+**How:** through the same tested path as the weekly run, on Kvant. Starting
+the service runs `tools/ci/advance-snapshot.sh` for yesterday's date (the
+weekly timer may stay off):
+
+```bash
+systemctl --user start subarchy-snapshot.service
+journalctl --user -fu subarchy-snapshot.service   # ends with the pull request or an issue
+```
+
+Its pull request merges itself. When the main run of that merge has passed
+its `iso-net` job, promote that commit at once instead of waiting six days.
+The workflow wants the full commit hash; a short one fails before it copies
+anything:
+
+```bash
+tea api --login subcult-agent -X POST \
+  /repos/subculture-collective/subarchy/actions/workflows/promote.yml/dispatches \
+  -d '{"ref":"main","inputs":{"commit":"<full commit hash>"}}'
+```
+
+Then check that stable lists the new core, and that the next run of the
+check closes the issue. This is how the snapshot moved to 2026/12/20 on
+2026-12-21.
+
 ## Credential custody and rotation
 
 Gitea 28.3.0's package access check does not grant writes to Actions job

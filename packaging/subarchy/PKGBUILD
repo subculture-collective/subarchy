@@ -193,6 +193,10 @@ package() {
   install -Dm644 "$sys/displaylink.rules" "$pkgdir/usr/lib/udev/rules.d/90-subarchy-displaylink.rules"
   install -Dm644 "$sys/subcult-displaylink-offer.service" "$pkgdir/usr/lib/systemd/user/subcult-displaylink-offer.service"
 
+  # The offline manual (ADR 0067, #277): the site's pages, with links that
+  # work from disk. `subcult help manual` and its launcher entry open it.
+  python3 "$root/tools/site/offline.py" "$root/site" "$pkgdir/usr/share/doc/subarchy/manual" >/dev/null
+
   # Web apps (ADR 0042, app list): Discord's entry and the Vencord Web
   # extension, installed through Chromium's external extension files.
   for f in "$root"/applications/*.desktop; do

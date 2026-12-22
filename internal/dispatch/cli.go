@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
+	"os/exec"
 	"sort"
 	"strings"
 	"text/tabwriter"
@@ -11,6 +13,10 @@ import (
 
 // Version is set at build time with -ldflags.
 var Version = "0.0.0"
+
+// ManualPath is the offline manual's front page (ADR 0067, #277); the core
+// package installs it.
+var ManualPath = "/usr/share/doc/subarchy/manual/docs/index.html"
 
 // Execer replaces the current process with the command; injected for tests.
 type Execer func(path string, argv []string) error
@@ -31,6 +37,9 @@ func (a *App) Run(args []string) int {
 	}
 	switch args[0] {
 	case "-h", "--help", "help":
+		if len(args) == 2 && args[1] == "manual" {
+			return a.manual()
+		}
 		if len(args) > 1 {
 			return a.groupHelp(args[1:])
 		}
@@ -163,6 +172,7 @@ func (a *App) usage(w io.Writer) {
 	fmt.Fprintln(w, "Usage: subcult <group> <action> [args]   (also: sub)")
 	fmt.Fprintln(w, "       subcult commands [--json] [--all]")
 	fmt.Fprintln(w, "       subcult help <group>")
+	fmt.Fprintln(w, "       subcult help manual   (the manual, offline)")
 	groups := map[string]int{}
 	for _, c := range a.Registry.Commands(false) {
 		groups[c.Group]++
@@ -181,4 +191,24 @@ func (a *App) usage(w io.Writer) {
 		fmt.Fprintf(tw, "  %s\t%d commands\n", g, groups[g])
 	}
 	_ = tw.Flush()
+}
+
+// manual opens the offline manual in the browser, or prints its address
+// when there is no graphical session to open it in.
+func (a *App) manual() int {
+	if _, err := os.Stat(ManualPath); err != nil {
+		fmt.Fprintf(a.Stderr, "subcult: the offline manual is not installed (%s); it is online at https://subarchy.subcult.tv/docs/\n", ManualPath)
+		return 1
+	}
+	url := "file://" + ManualPath
+	opener, err := exec.LookPath("xdg-open")
+	if (os.Getenv("WAYLAND_DISPLAY") == "" && os.Getenv("DISPLAY") == "") || err != nil {
+		fmt.Fprintln(a.Stdout, url)
+		return 0
+	}
+	if err := a.Exec(opener, []string{"xdg-open", url}); err != nil {
+		fmt.Fprintf(a.Stderr, "subcult: open the manual: %v\n", err)
+		return 126
+	}
+	return 0
 }

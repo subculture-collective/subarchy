@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Subarchy Manual
+GenericName=Help
+Comment=How to install, use and update Subarchy, offline
+Exec=subcult help manual
+Icon=help-browser
+Terminal=false
+Categories=Documentation;
+Keywords=help;manual;docs;keys;commands;

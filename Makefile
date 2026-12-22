@@ -10,7 +10,7 @@ QT6BIN ?= /usr/lib/qt6/bin
 QT6QML ?= /usr/lib/qt6/qml
 .DEFAULT_GOAL := verify
 
-.PHONY: verify fmt-check vet test build smoke shellcheck docs-check package iso iso-test install-test install-test-offline install-test-online install-test-net hypr-check shell-test shell-lint shell-index-check shell-native-test site-commands site-keys hw-fix-table
+.PHONY: verify fmt-check vet test build smoke shellcheck docs-check package iso iso-test install-test install-test-offline install-test-online install-test-net hypr-check shell-test shell-lint shell-index-check shell-native-test manual-check site-commands site-keys hw-fix-table
 
 # Quickshell shell (shell and look design). Pure JavaScript models are tested
 # with Qt 6's qmltestrunner; QML files are linted. Needs qt6-declarative and,
@@ -70,7 +70,7 @@ shell-lint:
 	    echo 'depends Quickshell'; echo 'depends QtQuick'; } >"$$hy/qmldir"; fi
 	@files=$$(git ls-files 'shell/*.qml' 'lock/*.qml' | sed 's|^|$(CURDIR)/|'); [ -z "$$files" ] || $(QT6BIN)/qmllint --bare --max-warnings 0 -I $(CURDIR)/$(BUILD)/qml -I $(QT6QML) $$files
 
-verify: fmt-check vet test build smoke shellcheck docs-check hypr-check shell-index-check
+verify: fmt-check vet test build smoke shellcheck docs-check hypr-check shell-index-check manual-check
 
 fmt-check:
 	@out=$$(gofmt -l $$(git ls-files '*.go')); if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi
@@ -136,6 +136,10 @@ site-keys:
 	SUBCULT_PATH=$(CURDIR) lua tools/hypr/keymap.lua >tools/site/keys.json.new && mv tools/site/keys.json.new tools/site/keys.json
 	python3 tools/site/build.py
 
+# The manual's command tables against every command's metadata (#277).
+manual-check: build
+	PATH="$(abspath $(BUILD)):$(CURDIR)/bin:$$PATH" $(BUILD)/subcult commands --json | python3 tools/site/build.py --check-commands -
+
 site-commands: build
 	PATH="$(abspath $(BUILD)):$(CURDIR)/bin:$$PATH" $(BUILD)/subcult commands --json | python3 tools/site/build.py --commands -
 	python3 tools/site/build.py
@@ -169,6 +173,7 @@ docs-check:
 	python3 tools/theme/gen-palette.py --check
 	python3 tools/site/build.py --check
 	python3 tools/test/site-check.py
+	python3 tools/test/site-offline-test.py
 	python3 -m py_compile tools/inventory/collect.py tools/obsidian/check-vault.py tools/obsidian/install-plugins.py tools/iso/boot-test.py tools/iso/compare.py tools/iso/install-test.py tools/iso/manifest.py tools/iso/measure.py tools/iso/vmlib.py tools/test/test_kernel_release.py tools/test/release-key-test.py tools/test/palette-test.py tools/test/test_install_checks.py tools/ci/report-outdated-pins.py tools/theme/gen-palette.py tools/portal/file-chooser.py tools/test/apps-preinstalled-test.py tools/test/site-check.py tools/site/build.py
 
 # Checks the Hyprland Lua defaults where Hyprland is installed; CI runs it in

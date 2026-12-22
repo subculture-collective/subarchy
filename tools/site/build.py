@@ -28,6 +28,8 @@ Links to other sites open in a new tab and say so to screen readers.
     tools/site/build.py --check   fail if site/ differs from the sources
     tools/site/build.py --commands FILE   replace commands.json with the
         output of `subcult commands --json` (FILE, or - for stdin)
+    tools/site/build.py --check-commands FILE   fail if commands.json
+        differs from that output
 """
 import hashlib
 import html
@@ -573,11 +575,24 @@ def build():
 
 
 def main(argv):
-    if argv[:1] == ["--commands"]:
+    if argv[:1] in (["--commands"], ["--check-commands"]):
         src = sys.stdin if argv[1] == "-" else open(argv[1])
         data = json.load(src)["commands"]
         keep = ["route", "group", "args", "summary", "examples", "requires_sudo", "dangerous"]
         out = [{k: c.get(k) for k in keep} for c in data if not c.get("hidden")]
+        if argv[0] == "--check-commands":
+            # The manual's command tables come from commands.json; a command
+            # whose metadata changed, or that is missing, fails (#277).
+            have = json.loads((HERE / "commands.json").read_text())["commands"]
+            if out != have:
+                routes = {json.dumps(c, sort_keys=True) for c in have}
+                stale = sorted({c["route"] for c in out if json.dumps(c, sort_keys=True) not in routes}
+                               | ({c["route"] for c in have} - {c["route"] for c in out}))
+                print("site build: the manual's command tables are out of date, run make site-commands: "
+                      + ", ".join(stale), file=sys.stderr)
+                return 1
+            print(f"site build: commands ok ({len(out)} commands)")
+            return 0
         (HERE / "commands.json").write_text(json.dumps(
             {"_source": "subcult commands --json; refresh with make site-commands", "commands": out}, indent=1) + "\n")
         print(f"commands.json: {len(out)} commands")

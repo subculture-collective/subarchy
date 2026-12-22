@@ -34,7 +34,7 @@ pkg=$(find "$work/out" -name 'subarchy-*.pkg.tar.zst' | head -1)
 [[ -n $pkg ]] || fail "no package produced"
 
 list=$(bsdtar -tf "$pkg")
-for path in usr/bin/subcult usr/bin/sub usr/bin/tea usr/bin/subcult-docker-sudoless usr/lib/systemd/system/subcult-ufw-docker.service 'usr/lib/systemd/user/app-print.*x2dapplet@autostart.service.d/50-subarchy.conf' usr/bin/subcult-shell-set usr/share/subcult/default/shell/completions/_subcult usr/bin/subcult-app usr/bin/subcult-update usr/bin/subcult-hw usr/bin/subcult-dns usr/bin/subarchy-setup etc/os-release \
+for path in usr/bin/subcult usr/share/doc/subarchy/manual/docs/index.html usr/share/applications/subarchy-manual.desktop usr/bin/sub usr/bin/tea usr/bin/subcult-docker-sudoless usr/lib/systemd/system/subcult-ufw-docker.service 'usr/lib/systemd/user/app-print.*x2dapplet@autostart.service.d/50-subarchy.conf' usr/bin/subcult-shell-set usr/share/subcult/default/shell/completions/_subcult usr/bin/subcult-app usr/bin/subcult-update usr/bin/subcult-hw usr/bin/subcult-dns usr/bin/subarchy-setup etc/os-release \
   usr/share/subcult/default/apps.toml usr/bin/subcult-model usr/share/subcult/default/model/qwen3.5.jinja usr/share/subcult/migrations/ usr/share/licenses/subarchy/LICENSE \
   usr/share/subcult/default/hypr/subcult.lua usr/share/subcult/default/hypr/user-hyprland.lua \
   usr/share/wayland-sessions/subarchy.desktop usr/lib/sddm/sddm.conf.d/subarchy.conf \

@@ -1106,6 +1106,13 @@ finally:
             " lp -d Subarchy_Test /tmp/print.txt;"
             " for i in $(seq 40); do grep -q '^%PDF' /tmp/print/*.pdf 2>/dev/null && echo PRINTED && break; sleep 1; done; tail -n 2 /tmp/print.log;"
             " ss -Hlnt 'sport = :631' | awk '{print \"LISTEN\", $4}'; pkill -x ippeveprinter", timeout=120)
+        # The offline manual (ADR 0067, #277): installed, its links work from
+        # disk, and without a graphical session `subcult help manual` prints
+        # its address.
+        results["manual"] = serial.run(
+            "env -u WAYLAND_DISPLAY -u DISPLAY subcult help manual;"
+            " m=/usr/share/doc/subarchy/manual; test -s $m/docs/commands/index.html && echo MANUAL_PAGES;"
+            " grep -l 'href=\"/[^/]' -r $m | wc -l; ls /usr/share/applications/subarchy-manual.desktop")
         pkgs = serial.run("pacman -Qq | wc -l").strip()
         results["packages"] = int(pkgs) if pkgs.isdigit() else -1
         # A catalog theme recolours the bar through Pult alone (issue #76);
@@ -1370,6 +1377,9 @@ finally:
         "Alt-Tab switches back (IPC)": "SWITCHED_IPC" in r["altswitch"].splitlines(),
         "shell idle within budget": idle_ok(r["idle"]),
         "CUPS waits on its socket": r["cups_idle"].split() == ["enabled", "active", "inactive"],
+        "the offline manual is installed and opens from subcult help": {
+            "file:///usr/share/doc/subarchy/manual/docs/index.html", "MANUAL_PAGES", "0",
+            "/usr/share/applications/subarchy-manual.desktop"} <= {line.strip() for line in r["manual"].splitlines()},
         "a network printer is found and prints": "PRINTED" in r["printing"].splitlines(),
         "CUPS listens on this machine only": set(re.findall(r"^LISTEN (\S+)", r["printing"], re.M)) == {"127.0.0.1:631", "[::1]:631"},
         "no printer applet without a printer": bool(r["mem_processes"].strip()) and "applet.py" not in r["mem_processes"],

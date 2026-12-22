@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 67
 created: 2026-11-07
-updated: 2026-11-28
+updated: 2026-12-21
 tags: [decision, adr, delivery, docs]
 aliases: [ADR 0067, Manual]
 ---
@@ -60,5 +60,14 @@ a command in `subcult commands --json` has no manual entry.
     #292.
   - **Agent skill (d2).** Generated from the same source later, once #277
     has the build in place.
+- 2026-12-21: the offline copy is built (#277). The core package installs
+  the site's pages under `/usr/share/doc/subarchy/manual`, converted by
+  `tools/site/offline.py` so their links work from disk.
+  `subcult help manual` opens it with `xdg-open`, or prints its address
+  without a graphical session; the launcher's Subarchy Manual entry runs
+  that. `make manual-check`, part of `make verify`, fails when the
+  manual's command tables differ from `subcult commands --json`, so a
+  command without a manual entry fails CI. Not built: the Learn menu's
+  Hyprland, Arch and LazyVim links, and the agent skill (d2).
 
 Related: [[decision-map|Decision map]] · [[0046-distribution-cli|ADR 0046]] · [[0047-ai-agents|ADR 0047]]

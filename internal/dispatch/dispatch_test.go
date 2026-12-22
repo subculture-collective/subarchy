@@ -224,3 +224,40 @@ func FuzzParseMetadata(f *testing.F) {
 		}
 	})
 }
+
+// `subcult help manual` (#277): the file's address without a graphical
+// session, xdg-open with one, and an error naming the online copy when the
+// manual is not installed.
+func TestHelpManual(t *testing.T) {
+	dir := t.TempDir()
+	page := filepath.Join(dir, "index.html")
+	old := ManualPath
+	t.Cleanup(func() { ManualPath = old })
+	ManualPath = page
+
+	t.Setenv("WAYLAND_DISPLAY", "")
+	t.Setenv("DISPLAY", "")
+	code, _, errs, _ := run(t, "help", "manual")
+	if code != 1 || !strings.Contains(errs, "subarchy.subcult.tv/docs") {
+		t.Fatalf("missing manual: code %d, stderr %q", code, errs)
+	}
+
+	if err := os.WriteFile(page, []byte("<html>"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, _, execd := run(t, "help", "manual")
+	if code != 0 || strings.TrimSpace(out) != "file://"+page || execd != nil {
+		t.Fatalf("no display: code %d, stdout %q, exec %v", code, out, execd)
+	}
+
+	bin := t.TempDir()
+	if err := os.WriteFile(filepath.Join(bin, "xdg-open"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	t.Setenv("WAYLAND_DISPLAY", "wayland-1")
+	code, _, _, execd = run(t, "help", "manual")
+	if code != 0 || len(execd) != 3 || execd[1] != "xdg-open" || execd[2] != "file://"+page {
+		t.Fatalf("display: code %d, exec %v", code, execd)
+	}
+}

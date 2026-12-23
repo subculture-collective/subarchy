@@ -13,20 +13,20 @@ aliases: [NVIDIA 1512 preflight]
 
 [Issue #195](https://github.com/subculture-collective/subarchy/issues/195)
 remains open under [roadmap #230](https://github.com/subculture-collective/subarchy/issues/230).
-The November 15 Sputnik battery comparison establishes a kernel-dependent
+The November 15 Linux workstation battery comparison establishes a kernel-dependent
 result: Zen `7.3.4-zen2-2-zen` failed P9; LTS `6.18.63-3-lts` passed with
 the same NVIDIA `620.70.06`, `DynamicPowerManagement=2` and PCI
 `power/control=auto`. The dated readings are in [[first-install#NVIDIA runtime power (#195, P9)]].
-They do not establish which kernel operation failed on Sputnik.
+They do not establish which kernel operation failed on the Linux workstation.
 
 Later on November 16 a candidate was built for both kernels and booted in
 a disposable VM; see [[#Candidate builds and VM boots, November 16]]. The
-candidate has not been installed on Sputnik, and the November 17 battery
+candidate has not been installed on the Linux workstation, and the November 17 battery
 test on the stock driver failed again on Zen. Upstream PR #1512 has a newer
 head than the one examined here; a comparison recorded on #195 on November
 20 found it makes the same change as the candidate's patch.
 
-This November 16 investigation on Kvant checks source applicability and
+This November 16 investigation on the development host checks source applicability and
 dependencies. It does not qualify a patched driver. Keep the installed LTS
 entry as the tested workaround and retain Zen as the default. The existing
 Subarchy power option and udev rules have already been tested; applying
@@ -62,7 +62,7 @@ or removed lines, makes all four hunks pass `git apply --check`. The offsets
 are +9, +42 and -1009 lines in `nv-pci.c`, and +3 in `nvidia.Kbuild`.
 This agrees with the
 [upstream tester's context correction](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1512#issuecomment-6908067908).
-Their reported runtime success is on other laptops, not Sputnik.
+Their reported runtime success is on other laptops, not the Linux workstation.
 
 ## Reproduce the source check
 
@@ -153,7 +153,7 @@ On older kernels without the symbol the patch retains plain `filp_open()`.
 Its additional synchronous-probe branch is conditional on
 `NV_PCI_ASYNC_PROBE_SUPPORTED`, not a blanket removal of async probing.
 
-Kvant source checks ran the **unmodified release conftest** against these
+The development host source checks ran the **unmodified release conftest** against these
 inputs. Fixture results exercise export parsing, not target kernel builds:
 
 | `Module.symvers` input | Sanity exit | Presence macro | GPL macro |
@@ -187,7 +187,7 @@ Also inspect the target's `include/linux/fs_struct.h` for the helper. A
 symbol-presence test alone does not check that macro or compile its body.
 The expected Zen result is presence/GPL `1/1` with the scoped helper; the
 expected LTS result is `0/0` with a valid symbol table. Those are expectations
-to check on the exact headers, not results from Sputnik.
+to check on the exact headers, not results from the Linux workstation.
 
 ## Qualification and next action
 
@@ -204,7 +204,7 @@ package-qualification task can evaluate the context-only backport above.
 It must produce an inspectable package rather than editing installed DKMS
 sources or adding a boot-time PCI rebind service.
 
-Before offering that candidate for Sputnik testing:
+Before offering that candidate for Linux workstation testing:
 
 1. Record exact source, patch and package hashes. Check the actual Arch
    packaging source and patches as well as the NVIDIA release. Keep GSP
@@ -229,7 +229,7 @@ Before offering that candidate for Sputnik testing:
 5. Then check an offloaded application wakes the GPU and that suspension
    returns after exit; separately check suspend/resume and the LTS control.
    Record the P9 result on #195 and [[first-install]]. A candidate pass would
-   support this fix on Sputnik; direct tracing is still needed to claim the
+   support this fix on the Linux workstation; direct tracing is still needed to claim the
    original open returned `-ENOENT` on that machine.
 
 The current blocker is an exact-target, fully built and qualified driver
@@ -243,13 +243,13 @@ and 5 are still open.
 
 ## Candidate builds and VM boots, November 16
 
-Copied from the dated comments on #195, all observed on Kvant on November
+Copied from the dated comments on #195, all observed on the development host on November
 16, 2026 UTC. Nothing here was rerun to write this section, and nothing
-was installed or loaded on Sputnik. The receipts are private files on
-Kvant and are not in this repository.
+was installed or loaded on the Linux workstation. The receipts are private files on
+the development host and are not in this repository.
 
 **Target headers (06:55 UTC).** Both exact header trees were readable on
-Sputnik. Zen `7.3.4-zen2-2-zen` has a valid `Module.symvers` with
+the Linux workstation. Zen `7.3.4-zen2-2-zen` has a valid `Module.symvers` with
 `userspace_init_fs` exported GPL-only; LTS `6.18.63-3-lts` has a valid
 table without that symbol. This fills the gap noted under
 [[#Conftest and kernel dependencies]].
@@ -292,7 +292,7 @@ recorded hashes, and the two 4,051-file source hash lists were equal.
 **Memory-pressure caveat.** The first reversal did not finish. The stock
 package was reinstalled and both DKMS and depmod calls returned zero, but
 the Limine and initcpio post-hook was suspended for shutdown when shared
-memory headroom on Kvant fell below the reserve. The EFI files generated up
+memory headroom on the development host fell below the reserve. The EFI files generated up
 to that point were not verified. A continuation at 10:30 UTC measured
 2,375.7 MiB of headroom against a 2,816 MiB minimum and refused to start.
 The reversal and both restored boots were completed in a later run,
@@ -305,7 +305,7 @@ occurred and makes no quiet-host or performance claim.
 both exact kernels, installs and uninstalls cleanly through pacman and
 DKMS, and leaves both kernels able to boot and unlock an encrypted root.
 Because the VM has no NVIDIA device, it shows nothing about driver
-initialization, RTD3, offload or suspend. A read-only check of Sputnik
+initialization, RTD3, offload or suspend. A read-only check of the Linux workstation
 reported at 07:30 UTC found `LocalFileSigLevel=Optional`, lockdown and
 module signature enforcement off, and unsigned installed NVIDIA modules,
 so signing was not an extra requirement on that development install. That
@@ -314,7 +314,7 @@ reinstall.
 
 **Still open on #195 as of November 20.** Fallback custody bound to the
 November 16 reinstall, which has a new encrypted root and ESP; activating
-the candidate on Sputnik; the battery-only Zen test; offload wake and
+the candidate on the Linux workstation; the battery-only Zen test; offload wake and
 return to suspend; suspend and resume; and the LTS control. On November 17
 at 02:28 UTC the stock driver on core `0.0.0-638` failed P9 on Zen again
 ([[first-install#Results on core 638]]).
@@ -322,9 +322,9 @@ at 02:28 UTC the stock driver on core `0.0.0-638` failed P9 on Zen again
 ## Upstream PR #1512 has a newer head
 
 Copied from the [#195 comment of November 20, 2026](https://github.com/subculture-collective/subarchy/issues/195#issuecomment-7033748537),
-checked on Kvant at 07:51–07:53 UTC from the public GitHub API, public
+checked on the development host at 07:51–07:53 UTC from the public GitHub API, public
 source files and the private candidate directory. Nothing was built or
-installed, and Sputnik was not contacted. Nothing was rerun to write this
+installed, and the Linux workstation was not contacted. Nothing was rerun to write this
 section.
 
 [PR #1512](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1512) is
@@ -360,7 +360,7 @@ conflicting on November 16. The author rebased the same commit onto
 The comment's advice is not to rebuild now. The candidate matches the
 driver and kernels in the pinned snapshot `2026/11/15`. Rebuild from the
 current upstream head, against the exact new headers, only if that
-snapshot advances or Sputnik's installed NVIDIA or kernel versions
+snapshot advances or the Linux workstation's installed NVIDIA or kernel versions
 otherwise stop matching the candidate; then repeat the build, transaction
 and boot checks. The comparison changes none of the open items on #195
 listed above.

@@ -74,7 +74,7 @@ an include of Arch's mirrorlist for edge) and `/etc/pacman.d/subcult-repo`
 (the Subarchy repository's server for that channel), and `subcult update`
 refreshes the stable mirrorlist from the shipped date before upgrading. The
 other option, an own mirror as Omarchy runs, needs storage and bandwidth on
-Almaz for the same result. The Archive documents this use (a dated
+the main server for the same result. The Archive documents this use (a dated
 `Server` line) and serves every day's state; it is one host, so an outage
 delays stable updates rather than breaking them.
 
@@ -225,7 +225,7 @@ delays stable updates rather than breaking them.
   decided on #258 for the snapshot. Reasons: CUPS 2.4.21 (direct printing
   to a found printer, and its security fixes) and five weeks of Arch
   security updates. A trial install on 2026/12/20 passed 130 checks on
-  Kvant on 2026-12-21. The weekly timer stays off; the build is promoted to
+  the development host on 2026-12-21. The weekly timer stays off; the build is promoted to
   stable by hand once its main install test passes.
 
 Related: [[decision-map|Decision map]] · [[0025-package-repository|ADR 0025]] · [[0011-snapshots|ADR 0011]]

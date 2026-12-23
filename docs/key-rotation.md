@@ -30,7 +30,7 @@ issue or a pull request.
 | Key | What it signs | Where the private half is | Who trusts it |
 |---|---|---|---|
 | Registry key `CCE8 B0F3 BCDD 601D 9097 73E4 466A A6E8 2414 53D2` | The `stable` and `edge` package databases and every package the registry serves | Inside the Gitea instance behind `git.subcult.tv`. Nobody holds a separate copy that this repository records. | Every installed system and every CI job, through `subarchy-keyring` |
-| The owner's release-image key `A5B3 6401 CB08 2011 5C02 DA44 CE72 0056 3E13 ADA0` | Each release's `SHA256SUMS` ([[release-procedure]]); public half in `packaging/release-key/subarchy-release.asc` | On `soyuz`, made there on 2026-12-01 (see [[#A0. Before the first signed release (all untested)\|A0]]). A second copy, with the revocation certificate, is on a remote drive (owner, #263, 2026-12-01). | Nobody yet: see below |
+| The owner's release-image key `A5B3 6401 CB08 2011 5C02 DA44 CE72 0056 3E13 ADA0` | Each release's `SHA256SUMS` ([[release-procedure]]); public half in `packaging/release-key/subarchy-release.asc` | On the Mac workstation, made there on 2026-12-01 (see [[#A0. Before the first signed release (all untested)\|A0]]). A second copy, with the revocation certificate, is on a remote drive (owner, #263, 2026-12-01). | Nobody yet: see below |
 
 `SUBARCHY_PACKAGE_TOKEN` is a credential, not a key. Its rotation is in
 [[package-publishing#Credential custody and rotation|Package publishing]]
@@ -39,7 +39,7 @@ and its reminder is under [[#Package token reminder]].
 ### Observed in the repository, 2026-11-20
 
 - `packaging/subarchy-keyring/registry.key` holds one public key. `gpg
-  --show-keys` on Kvant reads it as RSA 2048, created 2026-11-07, user ID
+  --show-keys` on the development host reads it as RSA 2048, created 2026-11-07, user ID
   "Arch Registry", with the fingerprint above, one encryption subkey and
   **no expiry date**. It will not expire by itself.
 - `subarchy-trusted` lists that fingerprint with trust level 4.
@@ -118,7 +118,7 @@ These are not done, or not recorded, as of 2026-11-20:
 1. Keep a second copy of the private key offline, and confirm it on #263
    by location class only (for example "encrypted USB stick in a safe").
 2. Generate a revocation certificate for the key and keep it with the
-   offline copy, not on `soyuz` alone. Without it, a lost key can never be
+   offline copy, not on the Mac workstation alone. Without it, a lost key can never be
    revoked. A stored certificate carries the reason it was made with and
    that cannot be changed later without the private key, so the notice
    published with it must give the real reason and date.
@@ -130,11 +130,11 @@ These are not done, or not recorded, as of 2026-11-20:
    something else.
 
    *Update 2026-11-28 (#259, #351):* the owner chose a detached signature
-   over `SHA256SUMS`, made by hand on `soyuz`. The steps and the public key
+   over `SHA256SUMS`, made by hand on the Mac workstation. The steps and the public key
    places are in [[release-procedure]].
 
-   *Update 2026-12-01 (#263):* the key ADR 0025 placed on `soyuz` (stated
-   2026-11-07) was not there. On 2026-12-01 `gpg` on `soyuz` found no
+   *Update 2026-12-01 (#263):* the key ADR 0025 placed on the Mac workstation (stated
+   2026-11-07) was not there. On 2026-12-01 `gpg` on the Mac workstation found no
    keyring in the owner's account. The owner made a new key there, used
    only for releases: ed25519, signing only, user ID "Subarchy release
    signing key", made 2026-12-01, no expiry, fingerprint
@@ -143,7 +143,7 @@ These are not done, or not recorded, as of 2026-11-20:
    `tools/test/release-key-test.py` checks that this fingerprint is the
    one written here, in [[release-procedure]], in
    [[release-notes-0.0.0]] and in ADR 0025. For item 2, `gpg` wrote a
-   revocation certificate when it made the key; it is on `soyuz` until it
+   revocation certificate when it made the key; it is on the Mac workstation until it
    goes with the second copy. For item 1, the owner said the second copy
    will go on a remote drive; #263 stays open until the owner confirms it
    there.
@@ -359,12 +359,12 @@ Limits, as of 2026-11-20:
 
 | Check | Date, host | Result |
 |---|---|---|
-| `gpg --show-keys` on `packaging/subarchy-keyring/registry.key` | 2026-11-20, Kvant | Fingerprint, algorithm and creation date match ADR 0025; no expiry |
-| Reminder script against a stand-in `gh`; `shellcheck` and `actionlint` 1.7.12 on the workflow | 2026-11-20, Kvant | Opens one issue inside the window or when forced; none before it or when one exists; no lint findings |
-| `python3 tools/obsidian/check-vault.py` | 2026-11-20, Kvant | Passes |
-| `gpg --show-keys` and `gpg --list-packets` on `packaging/release-key/subarchy-release.asc` | 2026-12-01, Kvant | ed25519, usage sign and certify, made 2026-12-01 19:26 UTC, no expiry, fingerprint `A5B3 6401 CB08 2011 5C02 DA44 CE72 0056 3E13 ADA0`; one public key packet, one user ID and its self-signature, no secret key packet |
-| Review: each "Observed in the repository" item read against the named file at `9e32591`; the B3 step 1 URL fetched without credentials | 2026-11-20, Kvant | Items match the files; the URL returns HTTP 200 (the repository is public) |
-| Second review: `populate_keyring` in upstream pacman's `scripts/pacman-key.sh.in` (master, fetched from gitlab.archlinux.org) read for limit 3 and for B1 step 6 and B2 step 4 | 2026-11-20, Kvant | It imports the keyring file, locally signs the `-trusted` keys and disables the `-revoked` ones; nothing removes a key. Disabling a key the system never had prints nothing and does not fail, so a fresh install of a keyring that lists only N as a key and O as revoked is not stopped by it. Read, not run, and not checked against the pacman version Subarchy ships |
+| `gpg --show-keys` on `packaging/subarchy-keyring/registry.key` | 2026-11-20, the development host | Fingerprint, algorithm and creation date match ADR 0025; no expiry |
+| Reminder script against a stand-in `gh`; `shellcheck` and `actionlint` 1.7.12 on the workflow | 2026-11-20, the development host | Opens one issue inside the window or when forced; none before it or when one exists; no lint findings |
+| `python3 tools/obsidian/check-vault.py` | 2026-11-20, the development host | Passes |
+| `gpg --show-keys` and `gpg --list-packets` on `packaging/release-key/subarchy-release.asc` | 2026-12-01, the development host | ed25519, usage sign and certify, made 2026-12-01 19:26 UTC, no expiry, fingerprint `A5B3 6401 CB08 2011 5C02 DA44 CE72 0056 3E13 ADA0`; one public key packet, one user ID and its self-signature, no secret key packet |
+| Review: each "Observed in the repository" item read against the named file at `9e32591`; the B3 step 1 URL fetched without credentials | 2026-11-20, the development host | Items match the files; the URL returns HTTP 200 (the repository is public) |
+| Second review: `populate_keyring` in upstream pacman's `scripts/pacman-key.sh.in` (master, fetched from gitlab.archlinux.org) read for limit 3 and for B1 step 6 and B2 step 4 | 2026-11-20, the development host | It imports the keyring file, locally signs the `-trusted` keys and disables the `-revoked` ones; nothing removes a key. Disabling a key the system never had prints nothing and does not fail, so a fresh install of a keyring that lists only N as a key and O as revoked is not stopped by it. Read, not run, and not checked against the pacman version Subarchy ships |
 
 Everything else in this note is untested.
 

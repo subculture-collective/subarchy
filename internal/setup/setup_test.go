@@ -21,8 +21,8 @@ func TestValidUsername(t *testing.T) {
 
 func TestValidHostname(t *testing.T) {
 	for name, ok := range map[string]bool{
-		"sputnik": true, "a": true, "sub-1": true,
-		"": false, "-a": false, "a-": false, "Sputnik": false, "a.b": false, strings.Repeat("a", 64): false,
+		"laptop": true, "a": true, "sub-1": true,
+		"": false, "-a": false, "a-": false, "Laptop": false, "a.b": false, strings.Repeat("a", 64): false,
 	} {
 		if err := ValidHostname(name); (err == nil) != ok {
 			t.Errorf("ValidHostname(%q) = %v", name, err)

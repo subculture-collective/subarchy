@@ -90,8 +90,8 @@ New notes are created in `docs/` by default.
 Core plugins in use: Bases, Properties, Templates, Backlinks, Outgoing links,
 Graph, Outline, Bookmarks, Tags, Canvas.
 
-Three community plugins, all ones already used in the SUBCULT and Machinum
-vaults:
+Three community plugins, all ones already used in the SUBCULT and
+private operations vaults:
 
 | Plugin | Version | Licence | Why |
 |---|---|---|---|

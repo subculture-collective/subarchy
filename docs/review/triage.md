@@ -11,7 +11,7 @@ aliases: [Triage]
 
 # Plugin and add-on triage
 
-Proposed placement for everything added beyond Omarchy on `sputnik`. Edit the
+Proposed placement for everything added beyond Omarchy on the Linux workstation. Edit the
 **Proposed** column; the reason column explains the default.
 
 Placement values:
@@ -20,13 +20,13 @@ Placement values:
 - **optional**: packaged in the Subarchy repository, off by default.
 - **profile**: belongs to the owner's personal profile (estate-config or
   dotfiles), not the distribution.
-- **host**: specific to `sputnik` hardware or the homelab; stays out.
+- **host**: specific to the Linux workstation hardware or the homelab; stays out.
 - **drop**: superseded or not worth carrying.
 - **evaluate**: needs a test on Omarchy 4.5 before deciding.
 
 > **Revised 2026-11-07.** The [[shell-and-look-design|Shell and look design]]
 > supersedes the placements below: Subarchy rebuilds the plugins active on
-> `sputnik` (minus Bitwarden, plus HT3 and n8n) as its own widgets, written
+> the Linux workstation (minus Bitwarden, plus HT3 and n8n) as its own widgets, written
 > fresh, and ships Dell power, otoru, auto-wallpaper and agents usage off by
 > default. The tables stay as the record of the first triage.
 

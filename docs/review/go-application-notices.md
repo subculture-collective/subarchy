@@ -21,7 +21,7 @@ remaining source-delivery, applicability and final-image questions under #84.
 
 ## Source and package scope
 
-The 2026-11-16 read-only audit on Kvant inspected signed Pult
+The 2026-11-16 read-only audit on the development host inspected signed Pult
 `0.4.1.r2.g7a703f1-1`, yay `13.1.0-1` and cliamp `2.4.1-1`. The three application
 archives matched their recipe SHA-256 values. All 136 recorded module occurrences
 matched source `go.sum`; the 122 unique module archives matched embedded h1 sums.
@@ -123,7 +123,7 @@ Outstanding evidence and decisions:
 - The original #84 hardware, release-asset and owner release-decision gates.
 
 No release, tag, visibility change, contract acceptance, owner profile access or
-Sputnik operation is part of this change. Native application acceptance in #78
+Linux workstation operation is part of this change. Native application acceptance in #78
 stays separate.
 
 Related: [[review-index]] · [[0053-licence]] · [[0051-hosting-ci]] · [[pult-app-targets]]

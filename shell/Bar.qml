@@ -8,7 +8,7 @@ import "Commons/LayoutModel.js" as LayoutModel
 
 // The bar on one output: opaque base colour, a 1 px line underneath, three
 // sections of widgets. Full on the primary output and the laptop panel,
-// Minimal elsewhere (sputnik's monitor-bar behaviour). The configured
+// Minimal elsewhere (the Linux workstation's monitor-bar behaviour). The configured
 // outputs match a connector name or the monitor's description.
 PanelWindow { // qmllint disable uncreatable-type
   id: bar

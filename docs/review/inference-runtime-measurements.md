@@ -21,7 +21,7 @@ Evidence for [[0072-inference-runtime|ADR 0072]] (issue #382), taken on
 - Both answer the Responses API. A real Codex session worked out of the box
   only with Ollama's own `qwen3.5:4b`. The plain GGUF of the same model
   failed on both runtimes until its chat template was changed.
-- On `sputnik`, the 4 GB RTX 3050 Ti cut the first output from 68–109 s on
+- On the Linux workstation, the 4 GB RTX 3050 Ti cut the first output from 68–109 s on
   the CPU to about 4 s. Both runtimes use it through Vulkan.
 - On four desktop CPU cores the first Codex answer took 43 s or more to
   start. On a 2011 CPU without AVX2 it would take over ten minutes.
@@ -32,11 +32,11 @@ Evidence for [[0072-inference-runtime|ADR 0072]] (issue #382), taken on
 
 | Host | Used for | Details |
 |---|---|---|
-| `kvant` | Test container; existing Ollama service | Ryzen 9 9900X, 60 GiB RAM, Debian 13. The only GPU is the CPU's integrated Radeon with 2 GiB of dedicated memory. There is no NVIDIA card. |
-| `buran` | Client for the Codex and tailnet runs; slow-CPU run | Core i5-2310 (4 threads, no AVX2), 11 GiB RAM, Debian 13 |
-| `sputnik` | Laptop run on mains power | Core i7-12700H, 31 GiB RAM, Iris Xe, RTX 3050 Ti with 4 GB, Omarchy |
+| The development host | Test container; existing Ollama service | Ryzen 9 9900X, 60 GiB RAM, Debian 13. The only GPU is the CPU's integrated Radeon with 2 GiB of dedicated memory. There is no NVIDIA card. |
+| The CI runner | Client for the Codex and tailnet runs; slow-CPU run | Core i5-2310 (4 threads, no AVX2), 11 GiB RAM, Debian 13 |
+| The Linux workstation | Laptop run on mains power | Core i7-12700H, 31 GiB RAM, Iris Xe, RTX 3050 Ti with 4 GB, Omarchy |
 
-The container on `kvant` ran Arch with 4 pinned cores, 8 GiB RAM and no
+The container on the development host ran Arch with 4 pinned cores, 8 GiB RAM and no
 swap. The host was busy (load average 11 to 23 on 24 threads), so treat
 differences under about 15% as noise.
 
@@ -86,7 +86,7 @@ same engines, and [[0055-containers|ADR 0055]] keeps containers behind
 and returned 401, because no account was signed in. With
 `OLLAMA_NO_CLOUD=1` it returned 403, "ollama cloud is disabled". An Ollama
 that has such models lists them in `/models` beside the local ones; the
-service on `kvant` does. The endpoint check in [[agent-local-models]] looks
+service on the development host does. The endpoint check in [[agent-local-models]] looks
 at the address and the list, so it would accept one.
 
 **Several models.** By default Ollama kept two models loaded together.
@@ -102,7 +102,7 @@ at the address and the list, so it would accept one.
 | Codex, Ollama's `qwen3.5:4b` | **Passed in 142 s** | Not applicable |
 | Codex, GGUF with a changed template | Not tested | **Passed in 203 s** |
 
-Codex ran on `buran` with an empty home, the provider overrides from
+Codex ran on the CI runner with an empty home, the provider overrides from
 PR #431 and an SSH tunnel to the container. It had to fix an off-by-one
 error in a small Go package. Both passing sessions ran commands, edited
 only `sum.go`, and left the test passing.
@@ -128,7 +128,7 @@ output is the time from request to first token.
 | llama.cpp, integrated GPU (Vulkan), 16k context | 2.4 s | 43 s | 72 tok/s | 7.3 tok/s | 3.8 GiB GPU memory, mostly shared RAM |
 | Either, same prompt again | – | 0.2–0.3 s | cached | unchanged | unchanged |
 | Existing endpoint over the tailnet | in the next column | 17–24 s | not logged | 7–10 tok/s | 3.6 GB, as it reports |
-| llama.cpp on `buran`, 2 cores, 889-token prompt, 8k context | 2.3 s | 123 s | 7 tok/s | 3.2 tok/s | 3.5 GiB RAM |
+| llama.cpp on the CI runner, 2 cores, 889-token prompt, 8k context | 2.3 s | 123 s | 7 tok/s | 3.2 tok/s | 3.5 GiB RAM |
 
 - **Ollama read prompts about 1.4 times faster on the CPU.** In three
   alternating rounds, the `llama-server` bundled with Ollama took 32–34 s
@@ -139,10 +139,10 @@ output is the time from request to first token.
   (Ollama 0.40.7, CPU only, up to 12 threads) has no Qwen3.5-4B, so
   `qwen3-vl:4b-instruct` answered a 2,848-token version of the prompt.
 - **The network was not the cost.** With the prompt cached, first output
-  took 0.12 s over the tailnet and 0.15 s on `kvant` itself.
+  took 0.12 s over the tailnet and 0.15 s on the development host itself.
 - **Codex sends more than this workload.** Its first request was 4,914
   tokens on Ollama (43 s to read) and 6,675 on llama.cpp (98 s). At
-  `buran`'s speed the smaller one would take about 11 minutes.
+  the CI runner's speed the smaller one would take about 11 minutes.
 - **Loads came from cached files**, except one 3.0 s load after the file
   was dropped from the cache.
 
@@ -153,7 +153,7 @@ context and 4.0 GiB with 32k.
 image support. Importing a GGUF into Ollama stores a second copy. `ollama
 rm` freed the space at once.
 
-## Laptop: `sputnik`
+## Laptop: the Linux workstation
 
 Measured on 2026-12-19 on mains power, with the owner's session in use.
 Arch's signed packages (`ollama` 0.40.19, `llama-cpp` and `ggml` 1.0.0) ran
@@ -175,13 +175,13 @@ with `MemoryMax=8G` and `CPUWeight=20`. The prompt was the workload above at
   speed varied between 5 and 9 tok/s within one run, so treat differences in
   that column as noise.
 - Ollama skips integrated GPUs. llama.cpp on Iris Xe read about four times
-  faster than on the CPU. `kvant`'s integrated Radeon gave no such gain.
+  faster than on the CPU. The development host's integrated Radeon gave no such gain.
 - Peak RAM varies with how much of the model file the kernel keeps cached.
 
 ## Real systemd units
 
 On 2026-12-19 both servers were installed, used and removed through #383's
-`subcult model` in an Arch container with systemd on `kvant` (4 cores, no
+`subcult model` in an Arch container with systemd on the development host (4 cores, no
 GPU; `ollama` 0.40.24, `llama-cpp` 1.1.1).
 
 - Neither started by itself. Running, each listened on 127.0.0.1 only;
@@ -194,13 +194,13 @@ GPU; `ollama` 0.40.24, `llama-cpp` 1.1.1).
   189 s.
 - Removing each server kept its models; deleting them was a separate step.
 
-On `sputnik`, both servers also ran as user services with the same sandbox
+On the Linux workstation, both servers also ran as user services with the same sandbox
 settings and answered using the RTX 3050 Ti. The packages themselves have not
 been installed on a machine with a GPU.
 
 ## Not measured
 
-- **Battery drain.** `sputnik` was on mains power.
+- **Battery drain.** The Linux workstation was on mains power.
 - **CUDA and ROCm**, and any card that holds the whole model.
 - **Answer quality** beyond one small bug fix per runtime.
 - **The same model locally and remotely.**
@@ -208,7 +208,7 @@ been installed on a machine with a GPU.
 ## Clean-up
 
 The containers, models and tunnel were removed from both hosts. Downloads
-came to about 9.9 GB. The Ollama service on `kvant` was not restarted or
+came to about 9.9 GB. The Ollama service on the development host was not restarted or
 reconfigured; it answered five short requests and unloaded the model itself.
 
 Related: [[0072-inference-runtime|ADR 0072]] · [[agent-local-models]] · [[omarchy-461-desktop]]

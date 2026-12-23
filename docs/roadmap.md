@@ -74,11 +74,11 @@ Still open on 2026-11-20 (each issue state read that day):
 - #249: false USB-C charging and UPower external-power state on battery.
 - #98: minor review findings from Epic A, deferred.
 - #89: Google calendars in the sync; no real-account run yet.
-- #51 (reopened) and #84: hardware results on `sputnik` and the first release.
+- #51 (reopened) and #84: hardware results on the Linux workstation and the first release.
 
 ## Phase 0: inventory and decisions
 
-- [x] Inventory of Omarchy 4.5.0 and `sputnik`
+- [x] Inventory of Omarchy 4.5.0 and the Linux workstation
 - [x] Foundation, boot, system, package, session, shell, app and delivery
       decisions (ADRs 0002 to 0053)
 - [x] Product name: Subarchy, shown as SUBCULT ([[0052-name-identity|ADR 0052]])
@@ -93,7 +93,7 @@ Still open on 2026-11-20 (each issue state read that day):
 - [x] Test the Gitea Arch registry with a Subarchy signing key, or set up a
       static repository (#20; [[0025-package-repository|ADR 0025]])
 - [x] Signing key with offline backup; keyring package (#40, #87)
-- [x] CI runner with KVM for package builds and VM boot tests (Kvant,
+- [x] CI runner with KVM for package builds and VM boot tests (the development host,
       `subarchy-kvm`, 2026-11-08, #29; [[ci-runner|limits and recovery]])
 - [x] Choose how the stable Arch snapshot is served (#21;
       [[0026-update-model|ADR 0026]])
@@ -138,7 +138,7 @@ Plymouth, NetworkManager with the DNS trust policy, PipeWire, ufw.
         notification replacement and plain text, overlay placement, polkit
         focus; qualified by the full VM install test on 2026-11-08 (62
         checks, main-thread idle budget)
-  - [x] Check the polkit wrong-password flow on `sputnik` (A15 #85, closed 2026-11-15)
+  - [x] Check the polkit wrong-password flow on the Linux workstation (A15 #85, closed 2026-11-15)
   - [x] Plan 2: weather with `linecast` (#54, #62), Soma (#63), n8n (#64)
   - [x] Plan 2: HT3 widget and panel (#65) and its controls (#153), closed 2026-11-15
   - [x] Plan 3: calendar sync and widget (#46, #66)
@@ -174,7 +174,7 @@ Plymouth, NetworkManager with the DNS trust policy, PipeWire, ufw.
 - [x] Port Omarchy's x86 hardware fixes, marked untested until run on real
       hardware (#42, #57, #58, #81, #82, #83;
       [[0050-hardware-support|ADR 0050]])
-- [x] Install on `sputnik`'s empty second drive (`nvme0n1`), keeping Omarchy on
+- [x] Install on the Linux workstation's empty second drive (`nvme0n1`), keeping Omarchy on
       `nvme1n1` as the fallback (installed 2026-11-08, reinstalled 2026-11-16;
       [[first-install|first install]]; [[0049-installer|ADR 0049]])
 - [ ] Record the hardware results (#51, reopened; #195, #249 and #89 above)

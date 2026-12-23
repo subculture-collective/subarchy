@@ -407,7 +407,7 @@
    "summary": "Switch connections between untrusted (Quad9 over TLS) and trusted (the network's DNS or your own)",
    "examples": [
     "subcult dns set untrusted",
-    "subcult dns set trusted --connection Home --dns 10.0.0.200,10.0.0.57"
+    "subcult dns set trusted --connection Home --dns 192.0.2.200,192.0.2.57"
    ],
    "requires_sudo": false,
    "dangerous": false
@@ -931,8 +931,8 @@
    "args": "[--name NAME] <machine> [file...]",
    "summary": "Send files to a machine on your tailnet with Taildrop",
    "examples": [
-    "subcult tailscale send kvant",
-    "subcult tailscale send kvant ~/notes.pdf"
+    "subcult tailscale send kilo",
+    "subcult tailscale send kilo ~/notes.pdf"
    ],
    "requires_sudo": false,
    "dangerous": false

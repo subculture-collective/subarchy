@@ -1,5 +1,5 @@
 # Weekly: try yesterday's Arch snapshot for the stable channel (ADR 0026).
-# A user unit on Kvant; see docs/package-publishing.md. The script runs from
+# A user unit on the development host; see docs/package-publishing.md. The script runs from
 # its own clone of main, refreshed first, so a change to it on main takes
 # effect on the next run.
 [Unit]

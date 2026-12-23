@@ -26,7 +26,7 @@ new decision.
 
 ## Consequences
 
-- One package set and one test matrix. The reference machine is `sputnik`
+- One package set and one test matrix. The reference machine is the Linux workstation
   (Dell XPS 15 9520).
 - Omarchy's `omarchy-aarch64*.packages` lists and aarch64 hardware scripts are
   not borrowed.

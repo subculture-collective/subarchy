@@ -45,8 +45,8 @@ func TestLoadModels(t *testing.T) {
 
 func TestOnlyLocal(t *testing.T) {
 	for addrs, want := range map[string]bool{
-		"127.0.0.1": true, "::1": true, "100.99.21.109": true, "fd7a:115c:a1e0::1": true, "::ffff:127.0.0.1": true,
-		"10.0.0.50": false, "100.128.0.1": false, "1.1.1.1": false, "127.0.0.1 1.1.1.1": false, "": false,
+		"127.0.0.1": true, "::1": true, "100.64.0.9": true, "fd7a:115c:a1e0::1": true, "::ffff:127.0.0.1": true,
+		"192.0.2.50": false, "100.128.0.1": false, "1.1.1.1": false, "127.0.0.1 1.1.1.1": false, "": false,
 	} {
 		var list []netip.Addr
 		for _, a := range strings.Fields(addrs) {

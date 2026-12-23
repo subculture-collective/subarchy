@@ -2,7 +2,7 @@
 title: "Omarchy component map"
 type: inventory
 status: active
-host: sputnik
+host: linux-workstation
 observed: 2026-11-06
 created: 2026-11-06
 updated: 2026-11-06
@@ -12,7 +12,7 @@ aliases: [Omarchy overview]
 
 # Omarchy component map
 
-Observed on `sputnik` with Omarchy `4.5.0-3`. Upstream source:
+Observed on the Linux workstation with Omarchy `4.5.0-3`. Upstream source:
 <https://github.com/omacom/omarchy> (MIT). Full tables are in
 [[inventory-index#Generated documents|`generated/omarchy/`]].
 
@@ -71,7 +71,7 @@ apps are marked with *.
 | Utilities | `omacalc`*, `signed`* (PDF signing), btop, fastfetch, Evince, `tobi-try`*, `gliff`* (Hyprland remote desktop over SSH), Moonlight |
 | Browser | Chromium, with Chromium policy and theme templates |
 | Development | Docker with buildx and compose, mise, lazygit, base-devel, Ruby, Lua, `tree-sitter-cli` |
-| Dictation | `superwhisper-bin` (listed, not installed on `sputnik`), voxtype configuration under `default/voxtype` |
+| Dictation | `superwhisper-bin` (listed, not installed on the Linux workstation), voxtype configuration under `default/voxtype` |
 
 Web apps and default launchers in `applications/`: Basecamp, Discord, Google
 Contacts, Google Maps, Google Messages, Google Photos, HEY, WhatsApp, X, YouTube,

@@ -37,7 +37,7 @@ Everything still open after the decision map was completed, gathered
 | N8 | Phone integration | None |
 | N9 | Telemetry | Nothing leaves the machine ([[0065-privacy-telemetry\|ADR 0065]]) |
 | N10 | Versioning | Semver from 0.0.0; cadence later ([[0066-versioning\|ADR 0066]]) |
-| N11 | `sputnik` | Install on the empty second drive ([[0049-installer\|ADR 0049]]) |
+| N11 | The Linux workstation | Install on the empty second drive ([[0049-installer\|ADR 0049]]) |
 | N12 | User manual | As Omarchy, on the device and in the repository ([[0067-user-manual\|ADR 0067]]) |
 
 Still open from these: which homelab host holds the borg repository; the
@@ -62,7 +62,7 @@ exact list of actions that skip `sudo`; upscaled wallpapers.
 - Assets: the owner holds the rights to all SUBCULT assets.
 - Licences: not a concern while the repository is private; a gate before
   going public ([[0053-licence|ADR 0053]]).
-- Signing key: held by the owner, on `soyuz`, to be copied to a second place.
+- Signing key: held by the owner, on the Mac workstation, to be copied to a second place.
 - `PatrickFanella/omarchy-subcult-theme` and the other old repositories are
   left as they are.
 - Theme Tender issues: opened (see [[0037-theming|ADR 0037]]).

@@ -40,7 +40,7 @@ Accepted 2026-11-07.
 
 `install/config/docker.sh` and its reasoning about the `docker` group,
 `docker.socket` in `install/config/enable-services.sh`, and
-`omarchy setup security sudoless docker`. `sputnik` runs this way:
+`omarchy setup security sudoless docker`. The Linux workstation runs this way:
 `docker.socket` enabled, `docker.service` disabled (2026-11-07).
 
 ## Consequences

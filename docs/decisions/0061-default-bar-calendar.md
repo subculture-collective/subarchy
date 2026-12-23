@@ -15,7 +15,7 @@ Accepted 2026-11-07.
 
 ## Decision
 
-**The default bar is the owner's current bar on `sputnik`**, rebuilt with
+**The default bar is the owner's current bar on the Linux workstation**, rebuilt with
 Subarchy's own widgets and ports ([[0035-plugin-api|ADR 0035]]). Layout read
 from `~/.config/omarchy/shell.json` on 2026-11-07:
 

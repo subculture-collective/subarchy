@@ -54,7 +54,7 @@ installer means adding a row and, when needed, an integration script.
 | Option | Why not chosen |
 |---|---|
 | Full preinstalled set (Omarchy) | First choice; reversed for ADR 0054 because of install size and update volume. |
-| The owner's whole `sputnik` set | Too heavy and personal for every install. |
+| The owner's whole workstation set | Too heavy and personal for every install. |
 
 ## Borrowed from Omarchy
 
@@ -93,4 +93,4 @@ Subarchy reads them from the list instead.
 - Apps that pull in heavy dependencies (32-bit libraries, KDE Frameworks)
   install them only with the app.
 
-Related: [[decision-map|Decision map]] · [[app-list|App list]] · [[sputnik-apps|Apps on sputnik]] · [[0042-browser|ADR 0042]]
+Related: [[decision-map|Decision map]] · [[app-list|App list]] · [[workstation-apps|Apps on the Linux workstation]] · [[0042-browser|ADR 0042]]

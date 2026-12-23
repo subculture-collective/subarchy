@@ -43,7 +43,7 @@ handoff Omarchy users need.
 
 ## Why this works on Arch with SDDM
 
-Checked on `sputnik`, 2026-11-07:
+Checked on the Linux workstation, 2026-11-07:
 
 - SDDM's `/usr/share/sddm/scripts/wayland-session` has a zsh branch: when
   `$SHELL` is zsh it re-executes itself as a zsh login shell.
@@ -67,7 +67,7 @@ fish as login shell, users reported a black screen after the LUKS prompt.
 
 | Option | Why not chosen |
 |---|---|
-| bash login shell with a zsh handoff (first version of this ADR; the owner's Estate Config does this on `sputnik`) | Needed only because Omarchy's environment lives in bash files. |
+| bash login shell with a zsh handoff (first version of this ADR; the owner's Estate Config does this on the Linux workstation) | Needed only because Omarchy's environment lives in bash files. |
 | bash only (Omarchy) | Fewer interactive features. |
 | fish | Does not read `/etc/profile`; SDDM's session script has no fish branch. |
 

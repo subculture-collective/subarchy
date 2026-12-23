@@ -39,7 +39,7 @@ as default, `linux-lts` as the fallback, then snapshot entries (B5).
   enrolling a hash of its config, so the config cannot be edited without
   re-enrolling. Verify the procedure against the Limine version shipped.
 - The EFI system partition holds kernels or UKIs for two kernels plus
-  snapshot history. On `sputnik` each Omarchy UKI is about 256 MB and
+  snapshot history. On the Linux workstation each Omarchy UKI is about 256 MB and
   `limine-snapper-sync` keeps extra copies; a 2 GB partition already has 784 MB
   used with one kernel. B3 must size the partition for two kernels.
 - Limine needs UEFI or BIOS firmware it supports; Subarchy targets UEFI only

@@ -11,7 +11,7 @@ aliases: [Test checklist, Owner test checklist]
 
 # Hardware test checklist
 
-What the owner tests by hand on sputnik before the first release. CI and the
+What the owner tests by hand on the Linux workstation before the first release. CI and the
 VM install test already cover what a VM can show; everything here needs the
 real laptop, its dock and peripherals, an account, or an owner decision.
 Results feed [GitHub #51](https://github.com/subculture-collective/subarchy/issues/51)
@@ -19,7 +19,7 @@ and the acceptance table in [[first-install]].
 
 **What to test.** The qualified candidate: main `9e32591`, core
 `0.0.0-638`, which stays frozen until the release tag (#258). It was
-installed on sputnik on 2026-11-16 from the stick described in B1. Gitea's
+installed on the Linux workstation on 2026-11-16 from the stick described in B1. Gitea's
 `iso` workflow keeps its image artifacts (now `subarchy-iso-full` and `subarchy-iso-net`) for 2 days, so the artifact
 from the candidate's run has expired; do not look for it there. #183, #184
 and #185, which F7, D20 and C2 expect, are in the candidate.
@@ -53,7 +53,7 @@ the item names. Put it on #51, or on the issue the item names.
 which need a system installed before 2026-11-13. Sections 1–3 cover the
 stick, the installer and first boot, and end with a fresh install; F15 brings
 back your home, Bluetooth pairings and tailnet sign-in. Sections 4–12 run on
-that install. Items that need hardware other than sputnik are in
+that install. Items that need hardware other than the Linux workstation are in
 [[#14 Other hardware (optional)]].
 
 ## 0 Before you start
@@ -274,7 +274,7 @@ Run the installer on tty1 with the dock unplugged, so Ethernet is off.
 - [ ] **N1** In the network panel, join a known and a new network, leave one, right-click to forget one, then reboot. *Expect:* the connected network first, then known ones, then the rest by signal; it reconnects after the reboot. (#60)
 - [ ] **N2** Optional: on public Wi-Fi with a captive portal, try to sign in. *Expect:* on main today the portal does not load: ADR 0020's captive-portal exception is not built, and DNS stays on strict DNS-over-TLS (`resolvectl status`). That is the known gap Q25, not a new failure; record the network and result under Q25. If the portal does load, note how.
 - [ ] **N3** (new) In the Tailscale panel, choose Sign in, finish in the browser, then click and right-click a peer, pick an exit node, clear it, turn Tailscale off and on, sign out and in. *Expect:* no password prompt; the panel picks up the sign-in by itself. Click copies a peer's address and right-click its DNS name. The local network stays reachable through the exit node. The exit node and local-network setting come back after signing in again. (#157, #171, ADR 0058, ADR 0062)
-- [ ] **N4** (new) Send a file with "Send files with Taildrop" and with `subcult tailscale send <peer> ~/file` (list peer names with `tailscale status`); send one to sputnik from another machine; interrupt a transfer of several files. *Expect:* a notification reports each send; received files land in `~/Downloads`; finished files are kept after the interruption. (#157, #171)
+- [ ] **N4** (new) Send a file with "Send files with Taildrop" and with `subcult tailscale send <peer> ~/file` (list peer names with `tailscale status`); send one to the Linux workstation from another machine; interrupt a transfer of several files. *Expect:* a notification reports each send; received files land in `~/Downloads`; finished files are kept after the interruption. (#157, #171)
 - [ ] **N5** Connect Proton VPN with Tailscale up, then disconnect. *Expect:* DNS and the tailnet keep working; disconnecting restores direct DNS-over-TLS.
 - [ ] **N6** Send a file to and from a phone with LocalSend. *Expect:* both sides find each other and the transfer completes. (#158)
 
@@ -311,7 +311,7 @@ Run the installer on tty1 with the dock unplugged, so Ethernet is off.
 - [ ] **R4** Press F12 and boot Omarchy's entry, labelled "Limine". On images before #197 both entries read "Limine"; Omarchy's is the one whose partition GUID in `efibootmgr -v` is the Crucial ESP's (on Subarchy, `lsblk -o NAME,MODEL,PARTUUID` shows which ESP is on the Crucial disk). *Expect:* Omarchy boots from the Crucial disk, untouched.
 - [ ] **R5** After 10 wrong passwords, run `faillock --user <your user name> --reset` from a root shell opened before the failed attempts (for example `sudo -s` in a terminal; sudo may refuse your password while the account is locked). `id -un` in your own session prints the name. *Expect:* sign-in works at once.
 - [ ] **R6** If the lock prompt does not come back (K4), from Ctrl+Alt+F3 run `journalctl --user -b -u subcult-lock`, `systemctl --user reset-failed subcult-lock` and `systemctl --user start subcult-lock`. *Expect:* the prompt returns and still needs the password. (ADR 0070)
-- [ ] **R7** Check that `@factory` exists (`sudo btrfs subvolume list /`). *Expect:* it exists. Do not run `subcult system factory-reset` on Sputnik: it puts back the installed system, and Sputnik's install has no `@home-factory`, so only `--keep-home` would run. The VM install test covers both modes (#262).
+- [ ] **R7** Check that `@factory` exists (`sudo btrfs subvolume list /`). *Expect:* it exists. Do not run `subcult system factory-reset` on the Linux workstation: it puts back the installed system, and the Linux workstation's install has no `@home-factory`, so only `--keep-home` would run. The VM install test covers both modes (#262).
 
 ## 13 Decisions for the owner
 
@@ -352,14 +352,14 @@ Settled, with the evidence checked on 2026-11-20:
 - [x] **Q8** (settled: owner, 2026-11-28, #256) Confirm or change the Tailscale policy (active session connects, signs in, picks exit nodes and sends files without a password) and the starting list of actions that skip sudo or polkit. (ADR 0062) **Decided:** confirm both as in ADR 0062.
 - [x] **Q9** (settled: owner, 2026-11-28, #256) Bind or autostart voxtype dictation. The screenshot and recording keys now ship (D6). (ADR 0056) **Decided:** bind Alt+Space and start voxtype on first use (#353).
 - [x] **Q10** (settled: owner, 2026-11-28, #256) Default apps: ship `/etc/xdg/mimeapps.list` or run `subcult app default` at install; vendor or unmark the six missing "preinstalled" apps; add CUPS per ADR 0022 or change the ADR; the 1010-package budget. (#168, #172, ADR 0054) **Decided:** ship `/etc/xdg/mimeapps.list` (#353); unmark the six in [[app-list]]; add CUPS after the release (#294); keep the budget and raise it in the PR that adds a package.
-- [x] **Q11** (settled: owner, 2026-11-28, #256) Finish the app list review: overlaps (Bitwarden CLI and Proton Pass, browsers, PDF, archive), sputnik apps left out, more web apps, chatgpt-desktop. Then set [[app-list]] to `review: done`. (ADR 0044) **Decided:** after the release.
+- [x] **Q11** (settled: owner, 2026-11-28, #256) Finish the app list review: overlaps (Bitwarden CLI and Proton Pass, browsers, PDF, archive), the Linux workstation apps left out, more web apps, chatgpt-desktop. Then set [[app-list]] to `review: done`. (ADR 0044) **Decided:** after the release.
 - [x] **Q12** (settled: owner, 2026-11-28, #256) Cursor colour: kitty's Subcult Ink cursor now uses the palette's #FFFFFF (#173). Confirm it or ask for #00FF88, and say whether Subcult Ink stays a separate scheme. (#4) **Decided:** keep #FFFFFF and keep Subcult Ink as a scheme.
 - [x] **Q13** (settled 2026-11-16) Pult with pult#34 so Dolphin follows catalog themes, packaged as Pult 0.4.1 and later (#77, #225).
 - [x] **Q14** (settled: owner, 2026-11-28, #256) Approve the 25 upscaled wallpapers in `~/Pictures/subcult-wallpapers-4k/` and decide on the other 84. (ADR 0038) **Decided:** approve the 25; leave the 84 out for now.
 - [x] **Q15** (settled: owner, 2026-11-28, #256) Switch the installer, boot, greeter and lock from the SUBCULT mark to the Subarchy identity; where `Documentation=`, polkit `vendor_url` and PKGBUILD `url=` should point. (ADR 0052, #178) **Decided:** keep what the candidate shows; the site for user-facing URLs, the repository for PKGBUILD `url=`.
-- [x] **Q16** (settled: owner, 2026-11-28, #256) Restic backup target: a repository on Dozor over SFTP. (ADR 0060) **Decided:** Dozor over SFTP (#276).
+- [x] **Q16** (settled: owner, 2026-11-28, #256) Restic backup target: a repository on the monitoring host over SFTP. (ADR 0060) **Decided:** the monitoring host over SFTP (#276).
 - [x] **Q18** (settled: owner, 2026-11-28, #256) Build a factory-reset command with a keep-home mode. (ADR 0056) **Decided:** build it with a keep-home mode (#262).
-- [x] **Q19** (settled: owner, 2026-12-01, #263) Signing key: confirm the second copy exists and whether a rotation procedure is wanted, then update ADR 0025. (#87) 2026-11-20: a draft procedure is in [[key-rotation]]; this stays open until the owner confirms the second copy on #263. 2026-12-01: the 2026-11-07 key was not on `soyuz`, so the owner made a new release key there; its public half and fingerprint are in the repository ([[key-rotation]]). Settled the same day: the owner confirmed on #263 a second copy with its revocation certificate (location class: remote drive).
+- [x] **Q19** (settled: owner, 2026-12-01, #263) Signing key: confirm the second copy exists and whether a rotation procedure is wanted, then update ADR 0025. (#87) 2026-11-20: a draft procedure is in [[key-rotation]]; this stays open until the owner confirms the second copy on #263. 2026-12-01: the 2026-11-07 key was not on the Mac workstation, so the owner made a new release key there; its public half and fingerprint are in the repository ([[key-rotation]]). Settled the same day: the owner confirmed on #263 a second copy with its revocation certificate (location class: remote drive).
 - [x] **Q20** (settled: owner, 2026-11-28, #261) Licence gate: SUBCULT assets under `ASSETS_LICENSE.md`, origin headers on borrowed files, redistribution of displaylink and nvidia-580xx. (ADR 0053, #84) **Decided (a2):** the gate passes for the tag after the #283 notice matrix, a readback of notices from an installed system, and the displaylink and nvidia-580xx rulings: both stay in the public registry on their vendors' terms (b1, b′1). The owner's asset statement is on ADR 0053 (c1); the origin-header sweep is part of #283 (d2).
 - [ ] **Q21** (decision) After the #51 results are in: review the release notes' tested-hardware list and tag the first release on stable. (ADR 0066, #84)
 - [ ] **Q22** (decision) The black gap before the Plymouth prompt (F2): once F2 shows the cause, choose a fix, for example leaving the NVIDIA modules out of the initrd or booting with `plymouth.use-simpledrm`. Tracked in #286 since 2026-11-20.
@@ -367,11 +367,11 @@ Settled, with the evidence checked on 2026-11-20:
 
 ## 14 Other hardware (optional)
 
-These need hardware or accounts other than sputnik's. Run them when such a machine is at hand; they do not block the first release.
+These need hardware or accounts other than the Linux workstation's. Run them when such a machine is at hand; they do not block the first release.
 
 - [ ] **O1** (new) On a desktop with both an Intel and an NVIDIA GPU where every connected monitor hangs off the NVIDIA card, sign in with `subcult gpu mode` set to intel. *Expect:* the session starts in NVIDIA mode anyway and every monitor shows the desktop. (#113)
 - [ ] **O2** (new) On a machine with no backlight (a desktop with an external monitor), press the brightness keys. *Expect:* nothing changes and no LED (keyboard or Caps Lock) changes brightness. (#169)
 - [ ] **O3** (new) On a system with two or more users in `wheel`, run `pkexec true` as one of them. *Expect:* the polkit dialog names the current user, never another admin or a group. (#169)
-- [ ] **O4** Google calendar sync merged in PR #215 on 2026-11-15 (`kind = "google"`, set up as in `docs/calendar-sync.md`). With the Workspace CLI (`gws`) installed and signed in to your Google account, add a `google` source to `~/.config/subcult/calendar.toml`, run `subcult calendar sync --force`, then `subcult calendar status` and `list`. *Expect:* your Google events are in the cache and show in the bar and calendar panel. Post the result on #89. **Recorded 2026-11-16:** on sputnik `gws` was not installed and neither `~/.config/gws` nor `calendar.toml` existed, so this has not been run (#89).
+- [ ] **O4** Google calendar sync merged in PR #215 on 2026-11-15 (`kind = "google"`, set up as in `docs/calendar-sync.md`). With the Workspace CLI (`gws`) installed and signed in to your Google account, add a `google` source to `~/.config/subcult/calendar.toml`, run `subcult calendar sync --force`, then `subcult calendar status` and `list`. *Expect:* your Google events are in the cache and show in the bar and calendar panel. Post the result on #89. **Recorded 2026-11-16:** on the Linux workstation `gws` was not installed and neither `~/.config/gws` nor `calendar.toml` existed, so this has not been run (#89).
 
 Related: [[first-install]] · [[review-index]] · [[app-list]] · [[0049-installer|ADR 0049]] · [[0050-hardware-support|ADR 0050]]

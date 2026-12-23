@@ -81,7 +81,7 @@ Superseded in part by the owner's choices in
   the installed system. The icon theme is fixed: themes carry no
   `icons.theme`, so the Consequences line above about following the active
   theme no longer applies, and `yaru-icon-theme` is not installed. The
-  `Yaru-purple-dark` in [[0037-theming|ADR 0037]] describes `sputnik`'s
+  `Yaru-purple-dark` in [[0037-theming|ADR 0037]] describes the Linux workstation's
   theme as read on 2026-11-07; Subarchy's copy of `subcult-minimal` names
   no icon theme.
 

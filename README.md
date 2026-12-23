@@ -9,7 +9,7 @@ distribution's name; on screen it shows SUBCULT
 
 Subarchy is in development and has no release yet. The live ISO builds in CI,
 boots in a VM and installs from that image into an encrypted VM disk, and runs
-on one laptop (sputnik); most hardware fixes are untested on real machines.
+on one laptop (the Linux workstation); most hardware fixes are untested on real machines.
 Several shell, launcher and theming items on the [roadmap](docs/roadmap.md) are
 still open.
 

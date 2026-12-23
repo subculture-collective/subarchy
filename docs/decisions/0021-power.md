@@ -43,7 +43,7 @@ Decision map item S7. Accepted 2026-11-06.
 ## Consequences
 
 - The automatic switch runs as a user service or udev-triggered unit; the
-  `sputnik` version polls, which should become event-driven.
+  the workstation version polls, which should become event-driven.
 - Charge thresholds are vendor-specific and belong to the vendor add-ons.
 
 ## Progress

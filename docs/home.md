@@ -13,7 +13,7 @@ aliases: [Docs home, Home]
 Subarchy is a SUBCULT-branded Arch distribution, built from scratch and
 borrowing from Omarchy. It is in development with no release: the live ISO
 builds in CI, boots in a VM and installs from that image into an encrypted VM
-disk, and it runs on one laptop (`sputnik`). GitHub
+disk, and it runs on one laptop (the Linux workstation). GitHub
 `subculture-collective/subarchy` is the source, with pull requests and
 issues; Gitea is a fast-forward mirror ([[0051-hosting-ci|ADR 0051]]).
 
@@ -21,7 +21,7 @@ issues; Gitea is a fast-forward mirror ([[0051-hosting-ci|ADR 0051]]).
 
 | Section | Contents | Edited by |
 |---|---|---|
-| [[inventory-index\|Inventory]] | Upstream Omarchy and the additions on `sputnik`, observed on 2026-11-06 with Omarchy 4.5.0-3; rerun `python3 tools/inventory/collect.py` for current numbers | Hand-written summaries; `generated/` is script output |
+| [[inventory-index\|Inventory]] | Upstream Omarchy and the additions on the Linux workstation, observed on 2026-11-06 with Omarchy 4.5.0-3; rerun `python3 tools/inventory/collect.py` for current numbers | Hand-written summaries; `generated/` is script output |
 | [[decisions-index\|Decisions]] | Architecture decision records | Hand-written, one note per decision |
 | [[brand-identity\|Brand identity]] | Name, palette, marks and voice | Hand-written draft |
 | [[review-index\|Review]] | Items waiting on an owner decision; start with [[pending-decisions]] | Hand-written checklists |

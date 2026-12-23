@@ -34,6 +34,6 @@ The desktop shell is a **Quickshell** program written in **QML** (Qt 6).
   MIT-licensed QML and can be copied piece by piece, but its plugin API is not
   kept ([[0035-plugin-api|ADR 0035]]).
 - Qt version changes can break the shell (as Chatterino's Qt 6.12 mismatch did
-  on `sputnik`); Qt upgrades go through the staged channel.
+  on the Linux workstation); Qt upgrades go through the staged channel.
 
 Related: [[decision-map|Decision map]] · [[0035-plugin-api|ADR 0035]] · [[0036-shell-components|ADR 0036]]

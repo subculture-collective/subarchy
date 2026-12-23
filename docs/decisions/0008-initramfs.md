@@ -45,7 +45,7 @@ Decision map item B2. Accepted 2026-11-06.
 - The LUKS device is named with `rd.luks.name=` or `/etc/crypttab.initramfs`,
   not `cryptdevice=`.
 - TPM2 and FIDO2 unlock become possible with `systemd-cryptenroll` (B4).
-- Each UKI on `sputnik` is about 256 MB because the NVIDIA modules load early.
+- Each UKI on the Linux workstation is about 256 MB because the NVIDIA modules load early.
   On hybrid laptops the integrated GPU drives the unlock screen, so early
   NVIDIA loading may be dropped to shrink the image; test before deciding.
 - `resume` for hibernation is handled by the `systemd` hook; B8 decides

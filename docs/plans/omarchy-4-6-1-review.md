@@ -25,11 +25,11 @@ any later ports. No upstream merge, automatic sync or version renumbering.
 
 ## Comparison
 
-The initial comparison on buran on 2026-12-18 used Subarchy at `a96ba65` and the changes
+The initial comparison on the CI runner on 2026-12-18 used Subarchy at `a96ba65` and the changes
 from [Omarchy v4.5.0](https://github.com/omacom/omarchy/tree/v4.5.0)
 (`ac2690cd`) through [v4.6.1](https://github.com/omacom/omarchy/tree/v4.6.1)
 (`9cf54d39`). The starting tag comes from [[omarchy-overview]]. The
-historical inventory describes a packaged install on sputnik. Keep that
+historical inventory describes a packaged install on the Linux workstation. Keep that
 observation separate from this source comparison.
 
 1. List every intervening release, including patch releases. Catalogue
@@ -92,7 +92,7 @@ For boot or installer changes, test an encrypted VM install, upgrade,
 fallback kernel and recovery. Exercise Secure Boot both off and on when
 affected. For shell changes run headless tests and check a live session.
 For model integration test local and tailnet endpoints, failure and removal.
-Record the build, host and date for live results. No changes to sputnik,
+Record the build, host and date for live results. No changes to the Linux workstation,
 tracker publication or release are part of this review.
 
 Related: [[0001-fork-strategy]] · [[decision-map]] · [[roadmap]] · [[0054-lightweight-battery-first]]

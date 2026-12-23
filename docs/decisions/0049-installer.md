@@ -53,7 +53,7 @@ Decision map item R2. Accepted 2026-11-06.
   On a machine with another OS on a second disk it creates its own EFI
   partition on the target disk, adds its own firmware boot entry, and can
   add a Limine entry that chainloads the other disk's bootloader.
-  The first install is `sputnik`'s empty second drive: `nvme0n1`, a 931.5 GB
+  The first install is the Linux workstation's empty second drive: `nvme0n1`, a 931.5 GB
   SPCC SSD with a blank GPT and no partitions (2026-11-07). Omarchy stays on
   `nvme1n1` (Crucial P5) as the fallback; its Limine firmware entry is
   `Boot0002`.

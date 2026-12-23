@@ -53,7 +53,7 @@ This was not a formal trademark search.
 ## Consequences
 
 - The `subcult` command and `subcult-*` executables collide with the SUBCULT
-  rice's 61 `subcult-*` commands in `~/.local/bin` on `sputnik`. Installing
+  rice's 61 `subcult-*` commands in `~/.local/bin` on the Linux workstation. Installing
   Subarchy there means removing the rice first, or porting its commands into
   Subarchy under the same names ([[subcult-rice|SUBCULT rice]]).
 - Two names to explain: Subarchy is the distribution, SUBCULT the brand it

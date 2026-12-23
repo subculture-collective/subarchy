@@ -102,14 +102,14 @@ the attempts, the job fails; rerunning it skips files that reached the
 registry. No existing package is deleted or replaced.
 
 **Connection resets (#287).** Until 2026-12-07 the runners reached
-`git.subcult.tv` through Cloudflare's tunnel, so a drop of Almaz's WAN or
-its egress broke a running transfer; Almaz's host note records such drops
+`git.subcult.tv` through Cloudflare's tunnel, so a drop of the main server's WAN or
+its egress broke a running transfer; the main server's host note records such drops
 on 2026-12-07 that failed running CI jobs. Since then the runners resolve
-`git.subcult.tv` to `10.0.0.200` and reach Caddy over the LAN. From
+`git.subcult.tv` to `192.0.2.200` and reach Caddy over the LAN. From
 2026-11-28 to 2026-12-21, none of the 59 publish, ISO and promotion job logs
 Gitea still keeps shows a retry or a reset, and Caddy logged no failed
 package request from a runner. On 2026-12-21, 20 downloads in a row of the
-377 MB `nvidia-580xx-utils` archive from Kvant (10 in a job container, 10 on
+377 MB `nvidia-580xx-utils` archive from the development host (10 in a job container, 10 on
 the host) all completed without a retry, at 140 to 290 MB/s. The three
 failures in #287 (jobs 44000, 44035 and 44228, all on 2026-11-16) predate
 the LAN path; their logs and both hosts' journals for that day have expired,
@@ -141,7 +141,7 @@ uploads in name order, so until such a file is in the registry the files
 after it, the core included, are not published either. Until CI has a
 route for such files, build that PKGBUILD in a clean Arch container
 (`packaging/aur/build.sh` does) and upload the file to `edge` through an SSH
-forward to Gitea's origin on Almaz, so the token does not cross the network
+forward to Gitea's origin on the main server, so the token does not cross the network
 in clear text. Do not upload it to `stable` ahead of time: stable would list
 it at once, before any build with it passed the install test. When a
 promotion reaches a commit with that version, it stops before uploading
@@ -150,11 +150,11 @@ its `.sig`) and upload that same file to `stable` the same way, and start
 the promotion again:
 
 ```bash
-ip=$(ssh almaz "docker inspect gitea --format '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}'" | awk '{print $1}')
-ssh -f -N -L 127.0.0.1:43833:"$ip":3000 almaz
+ip=$(ssh main-server "docker inspect gitea --format '{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}'" | awk '{print $1}')
+ssh -f -N -L 127.0.0.1:43833:"$ip":3000 main-server
 # PUT the file to http://127.0.0.1:43833/api/packages/subculture-collective/arch/edge
 # (or /stable, at promotion) with "Authorization: token …" and "Host: git.subcult.tv".
-ssh -O cancel -L 127.0.0.1:43833:"$ip":3000 almaz
+ssh -O cancel -L 127.0.0.1:43833:"$ip":3000 main-server
 ```
 
 The next run on `main` then finds the version in the registry, skips it and
@@ -300,7 +300,7 @@ behaviour above.
 The stable channel takes Arch packages from one day of the Arch Linux
 Archive, the date in `default/pacman/snapshot` ([[0026-update-model|ADR 0026]]).
 Every Monday around 06:00 UTC, the user timer `subarchy-snapshot.timer` on
-Kvant runs `tools/ci/advance-snapshot.sh`. The script first starts the
+the development host runs `tools/ci/advance-snapshot.sh`. The script first starts the
 week's promotion on Gitea ([[#Promotion to stable]]) through a `tea` login
 (`subcult-agent`) that may start workflows; if that fails it says so in the
 log and goes on. Then it tries yesterday's
@@ -318,7 +318,7 @@ workflow runs.
 - If it fails, the script opens an issue titled "Stable snapshot … failed
   the install test" with the end of the log, or comments on the open one,
   and the snapshot stays where it was. The full log is
-  `~/.cache/subarchy-snapshot/last-run.log` on Kvant.
+  `~/.cache/subarchy-snapshot/last-run.log` on the development host.
 
 The units live in `tools/ci/systemd/`. The service refreshes its own clone
 of main before each run, so changes to the script take effect on the next
@@ -353,7 +353,7 @@ Medium, Low and Unknown rows wait for the weekly advance. A version older
 than the tracker's affected version is not listed, so a much older snapshot
 may lack fixes this check cannot see.
 
-**How:** through the same tested path as the weekly run, on Kvant. Starting
+**How:** through the same tested path as the weekly run, on the development host. Starting
 the service runs `tools/ci/advance-snapshot.sh` for yesterday's date (the
 weekly timer may stay off):
 

@@ -28,7 +28,7 @@ marks the ones settled here. What is still open is under [[#Still open]].
 
 | Issue | Decided 2026-11-28 |
 |---|---|
-| [#259](https://github.com/subculture-collective/subarchy/issues/259) | a2: the 7.1 GB ISO is served from object storage (the homelab host, a1, stays an option only if the download host is outside Cloudflare's proxy); b1: the retained bytes are renamed `subarchy-0.0.0-x86_64.iso`; c1: `SHA256SUMS` is signed; d1: the owner signs by hand on `soyuz` after #263, with the public key on the site, the release and the repository and its fingerprint in the release notes. Work: #351. |
+| [#259](https://github.com/subculture-collective/subarchy/issues/259) | a2: the 7.1 GB ISO is served from object storage (the homelab host, a1, stays an option only if the download host is outside Cloudflare's proxy); b1: the retained bytes are renamed `subarchy-0.0.0-x86_64.iso`; c1: `SHA256SUMS` is signed; d1: the owner signs by hand on the Mac workstation after #263, with the public key on the site, the release and the repository and its fingerprint in the release notes. Work: #351. |
 | [#260](https://github.com/subculture-collective/subarchy/issues/260) | a3: stable receives an edge build after that build passed the install test and sat for an interval, promoted with the weekly snapshot advance; b1: a build reaches stable only if the ISO build and install test passed on that exact commit; c1: edge keeps every main commit; d: the weekly advance carries Arch security fixes, and an early advance stays #291. Work: #350. |
 | [#345](https://github.com/subculture-collective/subarchy/issues/345) | Option 3: accept for 0.0.0 that stable takes Arch packages from `archive.archlinux.org` alone, listed as a known limit in the release notes. |
 | [#337](https://github.com/subculture-collective/subarchy/issues/337) | Option 1: a `full-online` edition of the install test, in its own job on `v*` tags and manual runs. |
@@ -36,7 +36,7 @@ marks the ones settled here. What is still open is under [[#Still open]].
 | [#269](https://github.com/subculture-collective/subarchy/issues/269) | a1: keep the serial-console root login for 0.0.0, and a3, a separate serial boot entry, for the next image; b1: recorded on [[0063-security-hardening\|ADR 0063]] and in one line of [[release-notes-0.0.0]]. |
 | [#265](https://github.com/subculture-collective/subarchy/issues/265) | a1: owner first, public source, no support promise, revisited after a month without a serious fault; b2: a patch when a fix is needed, a minor release about monthly while 0.x, a new ISO on minor releases only; c1: no compatibility promise while 0.x, and migrations carry installed systems; d1 + d3: issues only, plus a `SECURITY.md` contact. |
 
-Settled 2026-12-01: [#263](https://github.com/subculture-collective/subarchy/issues/263) (Q19). The key ADR 0025 placed on `soyuz`
+Settled 2026-12-01: [#263](https://github.com/subculture-collective/subarchy/issues/263) (Q19). The key ADR 0025 placed on the Mac workstation
 was not there, so the owner made a new release key; its public half and
 fingerprint are in the repository ([[key-rotation]]). The owner confirmed
 a second copy with its revocation certificate (location class: remote
@@ -76,7 +76,7 @@ every one the suggested default.
 | Q12 | Keep kitty's #FFFFFF cursor and the Subcult Ink scheme. |
 | Q14 | Approve the 25 upscaled wallpapers; leave the other 84 out. |
 | Q15 | Keep what the candidate shows; the site for user-facing URLs, the repository for PKGBUILD `url=`. |
-| Q16 | restic to Dozor over SFTP (#276). |
+| Q16 | restic to the monitoring host over SFTP (#276). |
 | Q18 | Build factory reset with a keep-home mode (#262). |
 | Q25 | No captive-portal sign-in in the first release; listed as a known limit. |
 | ufw | Test whether ufw needs a `tailscale0` rule first, then decide. |
@@ -95,7 +95,7 @@ every one the suggested default.
 - [#285](https://github.com/subculture-collective/subarchy/issues/285): the
   defaults above apply once the #275 session's readings are in.
 - [#275](https://github.com/subculture-collective/subarchy/issues/275): the
-  owner session on Sputnik. Part 0 was recorded on 2026-11-21.
+  owner session on the Linux workstation. Part 0 was recorded on 2026-11-21.
 - [#84](https://github.com/subculture-collective/subarchy/issues/84) (Q21):
   the owner reviews the release notes' tested-hardware list, signs off and
   tags the first release.

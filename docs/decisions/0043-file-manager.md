@@ -22,14 +22,14 @@ Decision map item A5. Accepted 2026-11-06.
 
 | Option | Why not chosen |
 |---|---|
-| Nautilus (Omarchy, current default on `sputnik`) | Not chosen; GTK4. |
+| Nautilus (Omarchy, current default on the Linux workstation) | Not chosen; GTK4. |
 | Thunar | Older GTK3 look. |
 
 ## Consequences
 
 - Dolphin is Qt, like the shell ([[0034-shell-toolkit|ADR 0034]]), but pulls
   in KDE Frameworks and KIO. Thumbnails need `ffmpegthumbs`,
-  `kdegraphics-thumbnailers` and `kio-extras`; `sputnik` already has
+  `kdegraphics-thumbnailers` and `kio-extras`; the Linux workstation already has
   `kio-extras`, Ark and Filelight.
 - **Portal file chooser**: [[0033-portals|ADR 0033]] routes file dialogs to the
   GTK portal. With Dolphin as the file manager, `xdg-desktop-portal-kde` would

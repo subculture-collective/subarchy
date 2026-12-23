@@ -76,7 +76,7 @@ The last build that passed the full set of checks is main `9e32591`, core
 candidate: on 2026-11-20 the owner lifted the hold on merges, so main moves
 past it and the release needs its own runs
 ([#84 comment, 2026-11-20 15:04](https://github.com/subculture-collective/subarchy/issues/84#issuecomment-7042864244)).
-It is the build installed on Sputnik on 2026-11-16, so it is the build the
+It is the build installed on the Linux workstation on 2026-11-16, so it is the build the
 hardware results below were taken on.
 
 What the 2026-11-16 receipt on #84 records for `9e32591`
@@ -95,7 +95,7 @@ release, not the CLI version.
 
 ## Tested hardware
 
-One machine: a Dell XPS 15 9520 (Sputnik), BIOS 1.44.0, with an Intel
+One machine: a Dell XPS 15 9520 (the Linux workstation), BIOS 1.44.0, with an Intel
 Iris Xe and an NVIDIA RTX 3050 Ti hybrid GPU pair
 ([#249, 2026-11-17](https://github.com/subculture-collective/subarchy/issues/249),
 [#195, 2026-11-16 21:08](https://github.com/subculture-collective/subarchy/issues/195#issuecomment-6929383535)).
@@ -116,7 +116,7 @@ The last column is
 the pending owner session #275; its steps are from the runbook on
 [#51, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-7033827474),
 which that comment says had not been run. Since the hold was lifted, the
-release candidate is a later build, and Sputnik needs it installed before
+release candidate is a later build, and the Linux workstation needs it installed before
 or at that session
 ([#84, 2026-11-20 15:04](https://github.com/subculture-collective/subarchy/issues/84#issuecomment-7042864244));
 the rows below describe core 638 only.
@@ -190,7 +190,7 @@ fails when the table is stale.
 | `intel-video` | Intel video acceleration: the oneVPL dispatcher and runtime beside the media driver | Untested | `install/hardware/intel/video-acceleration.sh` |
 | `intel-ipu7-camera` | Intel IPU7 camera (OmniVision OV08F4 sensor) | Untested | `install/hardware/intel/ipu7-camera.sh`. intel-ipu7-camera is not in Arch's repositories; package it under packaging/aur before this fix can install it |
 | `nvidia-modeset` | NVIDIA open driver: kernel modesetting and the modules in the initramfs | Untested | `install/hardware/nvidia.sh` |
-| `nvidia-runtime-pm` | Hybrid NVIDIA laptops: fine-grained runtime power management, so the card powers off in Intel mode | Untested | `install/hardware/nvidia.sh`. on sputnik with driver 620.70.06 on battery, checklist P9 passed on linux-lts 6.18.63 (2026-11-15) and failed on linux-zen 7.3.4 (2026-11-15 and 2026-11-17): the card stayed active with Runtime D3 status Not supported; boot the LTS entry until #195 is fixed |
+| `nvidia-runtime-pm` | Hybrid NVIDIA laptops: fine-grained runtime power management, so the card powers off in Intel mode | Untested | `install/hardware/nvidia.sh`. on the Linux workstation with driver 620.70.06 on battery, checklist P9 passed on linux-lts 6.18.63 (2026-11-15) and failed on linux-zen 7.3.4 (2026-11-15 and 2026-11-17): the card stayed active with Runtime D3 status Not supported; boot the LTS entry until #195 is fixed |
 | `asus-rog` | ASUS ROG laptops: asusctl and its daemon for fans, keyboard lights and profiles | Untested | `install/hardware/asus-rog.sh` |
 | `asus-z13-touchpad` | ASUS ROG Flow Z13 (GZ302): the detachable keyboard's touchpad counts as internal | Untested | `install/hardware/asus/fix-z13-touchpad.sh` |
 | `asus-expertbook-b9406` | ASUS ExpertBook B9406 (Panther Lake): panel replay off, touchpad pressure quirk | Untested | `install/hardware/asus/fix-asus-ptl-b9406-display.sh, fix-asus-ptl-b9406-touchpad.sh` |
@@ -247,13 +247,13 @@ The aarch64 fixes are not ported at all.
 ## Checked only in a VM
 
 Secure Boot, TPM unlock and snapshot restore have run only in the VM
-install test, never on Sputnik.
+install test, never on the Linux workstation.
 
 - Secure Boot and TPM: the 2026-11-08 VM run passed 78 checks "including
   snapshots and emulated Secure Boot/TPM"
   ([#51, 2026-11-08](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6782833085));
   [[0012-secure-boot|ADR 0012]] and [[0010-disk-encryption|ADR 0010]] say
-  the VM test enables them. On Sputnik, Secure Boot is disabled and the
+  the VM test enables them. On the Linux workstation, Secure Boot is disabled and the
   LUKS volume has no token
   ([#51, 2026-11-16 21:07](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6929359466)).
   Checklist Q1 says key custody and the PCR policy are to be decided before
@@ -274,12 +274,12 @@ install test, never on Sputnik.
 
 | Issue | What is wrong | Latest recorded state |
 |---|---|---|
-| #195 | On Zen `7.3.4-zen2-2-zen` with stock driver `620.70.06`, the NVIDIA card never reaches runtime D3 on battery: `runtime_status=active`, suspended time zero, "Runtime D3 status: Not supported". The awake card drew about 3.6 W in the 2026-11-14 report | Failed on battery on 2026-11-15 and again 2026-11-17 ([#195](https://github.com/subculture-collective/subarchy/issues/195#issuecomment-6936334494)). LTS passed on an earlier install, 2026-11-15, and is the tested workaround; not repeated on core 638. A source candidate for the upstream fix (NVIDIA PR #1512) built and booted in a VM, was not installed on Sputnik, and matches the current upstream head ([#195, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/195#issuecomment-7033748537)). Whether #195 blocks the release is open (#285) |
+| #195 | On Zen `7.3.4-zen2-2-zen` with stock driver `620.70.06`, the NVIDIA card never reaches runtime D3 on battery: `runtime_status=active`, suspended time zero, "Runtime D3 status: Not supported". The awake card drew about 3.6 W in the 2026-11-14 report | Failed on battery on 2026-11-15 and again 2026-11-17 ([#195](https://github.com/subculture-collective/subarchy/issues/195#issuecomment-6936334494)). LTS passed on an earlier install, 2026-11-15, and is the tested workaround; not repeated on core 638. A source candidate for the upstream fix (NVIDIA PR #1512) built and booted in a VM, was not installed on the Linux workstation, and matches the current upstream head ([#195, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/195#issuecomment-7033748537)). Whether #195 blocks the release is open (#285) |
 | #249 | With every USB-C port empty and AC offline, the kernel's UCSI supply `USBC000:003` reads `online=1, Charging` and UPower reports `OnBattery=false`, so the power profile stays `balanced` | Seen 2026-11-17 02:28 on core 638. The 2026-11-20 diagnosis puts the fault at or below the kernel's UCSI connector state and proposes no code change; the cold-boot, post-suspend and reconnect controls have not been run ([#249, 2026-11-20](https://github.com/subculture-collective/subarchy/issues/249#issuecomment-7033753978)). On 2026-11-15, on an earlier install, all three UCSI supplies read offline after unplugging |
 | #286 (L7) | A black screen of about 11 s before the disk passphrase prompt | Measured from boot logs on the 2026-11-14 reinstall: about 1.7 s of the 2.73 s before the prompt is NVIDIA module loading in the initrd; the rest falls in the 10 s loader phase. The gap itself has not been timed with a stopwatch, and the cause is not settled ([[first-install#Reinstall on November 14]], [[test-checklist]] F2). Open, with no fix |
 | #89 | Google calendar sync is implemented (PR #215) and unconfirmed with a real account | Not attempted as of 2026-11-20 ([#268 brief](https://github.com/subculture-collective/subarchy/issues/268#issuecomment-7034389631)). On 2026-11-28 the owner ruled it is attempted in the owner session and not required for the release (#268 c2) |
 | #98 | The two-monitor reconnect test (M4) is outstanding. Both ONN panels report the same serial `0x01010101`, so a saved layout follows the connector, not the panel | Not tested on core 638: the panels were not connected at the readback after the 2026-11-16 reinstall ([#268 brief](https://github.com/subculture-collective/subarchy/issues/268#issuecomment-7034389631)). Earlier that day, on the previous install, both panels ran in a dock layout and reported the shared serial; undock, replug and cable swaps were not observed ([#51, 2026-11-16 17:15](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6923587683)). On 2026-11-28 the owner kept M4 as an attempt in the owner session and closed #98's extra-frames finding as not reproducible (#268 d1) |
-| #345 | The stable channel takes every Arch package from one server, `archive.archlinux.org`. While it is unreachable, stable systems cannot install or update packages, live ISOs and fresh installs that use the snapshot are affected the same way, and the daily update check cannot refresh its count | Seen 2026-11-21: the archive reset connections from Sputnik, from Kvant and from outside the homelab, and `subcult-update-check.service` failed ([#345](https://github.com/subculture-collective/subarchy/issues/345)). The owner accepted the risk for 0.0.0 on 2026-11-28 (option 3) |
+| #345 | The stable channel takes every Arch package from one server, `archive.archlinux.org`. While it is unreachable, stable systems cannot install or update packages, live ISOs and fresh installs that use the snapshot are affected the same way, and the daily update check cannot refresh its count | Seen 2026-11-21: the archive reset connections from the Linux workstation, from the development host and from outside the homelab, and `subcult-update-check.service` failed ([#345](https://github.com/subculture-collective/subarchy/issues/345)). The owner accepted the risk for 0.0.0 on 2026-11-28 (option 3) |
 | #269 | The live medium logs root in without a password on tty1 and on the serial console (`ttyS0`), so anyone at the keyboard or on a serial cable gets a root shell on the live system. The installed system does not do this | Kept for 0.0.0 by the owner on 2026-11-28 (#269 a1); the next image moves the serial console to a separate boot entry (a3). See [[0063-security-hardening\|ADR 0063]] |
 | Q25 | Captive-portal sign-in, the exception in [[0020-dns\|ADR 0020]], is not built. DNS stays on strict DNS over TLS, so a portal's sign-in page is not expected to load | Not tried on a portal network (checklist N2). Not required for the first release: the owner's ruling of 2026-11-28 (#256, checklist Q25) |
 | none | The installer removes the unsigned bootstrap package database, so `pacman` reports no `[subarchy]` database until the first sync fetches the signed one. `yay` and `tzupdate` are not in the default install | Observed 2026-11-16 ([#51, 20:38](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6928690350)); described there as consistent with the installer source, not as a defect |
@@ -294,16 +294,16 @@ here with their issue numbers.
 ## Added since the last qualified build
 
 Built after `9e32591` and checked only in the VM install test, not on
-Sputnik. Gitea run 25181 (main `eed881f`, core `0.0.0-723`, Arch snapshot
+the Linux workstation. Gitea run 25181 (main `eed881f`, core `0.0.0-723`, Arch snapshot
 `2026/12/20`, 2026-12-21) passed all 131 install checks; stable has served
 that build since the same day.
 
 | Feature | What was checked | Issue |
 |---|---|---|
 | Printing | CUPS starts only when asked; a driverless network printer is found and prints a PDF without being added first (CUPS 2.4.21); CUPS listens on loopback only. Tested with CUPS's own test printer in the guest, not a physical or USB printer ([#294, 2026-12-21](https://github.com/subculture-collective/subarchy/issues/294)) | #294 |
-| Full keymap and cheat sheet | 126 described bindings load in Hyprland, and Super+K lists them in the launcher ([#292, 2026-12-21](https://github.com/subculture-collective/subarchy/issues/292)). Not yet tried on Sputnik: checklist D37 | #292 |
-| Factory reset | `sudo subcult system factory-reset`, with `--keep-home`. Both modes ran in the full offline VM install test on Kvant at `71ce693` (2026-12-21, 138 checks): after each reset the system booted as installed with Secure Boot on, TPM unlock working and the kernel matching its modules, and `remove-old` deleted the old root and home. Full mode needs the `@home-factory` snapshot, which installs before 2026-12-21, Sputnik's included, lack. Not run on Sputnik (#262) | #262 |
-| Offline manual | The site's documentation pages are installed under `/usr/share/doc/subarchy/manual` and open from the launcher's Subarchy Manual entry or `subcult help manual`; CI fails when the command tables differ from the commands' metadata ([[0067-user-manual\|ADR 0067]], #277). The package test checks the files and the VM install test checks that it opens; not tried on Sputnik | #277 |
+| Full keymap and cheat sheet | 126 described bindings load in Hyprland, and Super+K lists them in the launcher ([#292, 2026-12-21](https://github.com/subculture-collective/subarchy/issues/292)). Not yet tried on the Linux workstation: checklist D37 | #292 |
+| Factory reset | `sudo subcult system factory-reset`, with `--keep-home`. Both modes ran in the full offline VM install test on the development host at `71ce693` (2026-12-21, 138 checks): after each reset the system booted as installed with Secure Boot on, TPM unlock working and the kernel matching its modules, and `remove-old` deleted the old root and home. Full mode needs the `@home-factory` snapshot, which installs before 2026-12-21, the Linux workstation's included, lack. Not run on the Linux workstation (#262) | #262 |
+| Offline manual | The site's documentation pages are installed under `/usr/share/doc/subarchy/manual` and open from the launcher's Subarchy Manual entry or `subcult help manual`; CI fails when the command tables differ from the commands' metadata ([[0067-user-manual\|ADR 0067]], #277). The package test checks the files and the VM install test checks that it opens; not tried on the Linux workstation | #277 |
 
 ## Not in the first release
 
@@ -325,6 +325,6 @@ offline manual were built after that; see the section above.
 - `/usr/bin/python3 tools/obsidian/check-vault.py`: result recorded in the
   pull request for #279.
 - Not checked: that the sources still say what they said on 2026-11-20, and
-  every **FILL AT TAG** field. Nothing here was run on Sputnik.
+  every **FILL AT TAG** field. Nothing here was run on the Linux workstation.
 
 Related: [[first-install]] · [[test-checklist]] · [[0050-hardware-support|ADR 0050]] · [[0066-versioning|ADR 0066]] · [[review-index|Review index]]

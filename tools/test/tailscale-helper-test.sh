@@ -119,7 +119,7 @@ for id in '' ' ' 'a b' a-b -a ../x 79/21 remove REMOVE user@example.com $'7921\n
   refused switch "$id"
 done
 for addr in 10.0.0.1 100.63.255.1 100.128.0.1 100.64.0.256 100.64.0 '100.64.0.2 --ssh' --ssh '100.64.0.2,' \
-  kvant kvant.tail1.ts.net fd7a:115c:a1e1::3 'fd7a:115c:a1e0:::3' 'FD7A:115C:A1E0::3' $'100.64.0.2\n'; do
+  kilo kilo.tail1.ts.net fd7a:115c:a1e1::3 'fd7a:115c:a1e0:::3' 'FD7A:115C:A1E0::3' $'100.64.0.2\n'; do
   refused exit-node "$addr"
   refused send "$addr" notes.txt
 done

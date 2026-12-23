@@ -43,7 +43,7 @@ precedence. Package source and catalog downloads both require SHA-256 matches.
 | bat, git-delta, eza, fzf | Existing upstream registry; ANSI selection or YAML colour keys | Included in the same apply/change/undo check with existing config fixtures | Native CLI rendering was not repeated for this change |
 | Neovim | Existing `subcult` scheme reads the Pult shell palette | Existing `nvim-theme-test.sh`; shell palette generation checked by the new Pult fixture | Native installed-editor acceptance was not repeated |
 | fastfetch | Existing terminal palette behaviour | No new registry entry or config rewrite; unchanged from #78's recorded covered list | Terminal colour rendering was not repeated |
-| Chromium | Existing packaged managed `color.json`; `subcult theme apply-system` writes the selected palette through polkit | Existing `internal/systheme` tests and package-content checks | Sputnik's installed managed policy sets `BrowserThemeColor` to `#100b19` and dark appearance; a native browser policy-page readback was not performed |
+| Chromium | Existing packaged managed `color.json`; `subcult theme apply-system` writes the selected palette through polkit | Existing `internal/systheme` tests and package-content checks | The Linux workstation's installed managed policy sets `BrowserThemeColor` to `#100b19` and dark appearance; a native browser policy-page readback was not performed |
 
 The CLI acceptance fixture substitutes app binaries for detection. It runs
 the real packaged Pult, its embedded catalog, registry and templates in a
@@ -68,7 +68,7 @@ app fixture as part of makepkg.
 
 ## Native qualification and issue boundary
 
-The November 16 Kvant/Sputnik native lane used the recipe-built Pult binary
+The November 16 development-host and Linux-workstation native lane used the recipe-built Pult binary
 with SHA-256
 `6d7876d908d54f1b9b9ad353a52cd3ae815f1d349fcd2d8c26f178659b45aa55`.
 Its upstream pin, embedded-data version and app integration code match the
@@ -100,7 +100,7 @@ preferences, rendered dark/light palettes and then closed the app: normal
 uninstall restored those original bytes and removed Pult's theme assets.
 
 The native lane's cleanup readback found no owned app, D-Bus, display or
-tunnel process left behind. Relevant real Sputnik config hashes matched
+tunnel process left behind. Relevant real Linux workstation config hashes matched
 before and after; temporary binaries, profiles, runtime trees and Xauthority
 were removed. Dated logs, screenshots, palette/pixel observations, source
 provenance and cleanup receipts are retained privately with roadmap #230's
@@ -118,7 +118,7 @@ Package publication, the exact-release ISO install test and replacement of
 the owner's installed Pult remain separate release qualification under #84
 and hardware acceptance under #51. This native run used a supplied binary
 in disposable roots: it did not install the new package, install Code on
-Sputnik, inspect Chromium's native policy page or qualify the owner's
+the Linux workstation, inspect Chromium's native policy page or qualify the owner's
 desktop. Those broader claims are not made by completing the integration.
 
 VS Code's integration handles the default user profile; workspace and named

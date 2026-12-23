@@ -2,7 +2,7 @@
   "slug": "subarchy-roadmap",
   "roadmap": {
     "title": "Subarchy: from bare install to first release",
-    "goal": "Finish the open items of the project roadmap (docs/roadmap.md, Phases 1–5): signed packages and CI that builds and boots the ISO, update channels, a hardened shell with every planned widget, panel and launcher, the standalone lock, the rice ports, theming through Theme Tender, the editor and apps, hardware fixes, the install on sputnik, and the first stable release.",
+    "goal": "Finish the open items of the project roadmap (docs/roadmap.md, Phases 1–5): signed packages and CI that builds and boots the ISO, update channels, a hardened shell with every planned widget, panel and launcher, the standalone lock, the rice ports, theming through Theme Tender, the editor and apps, hardware fixes, the install on the Linux workstation, and the first stable release.",
     "plan": "docs/roadmap.md at commit cf9b102, with docs/plans/shell-hardening-plan.md, docs/plans/shell-and-look-design.md, docs/review/rice-port-review.md and the ADRs each issue cites",
     "decisions": [
       "Shell hardening changes stay inside the existing shell, its systemd user unit, the Hyprland bindings and `subcult update`.",
@@ -43,7 +43,7 @@
       "summary": "Fix findings F1–F11 from comparing the stage 1 shell with Omarchy's shell and dux-shell (docs/plans/shell-hardening-plan.md).",
       "exit": [
         "`make install-test` passes from a fresh disk with the global-shortcut Alt-Tab and logind keep-awake checks.",
-        "The owner confirmed the polkit retry on sputnik."
+        "The owner confirmed the polkit retry on the Linux workstation."
       ]
     },
     {
@@ -100,8 +100,8 @@
     },
     {
       "key": "hardware",
-      "title": "Hardware fixes, sputnik install and the first release",
-      "summary": "Phase 5: ADR 0050 hardware ports, DisplayLink, the real install on sputnik and the first stable release."
+      "title": "Hardware fixes, the Linux workstation install and the first release",
+      "summary": "Phase 5: ADR 0050 hardware ports, DisplayLink, the real install on the Linux workstation and the first stable release."
     }
   ],
   "issues": [
@@ -178,7 +178,7 @@
       "out_of_scope": [
         "Pinning the switcher and OSD to one output (overlay issue)."
       ],
-      "notes": "Ideas from Omarchy `default/hypr/helpers.lua` (`hl.dsp.global`) and `shell.qml` (`GlobalShortcut`). `make hypr-check` only runs where Hyprland is installed (it is on sputnik). Suggested commit: `fix(shell): Alt-Tab and brightness through global shortcuts`.",
+      "notes": "Ideas from Omarchy `default/hypr/helpers.lua` (`hl.dsp.global`) and `shell.qml` (`GlobalShortcut`). `make hypr-check` only runs where Hyprland is installed (it is on the Linux workstation). Suggested commit: `fix(shell): Alt-Tab and brightness through global shortcuts`.",
       "epic": "hardening"
     },
     {
@@ -288,23 +288,23 @@
       ],
       "out_of_scope": [
         "Which output the dialog appears on (overlay issue).",
-        "The owner's check on sputnik (separate issue)."
+        "The owner's check on the Linux workstation (separate issue)."
       ],
       "notes": "Ideas from Omarchy `PolkitAgent.qml` and dux `PolkitService.qml`. Suggested commit: `fix(shell): polkit dialog keeps focus and picks the right identity`.",
       "epic": "hardening"
     },
     {
       "key": "polkit-owner-check",
-      "title": "Check the polkit wrong-password flow on sputnik",
-      "summary": "The model tests cannot prove focus behaviour after a real PAM failure. The owner runs the merged polkit change on sputnik and confirms that typing again works without clicking.",
+      "title": "Check the polkit wrong-password flow on the Linux workstation",
+      "summary": "The model tests cannot prove focus behaviour after a real PAM failure. The owner runs the merged polkit change on the Linux workstation and confirms that typing again works without clicking.",
       "size": "S",
       "blocked_by": [
         "polkit"
       ],
       "mode": "hitl",
-      "hitl_reason": "Needs the owner's password and a real PAM failure on sputnik.",
+      "hitl_reason": "Needs the owner's password and a real PAM failure on the Linux workstation.",
       "acceptance": [
-        "With the shell from main running on sputnik, `pkexec true` opens the dialog; a wrong password shows the retry message, and typing the right password without clicking succeeds.",
+        "With the shell from main running on the Linux workstation, `pkexec true` opens the dialog; a wrong password shows the retry message, and typing the right password without clicking succeeds.",
         "Escape cancels the dialog while focus is elsewhere in it.",
         "The result is recorded on this issue."
       ],
@@ -345,7 +345,7 @@
     {
       "key": "full-bar",
       "title": "Choose the Full bar by monitor description and give FALLBACK no bar",
-      "summary": "F8: the Full bar is chosen by connector name only, but connectors move between monitors on sputnik's dock, and Hyprland's `FALLBACK` output gets a bar. Match the configured primary and Full outputs against the monitor description as well, and skip `FALLBACK`.",
+      "summary": "F8: the Full bar is chosen by connector name only, but connectors move between monitors on the Linux workstation's dock, and Hyprland's `FALLBACK` output gets a bar. Match the configured primary and Full outputs against the monitor description as well, and skip `FALLBACK`.",
       "size": "S",
       "acceptance": [
         "`LayoutModel.modeFor(output, cfg, outputs)` matches `cfg.primary` and `cfg.full` against the output's name or its description (monitor make and model); outputs are passed as `{name, description}`.",
@@ -371,7 +371,7 @@
     {
       "key": "wallpaper",
       "title": "Decode the wallpaper at device pixels so it is sharp at fractional scale",
-      "summary": "F9: the wallpaper decodes at logical size, so it is blurry at sputnik's scale of 1.6.",
+      "summary": "F9: the wallpaper decodes at logical size, so it is blurry at the Linux workstation's scale of 1.6.",
       "size": "S",
       "acceptance": [
         "`shell/Background.qml` sets `sourceSize` to the screen size times the screen's `devicePixelRatio`, with `cache: false`.",
@@ -398,7 +398,7 @@
       "paths": [
         "shell/widgets/indicators/"
       ],
-      "notes": "Probe on an installed VM (`make install-test` leaves one) or on sputnik with a recorder running (for example `wf-recorder` or an OBS screencast) and a small Quickshell script that prints each node's `type` flags. Record the flags for each case and the chosen rule as a comment here. Covers part of the #27 Phase D item on the recording indicator.",
+      "notes": "Probe on an installed VM (`make install-test` leaves one) or on the Linux workstation with a recorder running (for example `wf-recorder` or an OBS screencast) and a small Quickshell script that prints each node's `type` flags. Record the flags for each case and the chosen rule as a comment here. Covers part of the #27 Phase D item on the recording indicator.",
       "epic": "hardening"
     },
     {
@@ -487,7 +487,7 @@
       "key": "gh-mirror",
       "epic": "infra",
       "title": "Mirror the repository read-only to GitHub",
-      "summary": "ADR 0051 wants a read-only GitHub mirror of `git.subcult.tv/subculture-collective/subarchy` for visibility, with GitHub Actions disabled. Done (GitHub #86); since 2026-11-10 the direction is reversed: GitHub is the source and Kvant fast-forwards main to Gitea (ADR 0051, progress).",
+      "summary": "ADR 0051 wants a read-only GitHub mirror of `git.subcult.tv/subculture-collective/subarchy` for visibility, with GitHub Actions disabled. Done (GitHub #86); since 2026-11-10 the direction is reversed: GitHub is the source and the development host fast-forwards main to Gitea (ADR 0051, progress).",
       "acceptance": [
         "A Gitea push mirror keeps a GitHub repository under the publisher's account current on every push to main.",
         "GitHub Actions is disabled on the mirror; its description points back to Gitea for issues and PRs.",
@@ -518,7 +518,7 @@
       "key": "key-backup",
       "epic": "infra",
       "title": "Keep a second copy of the signing key and write its rotation plan",
-      "summary": "ADR 0025: the owner holds Subarchy's signing key on `soyuz` and will copy it to a second place; a rotation plan is still needed.",
+      "summary": "ADR 0025: the owner holds Subarchy's signing key on the Mac workstation and will copy it to a second place; a rotation plan is still needed.",
       "acceptance": [
         "The signing key exists in a second, offline place the owner chose.",
         "A rotation and revocation procedure is written in the repository (no key material, only fingerprints and steps).",
@@ -605,11 +605,11 @@
       "key": "kvm-runner",
       "epic": "infra",
       "title": "Register a CI runner with KVM for ISO builds and VM tests",
-      "summary": "ADR 0051: package builds, the ISO and VM boot tests need a runner with KVM and enough disk. Kuznya's Gitea runner capacity is unchecked.",
+      "summary": "ADR 0051: package builds, the ISO and VM boot tests need a runner with KVM and enough disk. The Gitea runner's capacity is unchecked.",
       "acceptance": [
         "A Gitea Actions runner with `/dev/kvm`, privileged containers and at least 60 GB free serves the subarchy repository under a label such as `kvm`.",
         "A test job on that label runs `qemu-system-x86_64 -enable-kvm` successfully.",
-        "The runner's host, label and limits are recorded in the repository docs and in Machinum's service notes."
+        "The runner's host, label and limits are recorded in the repository docs and in the private operations notes."
       ],
       "verify": [
         "Test workflow run on the `kvm` label"
@@ -823,7 +823,7 @@
       "key": "linecast-pkg",
       "epic": "widgets",
       "title": "Package linecast from a pinned tag",
-      "summary": "The weather widget calls `linecast` (v1.15.2 on sputnik) for forecast, sun, moon and tides; it ships as its own package (shell and look design, Ownership).",
+      "summary": "The weather widget calls `linecast` (v1.15.2 on the Linux workstation) for forecast, sun, moon and tides; it ships as its own package (shell and look design, Ownership).",
       "acceptance": [
         "`packaging/linecast/` builds linecast from a pinned tag with its own licence recorded.",
         "The licence is checked and noted in the PKGBUILD."
@@ -1221,7 +1221,7 @@
       "risk": "high",
       "size": "L",
       "mode": "hitl",
-      "hitl_reason": "The lock is a security boundary; the owner reviews and tests it on sputnik.",
+      "hitl_reason": "The lock is a security boundary; the owner reviews and tests it on the Linux workstation.",
       "paths": [
         "shell/",
         "default/hypr/",
@@ -1287,7 +1287,7 @@
       "key": "dock-profiles",
       "epic": "rice",
       "title": "Save and apply monitor layouts on dock and undock",
-      "summary": "Rice port: event-driven dock and monitor profiles that replace sputnik's polling `sputnik-dock-workspaces` helper. Monitors are matched by description, not connector.",
+      "summary": "Rice port: event-driven dock and monitor profiles that replace the Linux workstation's polling `sputnik-dock-workspaces` helper. Monitors are matched by description, not connector.",
       "acceptance": [
         "A session service reacts to Hyprland monitor events (no polling) and applies the saved profile for the connected set.",
         "`subcult display profile save|list|apply` manage profiles; workspaces move to their profile's monitors.",
@@ -1670,7 +1670,7 @@
       "key": "hw-intel-general",
       "epic": "hardware",
       "title": "Port the Intel and general hardware fixes",
-      "summary": "ADR 0050: Intel (Wi-Fi 7 EHT, FRED, IPU7 camera, LPMD, SOF firmware, thermald, video acceleration) and general fixes (Bluetooth, network, NVIDIA, Vulkan, speaker tuning, wireless regulatory domain). sputnik needs several of these.",
+      "summary": "ADR 0050: Intel (Wi-Fi 7 EHT, FRED, IPU7 camera, LPMD, SOF firmware, thermald, video acceleration) and general fixes (Bluetooth, network, NVIDIA, Vulkan, speaker tuning, wireless regulatory domain). The Linux workstation needs several of these.",
       "acceptance": [
         "Each fix applies by detection at install and from `subcult hw apply`.",
         "Each is marked untested until run on the hardware, and links its Omarchy source.",
@@ -1753,7 +1753,7 @@
       "key": "displaylink",
       "epic": "hardware",
       "title": "Install DisplayLink drivers when a DisplayLink adapter is present",
-      "summary": "First-install notes: `evdi`/`displaylink` are installed by nothing yet, and sputnik's dock uses a DisplayLink adapter (USB `17e9:4301`).",
+      "summary": "First-install notes: `evdi`/`displaylink` are installed by nothing yet, and the Linux workstation's dock uses a DisplayLink adapter (USB `17e9:4301`).",
       "acceptance": [
         "Pinned rebuilds of `evdi-dkms` and `displaylink` are in `packaging/aur/`.",
         "`subcult hw packages` adds them and enables `displaylink.service` when a `17e9` device is present.",
@@ -1774,7 +1774,7 @@
     {
       "key": "sputnik-install",
       "epic": "hardware",
-      "title": "Install Subarchy on sputnik's second drive and record the hardware results",
+      "title": "Install Subarchy on the Linux workstation's second drive and record the hardware results",
       "summary": "ADR 0049 and the first-install notes: install on `nvme0n1` (SPCC 1 TB), keeping Omarchy on `nvme1n1`, and test what the VM cannot.",
       "acceptance": [
         "Subarchy boots from `nvme0n1`; Omarchy still boots from the firmware menu.",

@@ -11,34 +11,34 @@ applications/README.md	reference	Names Omarchy as inspiration, counterpart or te
 bin/subcult-capture-recording	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
 bin/subcult-capture-region	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
 bin/subcult-capture-screenshot	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
-bin/subcult-dell-power	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+bin/subcult-dell-power	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on the development host
 bin/subcult-setup-bluetooth-privacy	behaviour	Follows omarchy-apply-bluetooth-privacy's behaviour (Omarchy 4.6.1), read on 2026-12-19; written separately, no code copied
 branding/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
-cmd/subarchy-setup/progress.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+cmd/subarchy-setup/progress.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on the development host
 cmd/subarchy-setup/screens.go	attributed	Names Omarchy, MIT and the copyright holder in the file; the code is Subarchy's
-cmd/subarchy-setup/timezone.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+cmd/subarchy-setup/timezone.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on the development host
 cmd/subcult-display/main.go	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
 cmd/subcult-thermal/main.go	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
-cmd/subcult-update/main.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+cmd/subcult-update/main.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on the development host
 config/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
 default/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
 default/hypr/bindings.lua	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
-default/hypr/envs.lua	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+default/hypr/envs.lua	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on the development host
 default/hypr/helpers.lua	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
 default/hypr/looknfeel.lua	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
 default/shell/aliases.sh	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
 default/shell/functions.sh	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
 default/shell/starship.toml	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
 install/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
-install/subarchy-install	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
-internal/apps/webapp_test.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+install/subarchy-install	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on the development host
+internal/apps/webapp_test.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on the development host
 internal/display/display.go	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
-internal/display/scale.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+internal/display/scale.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on the development host
 internal/ht3/ht3.go	own-plugin	Follows the protocol of the owner's own omarchy-plugin-ht3
-internal/hw/fixes.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
-internal/hw/fixes_test.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
-internal/hw/match.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
-internal/hw/match_test.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on Kvant
+internal/hw/fixes.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on the development host
+internal/hw/fixes_test.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on the development host
+internal/hw/match.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on the development host
+internal/hw/match_test.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on the development host
 internal/setup/setup.go	attributed	Names Omarchy, MIT and the copyright holder in the file; the code is Subarchy's
 internal/thermal/thermal.go	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
 lock/MotionModel.js	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt

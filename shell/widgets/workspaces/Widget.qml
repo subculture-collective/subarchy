@@ -6,7 +6,7 @@ import "Model.js" as Model
 import "../../Commons/Glyphs.js" as Glyphs
 import "../../Commons/HyprDispatch.js" as Dispatch
 
-// Workspaces 1–0 for this output, as on sputnik's bar: the shown one as a
+// Workspaces 1–0 for this output, as on the Linux workstation's bar: the shown one as a
 // filled square, occupied ones in text colour, empty ones muted. Named
 // workspaces (Workspaces) show their compact token instead of the number,
 // the shown one in the accent colour; the full name is the tooltip. Click

@@ -16,7 +16,7 @@ Item {
 
   QtObject {
     id: sddm
-    property string hostName: "sputnik-test"
+    property string hostName: "laptop-test"
     property int calls: 0
     property string lastUser: ""
     property string lastPassword: ""

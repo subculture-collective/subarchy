@@ -35,7 +35,7 @@ install rather than on every update.
 
 ## Consequences
 
-`sputnik` enables `cups.service` directly; Subarchy switches it to socket
+The Linux workstation enables `cups.service` directly; Subarchy switches it to socket
 activation.
 
 ## Progress

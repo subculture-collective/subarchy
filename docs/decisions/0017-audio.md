@@ -34,7 +34,7 @@ Decision map item S4. Accepted 2026-11-06.
 - Any process the user runs can request realtime priority within the group's
   limits. A runaway realtime process can make the desktop unresponsive; the
   limits in `realtime-privileges` bound this.
-- `sputnik` already has `realtime-privileges` and the owner in the `realtime`
+- The Linux workstation already has `realtime-privileges` and the owner in the `realtime`
   group.
 
 Related: [[decision-map|Decision map]] · [[0015-init-system|ADR 0015]]

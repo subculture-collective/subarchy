@@ -8,7 +8,7 @@
 #   subarchy-VERSION-net-x86_64.iso    (net)
 # checks each copy's SHA-256 against the build's FULL.iso.sha256 / NET.iso.sha256
 # so the bytes are the qualified ones, writes SHA256SUMS beside them and prints
-# the gpg command the owner runs on soyuz. It signs nothing, reads no private
+# the gpg command the owner runs on the Mac workstation. It signs nothing, reads no private
 # key and uses no network. It refuses to overwrite any release file. Procedure:
 # docs/release-procedure.md.
 set -euo pipefail
@@ -93,7 +93,7 @@ Release files in $out:
   $net_name
   SHA256SUMS
 
-Run on soyuz, in a copy of that directory, after #263 (the signing key's second copy):
+Run on the Mac workstation, in a copy of that directory, after #263 (the signing key's second copy):
 
   gpg --armor --detach-sign --local-user $fingerprint --output SHA256SUMS.asc SHA256SUMS
   gpg --verify SHA256SUMS.asc SHA256SUMS

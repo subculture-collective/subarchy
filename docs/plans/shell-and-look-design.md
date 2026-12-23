@@ -10,18 +10,18 @@ aliases: [Shell design, Look and feel design]
 
 # Shell and look: design
 
-Goal: a fresh Subarchy install looks and behaves like `sputnik` does on
+Goal: a fresh Subarchy install looks and behaves like the Linux workstation does on
 2026-11-07, bar included, while staying light on battery. Agreed with the
 owner in conversation on 2026-11-07; this note records it for review before
 the implementation plan.
 
 ## What the owner decided
 
-- Start from `sputnik`'s current look: the `subcult-minimal` theme on
+- Start from the Linux workstation's current look: the `subcult-minimal` theme on
   Omarchy 4.5's shell with Patrick's `patrickfanella.monitor-bar`.
 - Build the bar now, in Subarchy's own Quickshell shell, not a fork of
   Omarchy's ([[0034-shell-toolkit|ADR 0034]], [[0035-plugin-api|ADR 0035]]).
-- Rebuild only plugins that are active on `sputnik` today, minus Bitwarden, plus
+- Rebuild only plugins that are active on the Linux workstation today, minus Bitwarden, plus
   a few inactive ones that make good defaults. xray, Bitwarden and weather
   radar are left out. HT3 and n8n are kept.
 - A choice of fonts, as Omarchy offers, from the owner's own list, with any
@@ -46,8 +46,8 @@ palette once Theme Tender's GTK template exists.
 
 | Stage | Delivers | Done when |
 |---|---|---|
-| 1 | Look layer; shell with every default bar widget showing live data; notification daemon, OSD, polkit dialog | VM screendump matches `sputnik`'s bar layout and colours; all checks below pass |
-| 2 | A click-out panel for each widget that has one on `sputnik` (audio, network, Bluetooth, calendar, weather, Soma, notifications, power, HT3, n8n) | Each panel opens, shows live data and closes in the VM |
+| 1 | Look layer; shell with every default bar widget showing live data; notification daemon, OSD, polkit dialog | VM screendump matches the Linux workstation's bar layout and colours; all checks below pass |
+| 2 | A click-out panel for each widget that has one on the Linux workstation (audio, network, Bluetooth, calendar, weather, Soma, notifications, power, HT3, n8n) | Each panel opens, shows live data and closes in the VM |
 | 3 | Plugins shipped off by default | Each can be enabled from config and loads without errors |
 
 Each stage is one or more PRs; each PR is done when CI is green and it merges.
@@ -215,7 +215,7 @@ comes with the launcher ([[0057-launcher|ADR 0057]]).
 ## Widgets and plugins
 
 Every widget below is written fresh for Subarchy. "Reference" names the
-`sputnik` plugin whose features it reproduces; its code is not copied.
+the Linux workstation plugin whose features it reproduces; its code is not copied.
 
 ### On by default
 
@@ -257,7 +257,7 @@ auto-wallpaper (`dizziee.auto-wallpaper`), agents usage (`omarchy.agents`).
 | Switchyard | Homelab runtime; belongs in the owner's profile |
 | lock-explorer | Replaced by the standalone lock program ([[0036-shell-components\|ADR 0036]]) |
 | `shell.settings` | A settings panel is its own later piece |
-| Installed but inactive plugins not listed above | Not active on `sputnik`, or poll in the background |
+| Installed but inactive plugins not listed above | Not active on the Linux workstation, or poll in the background |
 
 ### Ownership
 
@@ -269,14 +269,14 @@ auto-wallpaper (`dizziee.auto-wallpaper`), agents usage (`omarchy.agents`).
 - Data formats and protocols the references document (the HT3 protocol in
   `PROTOCOL.md`, n8n's REST API, SomaFM's API) are used as specifications.
 - One outside program stays outside: the weather widget calls
-  [`linecast`](https://github.com/ashuttl/linecast) (v1.15.2 on `sputnik`)
+  [`linecast`](https://github.com/ashuttl/linecast) (v1.15.2 on the Linux workstation)
   for forecast, sun, moon and tides. It ships as its own package with its own
   licence, built from a pinned tag in `packaging/` and installed with the
   desktop packages (`install/packages/desktop.txt`); its licence is checked
   before packaging.
 - Names are Subarchy's: widget ids `subcult.<name>`, commands
   `subcult-<group>-<action>`, config under `~/.config/subcult/`.
-- Behaviour that polled on `sputnik` is redesigned: Soma's 1 s wait-for-service
+- Behaviour that polled on the Linux workstation is redesigned: Soma's 1 s wait-for-service
   timer becomes an event, Linecast's 30 s and 60 s view timers run only while
   its panel is open, n8n's 30 s poll becomes 60 s on AC and 5 min on battery.
 - Only weather, calendar sync, Soma and n8n use the network, and each starts
@@ -305,14 +305,14 @@ auto-wallpaper (`dizziee.auto-wallpaper`), agents usage (`omarchy.agents`).
   `subcult-shell.service` active; no QML warnings in the journal; a QMP
   screendump of the bar contains `#100B19`, `#F0ECE4` and `#8F4BC8`;
   `hyprctl layers` shows one bar per monitor. The screendump is kept for a
-  side-by-side look with `sputnik`.
+  side-by-side look with the Linux workstation.
 - **Battery**: a test-only UPower mock (`python-dbusmock` `upower` template)
   flips AC and battery; the test reads the intervals the shell reports over
   IPC.
 - **Idle budget**: the shell's context switches over 60 idle seconds in the
   VM. The first build sets the budget; CI fails a change that exceeds it by
   more than 20 %.
-- **Owner on `sputnik`** after stage 1: scale 1.6, the real tray apps, real
+- **Owner on the Linux workstation** after stage 1: scale 1.6, the real tray apps, real
   battery.
 
 ## Doc changes that come with stage 1

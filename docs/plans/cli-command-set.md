@@ -32,7 +32,7 @@ The Go side exists: `app`, `update`, `calendar`, `hw`, `thermal`, `agent`,
 `font`, `cursor`, `display`, `clipboard`, and `subarchy-setup`; the Bash side
 has `gpu`, `power auto`, `secureboot` and `disk tpm`. This note proposes the
 rest of the Bash set, read off Omarchy 4.5.0's 425 visible commands on
-`sputnik` (2026-11-08). The owner asked for the proposal and cuts it down:
+the Linux workstation (2026-11-08). The owner asked for the proposal and cuts it down:
 strike a row to drop it, and the issue that implements each group follows.
 
 Rules used: a command is proposed only when the shell, Theme Tender or an

@@ -128,9 +128,9 @@ models remain, because it owns them.
 | Qwen3.5 4B as the default model? | Yes |
 | Refuse without AVX2 and below 16 GB RAM? | Yes |
 | Vulkan only, with CUDA and ROCm manual? | Yes |
-| Test on `sputnik`? | Yes; done on 2026-12-19 except for battery drain |
+| Test on the Linux workstation? | Yes; done on 2026-12-19 except for battery drain |
 
-On `sputnik`, the 4 GB RTX 3050 Ti cut the wait for a first answer from over
+On the Linux workstation, the 4 GB RTX 3050 Ti cut the wait for a first answer from over
 a minute to about 4 s, with only part of the model on the card. Vulkan is
 therefore worth its size below the 6 GB in the table.
 

@@ -25,7 +25,7 @@ launcher process or backend daemon.
 - **Root search**: typing searches everything at once (apps, favorites,
   commands, quicklinks, snippets), shows an inline calculator answer, and
   falls back to web search when nothing matches.
-- **Prefixes** jump to one source, kept from the owner's KVANT walker setup:
+- **Prefixes** jump to one source, kept from the owner's earlier walker setup:
 
 | Prefix | Source |
 |---|---|
@@ -40,7 +40,7 @@ launcher process or backend daemon.
 - **Ranking**: pinned favorites first in their fixed order, then results by
   frecency (how often and how recently each was used). Usage history stays in
   a local file and can be cleared.
-- **Home screen** (empty query): the favorites grid, like the KVANT
+- **Home screen** (empty query): the favorites grid, like the earlier setup
   "Favorite Apps" menu.
 
 ### Features
@@ -55,7 +55,7 @@ launcher process or backend daemon.
 | Ask AI | Sends a typed question to the default agent CLI ([[0047-ai-agents\|ADR 0047]]) and shows the answer |
 | Calculator | Inline answer in root search; units and conversions through libqalculate |
 | Clipboard, emoji, files | As in [[0056-quality-of-life\|ADR 0056]] |
-| Preview pane | Shows the selected file, clipboard entry or snippet, as the KVANT layout did |
+| Preview pane | Shows the selected file, clipboard entry or snippet, as the earlier layout did |
 
 ### Configuration
 
@@ -80,10 +80,10 @@ was proposed by the agent and confirmed by the owner on 2026-11-07.
 
 ## Sources
 
-- The owner's KVANT walker setup:
-  `~/Documents/Archives/KVANT/walker-config.toml`, `walker-layout.xml`,
+- The owner's earlier walker setup:
+  `walker-config.toml`, `walker-layout.xml`,
   `walker-preview.xml`, `walker.css`, and the elephant favorites menu backed up
-  at `~/.local/state/omarchy/theme-sync/_home_onnwee_.config_elephant_menus_kvantfavorites.toml.bak`.
+  under `~/.local/state/omarchy/theme-sync/`.
 - Omarchy 4.5's `omarchy.menu` shell plugin (`Menu.qml`, `MenuModel.js`):
   command-backed providers and the hierarchical system menu.
 - walker and elephant (AUR, 2.17.2 and 2.22.1 on 2026-11-07) as a feature

@@ -12,7 +12,7 @@ aliases: [Shell core plan]
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A fresh Subarchy install shows `sputnik`'s look: the flat
+**Goal:** A fresh Subarchy install shows the Linux workstation's look: the flat
 `subcult-minimal` compositor, the font roles, and a Quickshell bar with every
 widget that works from local events, plus notifications, OSD, polkit and
 Alt-Tab.
@@ -37,7 +37,7 @@ fontconfig, Python 3 for the VM test.
   `crust` `#06040A`, `surface0` `#1F1830`, `text` `#F0ECE4`, `subtext1`
   `#DDD6E8`, `subtext0` `#9A92A8`, `overlay0` `#5E5570`, `green` `#00FF88`,
   `mauve` `#8F4BC8`, `lavender` `#A78BFA`, `selection_bg` `#3B2470`; ANSI 0–15
-  from `~/.config/omarchy/themes/subcult-minimal/colors.toml` on `sputnik`.
+  from `~/.config/omarchy/themes/subcult-minimal/colors.toml` on the Linux workstation.
 - Compositor: gaps 0, border 1 px, rounding 0, opacity 1, no blur, shadow,
   dimming or animations; active border `mauve`, inactive `surface0`.
 - Cursor: Subarchy's own `subcult-cursor`, fill role `lavender` by default,
@@ -134,7 +134,7 @@ fontconfig, Python 3 for the VM test.
   `hide_window_decorations yes`, `cursor_shape block`,
   `include subcult-ink.conf`. Because kitty asks fontconfig for `monospace`,
   font changes need no kitty edit. Colours come from
-  `~/.local/share/subcult-ink/kitty.conf` on `sputnik` (owner's theme).
+  `~/.local/share/subcult-ink/kitty.conf` on the Linux workstation (owner's theme).
 - Install targets: override →
   `/usr/share/glib-2.0/schemas/90-subarchy.gschema.override`; `settings.ini`
   → `/etc/xdg/gtk-3.0/settings.ini` and `/etc/xdg/gtk-4.0/settings.ini`;
@@ -204,7 +204,7 @@ fontconfig, Python 3 for the VM test.
 - [x] **Step 3:** Draw the shapes, write `shapes.tsv` and the script.
 - [x] **Step 4:** `tools/test/cursor-test.sh && make package && make
   shellcheck` → PASS. Look at the 48 px PNGs and compare them with the
-  arrow on `sputnik` before committing.
+  arrow on the Linux workstation before committing.
 - [x] **Step 5: Commit** `feat: Subarchy cursor coloured from the palette`.
 
 ### Task 3: Font roles and preinstalled fonts
@@ -277,7 +277,7 @@ Open the Phase A PR. Done when CI is green and it merges.
   monospace choices; 5 interface and serif choices; no duplicate families;
   Symbols and Liberation are support packages, not catalogue entries);
   `TestNerdFamiliesCount` (72); `TestParseFcQuery` on a captured line from
-  `sputnik`'s JetBrainsMono file and on a malformed line (error);
+  the Linux workstation's JetBrainsMono file and on a malformed line (error);
   `TestCheck` table: full Nerd, fallback, spacing 0 → interface only, no box
   drawing → breaks TUIs; `TestUserConfRoundTrip`; `TestParseUserConfBadXML`.
 - [x] **Step 2:** `go test ./internal/font/` → FAIL (package missing).
@@ -398,7 +398,7 @@ Open the Phase B PR; done when CI is green and it merges.
   "subcult.display","subcult.bluetooth","subcult.network",
   "subcult.notifications","subcult.battery"], "minimal":
   ["subcult.workspaces","subcult.display"] }, "widgets": {} }`. Plans 2 and
-  3 insert their ids where `sputnik`'s bar has them.
+  3 insert their ids where the Linux workstation's bar has them.
 
 - [x] **Step 1:** Implement the four singletons and `bar.json` (their
   logic is already tested through the Task 6 models).
@@ -506,7 +506,7 @@ the headless harness.
   `[{id, monitor, windows, active}]` from `Hyprland.workspaces`.
 - `keyboard-layout`: last `activelayout` event from `Hyprland.rawEvent`,
   shown as a two-letter code. `display`: a monitor glyph; Minimal bars show
-  it as on `sputnik`. `menu`: the SUBCULT mark, no action until the launcher.
+  it as on the Linux workstation. `menu`: the SUBCULT mark, no action until the launcher.
 - Tests: `test_slotsMarksActiveAndOccupied`, `test_slotsOtherMonitor`
   (another output's workspace is not active here), `test_layoutCode`
   (`"English (US)"` → `"US"`).
@@ -544,7 +544,7 @@ the headless harness.
 **Interfaces:**
 - `clock` and `world-clock` share one `SystemClock { precision:
   SystemClock.Minutes }` in `Commons/Clock.qml` (singleton). `clock` format
-  `ddd d MMM h:mm AP` as on `sputnik`; `world-clock` reads
+  `ddd d MMM h:mm AP` as on the Linux workstation; `world-clock` reads
   `settings.zones` (list of IANA names, default empty → hidden) and formats
   with `world-clock/Model.js format(date, zone)`.
 - `updates`: `FileView` on `~/.local/state/subcult/update-count` with
@@ -670,7 +670,7 @@ accepted`, tasks ticked).
   landed`.
 
 Open the Phase E PR; done when CI is green and it merges. Then the owner
-checks the result on `sputnik` (scale 1.6, real tray apps, real battery).
+checks the result on the Linux workstation (scale 1.6, real tray apps, real battery).
 
 ## Outcome (2026-11-07)
 
@@ -712,6 +712,6 @@ boot, Secure Boot and TPM unlock).
 
 Not verified by the tests: the Alt release key binding with a real
 keyboard, the polkit retry flow, HiDPI at scale 1.6 and real tray apps; the
-owner checks those on `sputnik`.
+owner checks those on the Linux workstation.
 
 Related: [[shell-and-look-design|Shell and look design]] · [[0068-shell-plugin-api-v0|ADR 0068]] · [[roadmap|Roadmap]]

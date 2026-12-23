@@ -11,7 +11,7 @@ aliases: [ADR 0069, Update authentication]
 
 # ADR 0069: Authenticate system updates
 
-Accepted 2026-11-09 from the owner's Sputnik update feedback. Supersedes
+Accepted 2026-11-09 from the owner's Linux workstation update feedback. Supersedes
 only the password-free update exception in [[0062-privilege-policy|ADR 0062]].
 
 ## Decision

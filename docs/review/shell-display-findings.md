@@ -13,7 +13,7 @@ tags: [review, testing, shell, display]
 Issue [#98](https://github.com/subculture-collective/subarchy/issues/98)
 remains open under roadmap #230. Its November 15 wake-up regression, the
 older rendered-frame question and physical monitor identity are separate
-acceptance items. This review started from main `16475c8` on Kvant on
+acceptance items. This review started from main `16475c8` on the development host on
 2026-11-16; no VM, ISO build or owner device was used for this review.
 
 ## Acceptance matrix
@@ -62,7 +62,7 @@ command below was also checked with a small native offscreen application;
 it produced a nonempty Qt trace and exited successfully. This validates
 the collection mechanism, not frame attribution in Subarchy.
 
-A separate native idle control on Kvant on 2026-11-16 retained the full
+A separate native idle control on the development host on 2026-11-16 retained the full
 default widget layout, removed the functional harness's injected probe
 widget from that layout, and sent no UI interactions. After 90 seconds of
 warm-up, one complete 60-second interval on `HEADLESS-1` recorded **one

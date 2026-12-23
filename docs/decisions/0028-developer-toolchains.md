@@ -36,7 +36,7 @@ has `mise` (2026.10.17 on 2026-11-06), which avoids a rebuild.
 
 - OS scripts must not depend on mise-managed runtimes; they use system
   `python`, `bash` and so on.
-- `sputnik` already runs 63 tools through mise.
+- The Linux workstation already runs 63 tools through mise.
 
 Related: [[decision-map|Decision map]] · [[0027-third-party-software|ADR 0027]]
 

@@ -10,7 +10,7 @@ tags: [review, hardware, omarchy]
 
 # Omarchy 4.6.1 hardware assessment
 
-On 2026-12-18 on buran, I compared the [4.5.0 hardware tree](https://github.com/omacom/omarchy/tree/v4.5.0/install/hardware)
+On 2026-12-18 on the CI runner, I compared the [4.5.0 hardware tree](https://github.com/omacom/omarchy/tree/v4.5.0/install/hardware)
 with [4.6.1](https://github.com/omacom/omarchy/tree/v4.6.1/install/hardware)
 and Subarchy at `a96ba65`. Start with unnecessary driver restrictions and
 service activation. There is no evidence here for replacing Zen or LTS.
@@ -40,7 +40,7 @@ alone does not establish support for the three extra models in H6.
 
 For every change run `go test ./internal/hw`, `make hw-fix-table`,
 `python3 tools/test/hw-fix-table-test.py` and installer tests. The existing
-Go hardware suite and release table check passed on buran. No physical
+Go hardware suite and release table check passed on the CI runner. No physical
 devices, firmware contents or VM boots were tested in this review.
 Keep the untested labels required by [[0050-hardware-support]] until the
 relevant hardware checks pass.

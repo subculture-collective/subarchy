@@ -43,7 +43,7 @@ on top of [[shell-and-look-design|Shell and look design]] and
 | F5 | Notification popups ignore the app's timeout, do not pause on hover, miss replaced notifications (`replaces_id`), and store bodies of any length with markup tags in them | dux `NotificationService.qml`, Omarchy `plugins/notifications/Service.qml`, `Security.js` |
 | F6 | The polkit field is disabled while PAM checks, which drops its focus; Escape only works with the field focused; the failure signal is unused; no warning when another agent holds the session; the identity is not chosen when several admins exist | Omarchy `PolkitAgent.qml`, dux `PolkitService.qml` |
 | F7 | OSD, popups, polkit and Alt-Tab follow the focused output live, so moving the pointer recreates them; the OSD takes clicks | Omarchy `Ui/OverlayWindow.qml`, `plugins/osd/Osd.qml` |
-| F8 | The Full bar is chosen by connector name only, though connectors move between monitors on `sputnik`; Hyprland's `FALLBACK` output gets a bar | dux `Common/ShellLayout.qml`, `LayoutResolver.js` |
+| F8 | The Full bar is chosen by connector name only, though connectors move between monitors on the Linux workstation; Hyprland's `FALLBACK` output gets a bar | dux `Common/ShellLayout.qml`, `LayoutResolver.js` |
 | F9 | The wallpaper decodes at logical size, blurry at scale 1.6 | Omarchy `plugins/background/Background.qml` |
 | F10 | The recording indicator tracks every PipeWire stream node | Omarchy and Quickshell `PwNodeType` flags |
 | F11 | The keyboard layout trusts the `main` flag, which power and lid buttons can hold, and ignores config reloads | Omarchy `KeyboardLayoutModel.js` |
@@ -77,7 +77,7 @@ daemon (not needed; see the owner thread of 2026-11-07).
 3. **A notification replaced while shown** (e.g. a download's progress):
    popup text and history follow, the timer restarts. Tested in Task 5.
 4. **A wrong polkit password:** typing again works without clicking.
-   Partly testable (model); the owner checks on `sputnik`.
+   Partly testable (model); the owner checks on the Linux workstation.
 5. **A monitor moved to another connector:** the Full bar follows the
    monitor. Tested in Task 7 by matching description.
 

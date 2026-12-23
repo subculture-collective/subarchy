@@ -2,7 +2,7 @@
 title: "SUBCULT Omarchy Rice"
 type: inventory
 status: active
-host: sputnik
+host: linux-workstation
 observed: 2026-11-06
 created: 2026-11-06
 updated: 2026-11-06
@@ -20,10 +20,10 @@ overlay on top of a stock Omarchy install, not a fork.
 | Repository | `git.subcult.tv/PatrickFanella/subcult-omarchy-rice` (canonical), GitHub mirror `PatrickFanella/subcult-omarchy-rice` |
 | Local checkout | `~/Work/Forks/subcult-omarchy-rice`, 127 commits |
 | Version | 2.0.0. The 1.x line was published as Evangelion Omarchy Rice. |
-| Supported Omarchy | `>=4.0.0, <5.0.0`, verified on 4.0.1-1. `sputnik` runs 4.5.0-3, which the rice has not recorded as verified. |
+| Supported Omarchy | `>=4.0.0, <5.0.0`, verified on 4.0.1-1. The Linux workstation runs 4.5.0-3, which the rice has not recorded as verified. |
 | Supported Hyprland | `>=0.56.0, <0.57.0` |
 | Licence | MIT for software. The SUBCULT marks and fonts have separate terms in `ASSETS_LICENSE.md`. |
-| Installed on `sputnik` | Plugins, commands, hooks and services dated 2026-10-05; the theme `subcult-minimal` is current; the SUBCULT bar layout is not active since 2026-11-02. |
+| Installed on the Linux workstation | Plugins, commands, hooks and services dated 2026-10-05; the theme `subcult-minimal` is current; the SUBCULT bar layout is not active since 2026-11-02. |
 
 ## What it contains
 

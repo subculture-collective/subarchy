@@ -11,7 +11,7 @@ TestCase {
 
   function test_serverUrl() {
     compare(Model.serverUrl({ server: "https://n8n.example.net/" }), "https://n8n.example.net")
-    compare(Model.serverUrl({ server: " http://10.0.0.200:5678 " }), "http://10.0.0.200:5678")
+    compare(Model.serverUrl({ server: " http://192.0.2.200:5678 " }), "http://192.0.2.200:5678")
     compare(Model.serverUrl({ server: "https://n8n.example.net/base/" }), "https://n8n.example.net/base")
     compare(Model.serverUrl({ server: "n8n.example.net" }), "", "a scheme is required")
     compare(Model.serverUrl({ server: "https://n8n.example.net/?x=$(id)" }), "", "nothing beyond a path")

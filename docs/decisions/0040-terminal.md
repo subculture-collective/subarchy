@@ -20,8 +20,8 @@ Decision map item A1. Accepted 2026-11-06.
   and keeps a theme template. Revised 2026-11-06 under
   [[0054-lightweight-battery-first|ADR 0054]]; it was first preinstalled.
 - `xdg-terminal-exec` lists kitty first, then WezTerm if the user installs
-  it. On 2026-11-06 WezTerm was not installed on `sputnik`; only a leftover
-  launcher remained ([[sputnik-apps|Apps on sputnik]]).
+  it. On 2026-11-06 WezTerm was not installed on the Linux workstation; only a leftover
+  launcher remained ([[workstation-apps|Apps on the Linux workstation]]).
 
 ## Options considered
 

@@ -64,11 +64,11 @@ hardware-specific apps install on detection.
 |---|---|---|---|---|---|---|
 | Claude Code (TUI) | agent | yes | yes | aur | `claude-code` | Preinstalled as a system package so every user has it; per-user mise installs still work ([[0047-ai-agents\|ADR 0047]]) |
 | Codex (TUI) | agent | yes |  | repo | `openai-codex` | Preinstalled from Arch's `extra`; per-user mise installs still work |
-| OpenCode (TUI) | agent | yes |  | repo | `opencode` | Preinstalled from Arch's `extra` (2.1.2 on 2026-11-07; `sputnik` runs 2.2.5 through mise) |
-| T3 Code Nightly | agent-gui |  | yes | aur | `t3code-nightly-bin` | AUR (0.1.8 nightly on 2026-11-07); stable is `t3code-bin`. Replaces the hand-installed AppImage on `sputnik` |
+| OpenCode (TUI) | agent | yes |  | repo | `opencode` | Preinstalled from Arch's `extra` (2.1.2 on 2026-11-07; the Linux workstation runs 2.2.5 through mise) |
+| T3 Code Nightly | agent-gui |  | yes | aur | `t3code-nightly-bin` | AUR (0.1.8 nightly on 2026-11-07); stable is `t3code-bin`. Replaces the hand-installed AppImage on the Linux workstation |
 | Ollama | model-server |  | yes | repo | `ollama` | Runs a language model on this machine; installed with `subcult model install` ([[0072-inference-runtime\|ADR 0072]]) |
 | llama.cpp | model-server |  |  | repo | `llama-cpp` | The other choice of model server: a sandboxed user service |
-| VS Code | editor |  |  | aur | `visual-studio-code-bin` | Microsoft build, as on `sputnik`; Code-OSS is `code` in `extra` |
+| VS Code | editor |  |  | aur | `visual-studio-code-bin` | Microsoft build, as on the Linux workstation; Code-OSS is `code` in `extra` |
 | Neovim | editor | yes | yes | repo | `neovim` | With Subarchy's LazyVim config package ([[0045-editor\|ADR 0045]]) |
 
 ### Proton (owner, 2026-11-07: preinstall everything from Proton)
@@ -97,7 +97,7 @@ hardware-specific apps install on detection.
 | Ark | archive | yes | yes | repo | `ark` | KDE; pairs with Dolphin |
 | Popsicle | usb-flasher |  |  | aur | `popsicle` |  |
 | Solaar | device-manager |  |  | repo | `solaar` | Installed when a Logitech receiver or device is detected ([[0050-hardware-support\|ADR 0050]]) |
-| OpenPods (LibrePods) | device-manager |  |  | aur | `librepods` | AirPods; installed when AirPods are paired. The `sputnik` launcher is named OpenPods and runs `librepods` |
+| OpenPods (LibrePods) | device-manager |  |  | aur | `librepods` | AirPods; installed when AirPods are paired. The workstation launcher is named OpenPods and runs `librepods` |
 | Print Settings | printer-setup | yes |  | repo | `system-config-printer` | CUPS is on every install ([[0022-printing\|ADR 0022]]) |
 | Voxtype configuration | dictation | yes | yes | aur | `voxtype-bin` | Dictation, preinstalled for push-to-talk ([[0056-quality-of-life\|ADR 0056]]); `voxtype` (source build) also exists |
 
@@ -175,7 +175,7 @@ Installed automatically with Chromium ([[0042-browser|ADR 0042]]).
 | Extension | Web Store ID | Notes |
 |---|---|---|
 | Claude | `fcoeoabgfenejglbffodgkkbkcdhcgfn` | Anthropic; paid Claude plan |
-| ChatGPT (Codex browser control) | `hehggadaopoacecdllhhajmbjkdcmajg` | OpenAI; browser control needs the ChatGPT/Codex desktop app. On `sputnik` that is `openai-codex-desktop`, which only `[omarchy]` carries; the AUR has `chatgpt-desktop`. Not on the app list yet |
+| ChatGPT (Codex browser control) | `hehggadaopoacecdllhhajmbjkdcmajg` | OpenAI; browser control needs the ChatGPT/Codex desktop app. On the Linux workstation that is `openai-codex-desktop`, which only `[omarchy]` carries; the AUR has `chatgpt-desktop`. Not on the app list yet |
 
 ### Rebuilt AUR apps on new installs (2026-11-13)
 
@@ -233,11 +233,11 @@ its own Chromium app window with a launcher entry.
 All core roles have an app as of 2026-11-07. Gaps and better picks get added
 here as they come up.
 
-Apps on `sputnik` that this list leaves out (from
-[[sputnik-apps|Apps on sputnik]]): 1Password, Typora, Xournal++, Ardour,
+Apps on the Linux workstation that this list leaves out (from
+[[workstation-apps|Apps on the Linux workstation]]): 1Password, Typora, Xournal++, Ardour,
 Guitarix, qpwgraph, Feishin, Streamlink Twitch GUI, Chatterino,
 Vivaldi, Zen, Helix, Podman Desktop, Unity Hub, GeForce NOW, Moonlight,
 ProtonUp-Qt, JDownloader, TigerVNC, scrcpy, Raspberry Pi Imager, Filelight,
 File Roller, Tailscale tray, BlueFerry, LibreOffice, Thunderbird.
 
-Related: [[0044-default-apps|ADR 0044]] · [[sputnik-apps|Apps on sputnik]] · [[0054-lightweight-battery-first|ADR 0054]]
+Related: [[0044-default-apps|ADR 0044]] · [[workstation-apps|Apps on the Linux workstation]] · [[0054-lightweight-battery-first|ADR 0054]]

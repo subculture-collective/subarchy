@@ -109,7 +109,7 @@ func (m Machine) Hybrid() bool {
 	return integrated && nvidia
 }
 
-// DisplayLink reports a DisplayLink USB graphics adapter (sputnik's dock).
+// DisplayLink reports a DisplayLink USB graphics adapter (the Linux workstation's dock).
 func (m Machine) DisplayLink() bool {
 	for _, d := range m.Devices {
 		if d.Bus == "usb" && d.Vendor == vendorDisplayLink {

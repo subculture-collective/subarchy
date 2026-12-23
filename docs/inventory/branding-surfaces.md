@@ -2,7 +2,7 @@
 title: "Branding surfaces"
 type: inventory
 status: active
-host: sputnik
+host: linux-workstation
 observed: 2026-11-06
 created: 2026-11-06
 updated: 2026-11-06
@@ -26,8 +26,8 @@ permanently.
 | Boot splash | `default/plymouth/` (`omarchy.plymouth`, `omarchy.script`, `logo.png`, `logos/oma.png`), installed to `/usr/share/plymouth/themes/omarchy/` by `omarchy-settings` | Package, partly user | `omarchy plymouth set` changes colours and logo per user; `/etc/plymouth/plymouthd.conf` is reset on each `omarchy-settings` upgrade. |
 | Login screen | `default/sddm/omarchy/` (`Main.qml`, `theme.conf`, `metadata.desktop`) | Package | `omarchy plymouth reset` also resets SDDM. |
 | Logos and icon | `/usr/share/omarchy/logo.svg`, `logo.txt` (ASCII wordmark), `icon.png`, `icon.txt` | Package | Read by `omarchy-show-logo`, the branding and Plymouth commands, owner provisioning and the web-app installer. |
-| About screen and fastfetch | `/etc/fastfetch/config.jsonc` reads `~/.config/omarchy/branding/about.txt` and prints `Omarchy <version>` | User for the art, package for the version line | `omarchy branding about` edits the art. `sputnik` already has a custom `about.txt`. |
-| Screensaver | `~/.config/omarchy/branding/screensaver.txt` | User | `omarchy branding screensaver`. Customised on `sputnik`. |
+| About screen and fastfetch | `/etc/fastfetch/config.jsonc` reads `~/.config/omarchy/branding/about.txt` and prints `Omarchy <version>` | User for the art, package for the version line | `omarchy branding about` edits the art. The Linux workstation already has a custom `about.txt`. |
+| Screensaver | `~/.config/omarchy/branding/screensaver.txt` | User | `omarchy branding screensaver`. Customised on the Linux workstation. |
 | Theme intro videos | `omarchy-themes-intros` package | Package | Only for stock themes. |
 | Command namespace | 556 `omarchy-*` binaries and the `omarchy` dispatcher | Package | Renaming is the largest single branding cost; see ADR 0001. |
 | Config paths | `~/.config/omarchy/`, `~/.local/state/omarchy/`, `$OMARCHY_PATH` | Package | Every plugin and hook depends on these paths. |

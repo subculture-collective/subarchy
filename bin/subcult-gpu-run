@@ -3,7 +3,7 @@
 # subcult:args=<command> [args...]
 # subcult:examples=subcult gpu run steam | subcult gpu run mpv --hwdec=nvdec video.mp4
 #
-# ADR 0006, from the owner's ~/.local/bin/gpu-run on sputnik. In Intel mode
+# ADR 0006, from the owner's ~/.local/bin/gpu-run on the Linux workstation. In Intel mode
 # the session pins EGL and Vulkan to the integrated GPU, so those pins are
 # dropped for this app.
 set -euo pipefail

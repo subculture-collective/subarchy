@@ -68,7 +68,7 @@ Opening the lid, or removing the last external display, restores that
 snapshot. A close event never disables the only usable display; logind
 continues to handle ordinary undocked suspend. Neither the lid cache nor
 scaling changes rewrite the user's Hyprland Lua files. These controls
-address #215; Sputnik physical retests remain separate from command tests.
+address #215; Linux workstation physical retests remain separate from command tests.
 
 ## Not ported
 

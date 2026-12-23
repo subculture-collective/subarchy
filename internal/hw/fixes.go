@@ -152,7 +152,7 @@ var catalogue = []Fix{
 		applies: func(m Machine) bool { return m.nvidiaOpen() },
 	},
 	{
-		// #195: with driver 620 on sputnik the default (0x03) left the card
+		// #195: with driver 620 on the Linux workstation the default (0x03) left the card
 		// "Runtime D3 status: Disabled by default" and power/control "on", so
 		// Intel mode never powered it off. 0x02 asks for fine-grained power
 		// control, and the udev rules from NVIDIA's README let the kernel
@@ -167,7 +167,7 @@ var catalogue = []Fix{
 				`ACTION=="add|bind", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x040300", TEST=="power/control", ATTR{power/control}="auto"` + "\n" +
 				`ACTION=="unbind", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x030[02]00", TEST=="power/control", ATTR{power/control}="on"` + "\n",
 		},
-		Note:    "on sputnik with driver 620.70.06 on battery, checklist P9 passed on linux-lts 6.18.63 (2026-11-15) and failed on linux-zen 7.3.4 (2026-11-15 and 2026-11-17): the card stayed active with Runtime D3 status Not supported; boot the LTS entry until #195 is fixed",
+		Note:    "on the Linux workstation with driver 620.70.06 on battery, checklist P9 passed on linux-lts 6.18.63 (2026-11-15) and failed on linux-zen 7.3.4 (2026-11-15 and 2026-11-17): the card stayed active with Runtime D3 status Not supported; boot the LTS entry until #195 is fixed",
 		applies: func(m Machine) bool { return m.nvidiaOpen() && m.Hybrid() && matches(m, "laptop") },
 	},
 	// Vendors (issue #82): ASUS, Dell, Framework, Lenovo, Tuxedo.

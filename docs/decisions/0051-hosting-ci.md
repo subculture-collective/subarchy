@@ -31,8 +31,8 @@ Decision map item R6. Accepted 2026-11-06.
 ## Consequences
 
 - CI runs on the owner's runners; package builds and ISO boot tests need a
-  runner with KVM and enough disk. The fleet has a Gitea runner on Kuznya
-  (Machinum, 2026-10-10); its capacity for this is unchecked.
+  runner with KVM and enough disk. The fleet has a Gitea runner on the CI VM
+  (private operations notes, 2026-10-10); its capacity for this is unchecked.
 - Commits by agents use the `subcult-agent` identity.
 - The SUBCULT rice already follows this pattern (Gitea canonical, GitHub
   mirror).
@@ -47,7 +47,7 @@ Decision map item R6. Accepted 2026-11-06.
   except `main` runs `.github/workflows/mirror-ci.yml` (`make verify`, the
   core package build and the headless shell), and branch protection
   requires its "Mirror CI gate" job; `.github/workflows/auto-merge.yml`
-  turns on auto-merge for ready pull requests. Kvant fast-forwards `main`
+  turns on auto-merge for ready pull requests. The development host fast-forwards `main`
   to Gitea, where pull requests and issues are turned off, so
   `.gitea/workflows/` runs only on `main` (the ISO also on demand): the
   package build and publishing, the pinned AUR rebuilds, the ISO and the

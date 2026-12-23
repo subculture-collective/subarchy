@@ -35,7 +35,7 @@ Decision map item D2. Accepted 2026-11-06.
   storage, IPC, permissions, versioning.
 - Omarchy's API is still a reference: its kinds and its scoped settings writes
   solved real problems, including the service-access and settings-save fixes
-  the owner patched on `sputnik`.
+  the owner patched on the Linux workstation.
 - Community plugin licences must be checked before porting; each port records
   its source and licence.
 - [[triage|The triage]] becomes the porting list. Its "default" and

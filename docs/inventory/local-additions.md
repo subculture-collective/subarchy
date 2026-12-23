@@ -1,8 +1,8 @@
 ---
-title: "Additions beyond Omarchy on sputnik"
+title: "Additions beyond Omarchy on the Linux workstation"
 type: inventory
 status: active
-host: sputnik
+host: linux-workstation
 observed: 2026-11-06
 created: 2026-11-06
 updated: 2026-11-06
@@ -10,12 +10,12 @@ tags: [inventory, local]
 aliases: [Local additions]
 ---
 
-# Additions beyond Omarchy on `sputnik`
+# Additions beyond Omarchy on the Linux workstation
 
 Snapshot 2026-11-06. Full tables are in [[inventory-index#Generated documents|`generated/local/`]].
 This page groups them by purpose so they can be reviewed for the distribution.
 
-`sputnik` carries three kinds of additions, and they need different treatment:
+The Linux workstation carries three kinds of additions, and they need different treatment:
 
 1. **Distribution candidates**: plugins, themes and tools that could ship to
    every Subarchy user.
@@ -153,7 +153,7 @@ Python, Go, Rust, Bun, Deno and over a dozen AI coding CLIs
 
 ## Host fixes that should not ship as-is
 
-These solve problems on `sputnik` and are recorded in the Machinum host
+These solve problems on the Linux workstation and are recorded in the Machinum host
 briefing. Each is a lead for a general feature, not a default.
 
 | Fix | Files | General feature it points to |

@@ -23,7 +23,7 @@ lightweight and battery-first defaults with no loss as a desktop.
 [[0071-omarchy-reviews|ADR 0071]] sets the scope of each Omarchy release
 review across these layers.
 
-Reference machine: `sputnik`, Dell XPS 15 9520, Intel Iris Xe with NVIDIA RTX
+Reference machine: the Linux workstation, Dell XPS 15 9520, Intel Iris Xe with NVIDIA RTX
 3050 Ti Mobile (hybrid graphics), UEFI with Secure Boot off, LUKS2 and btrfs on
 NVMe.
 
@@ -49,7 +49,7 @@ NVMe.
 | B6 | Secure Boot | Not configured | [[0012-secure-boot\|ADR 0012]]: opt-in with sbctl |
 | B7 | Boot splash | Plymouth | [[0013-boot-splash\|ADR 0013]]: Plymouth, themed |
 | B8 | Swap and hibernation | zram; hibernation optional | [[0014-swap-hibernation\|ADR 0014]]: zram, hibernation opt-in |
-| B9 | Backups of user files | Not covered | [[0060-backups\|ADR 0060]]: restic to the homelab (Dozor proposed) |
+| B9 | Backups of user files | Not covered | [[0060-backups\|ADR 0060]]: restic to the homelab (monitoring-host proposed) |
 
 ## System services
 

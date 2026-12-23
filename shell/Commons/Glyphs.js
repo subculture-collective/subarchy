@@ -4,7 +4,7 @@
 
 const menu = "\u25C6"         // ◆, the SUBCULT mark until the brand mark lands
 const display = "\u{F0379}"   // nf-md-monitor
-const workspaceActive = "■"  // ■, as on sputnik's bar
+const workspaceActive = "■"  // ■, as on the Linux workstation's bar
 
 function clamp(x, lo, hi) {
   return Math.max(lo, Math.min(hi, x))

@@ -35,7 +35,7 @@ owner keeps the earlier choice explicitly.
 
 - New features must state their idle cost: resident memory, wakeups per
   second on battery, and background services they add.
-- Event-driven over polling: `sputnik`'s power switcher and dock watcher poll
+- Event-driven over polling: the Linux workstation's power switcher and dock watcher poll
   every few seconds and are rewritten to react to events.
 - Background services run only when needed: socket activation, timers or
   session binding ([[0031-session-manager|ADR 0031]]).

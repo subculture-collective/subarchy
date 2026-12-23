@@ -9,7 +9,7 @@ tags: [guide, ci, delivery]
 
 # KVM CI runner
 
-Subarchy's dedicated runner lives on Kvant under `/opt/subarchy-kvm-runner`.
+Subarchy's dedicated runner lives on the development host under `/opt/subarchy-kvm-runner`.
 It is registered only for `subculture-collective/subarchy`, with the label
 `subarchy-kvm`. The existing shared runner is independent.
 
@@ -129,12 +129,12 @@ this one run on the label.
 ## Host limits and incidents
 
 The runner, the weekly snapshot timer and the GitHub-to-Gitea mirror all run
-on Kvant, which is a shared development host with 60 GiB of RAM. From
-Kvant's host briefing (`~/.homelab/HOMELAB.md`, read 2026-11-20):
+on the development host, a shared host with 60 GiB of RAM. From
+its host briefing (read 2026-11-20):
 
 | Date | What happened |
 |---|---|
-| 2026-11-08 | Kvant hung at about 11:14 CST and was rebooted at about 11:51. Cause not established; memory was tight beforehand. |
+| 2026-11-08 | The development host hung at about 11:14 CST and was rebooted at about 11:51. Cause not established; memory was tight beforehand. |
 | 2026-11-14 | A lockup; the owner rebooted at 00:14 UTC. Docker also restarted on the host that night, which ended ISO attempts running at the time (#264). |
 | 2026-11-16 | Kernel logs show global out-of-memory kills of Codex and an agent-launched test during concurrent development work. |
 
@@ -158,7 +158,7 @@ event, not a Subarchy failure.
 
 ## Weekly snapshot timer
 
-`subarchy-snapshot.timer` is a user timer on Kvant (Mondays 06:00 UTC, up
+`subarchy-snapshot.timer` is a user timer on the development host (Mondays 06:00 UTC, up
 to one hour of random delay, `Persistent=true`). It runs
 `tools/ci/advance-snapshot.sh`, which builds and installs a test ISO against
 yesterday's Arch snapshot and, if that passes, opens a pull request that
@@ -197,7 +197,7 @@ Monday run would otherwise have been 2026-11-23.
 
 Not run for this note: these steps come from `tools/ci/` and the Gitea
 act_runner documentation, and have not been tested on a second host. The
-current runner was set up the same way on Kvant.
+current runner was set up the same way on the development host.
 
 1. **Host.** Docker, `/dev/kvm` readable by Docker, at least 60 GB free on
    the Docker filesystem, and about 9 GiB of RAM you can spare for the
@@ -249,14 +249,14 @@ when retiring it, and do not stop the shared `gitea-act-runner` service.
 
 Privileged jobs require trusted repository writers. The runner's job
 containers are privileged with `/dev/kvm` and the host Docker daemon
-behind them, so code that runs there can reach Kvant. Code reaches it two
-ways: a push to main, and `workflow_dispatch` on any branch, which Kvant
+behind them, so code that runs there can reach the development host. Code reaches it two
+ways: a push to main, and `workflow_dispatch` on any branch, which the development host
 mirrors from GitHub to Gitea. `.github/workflows/auto-merge.yml` turns on
 auto-merge for every ready pull request from a branch of this repository, and
 it merges once the required checks pass, with no human review in that path.
 So anyone who can push a branch to the GitHub repository can get code onto
 the runner by merging. Keep write access to people and agents you trust
-with Kvant, use a draft or the `hold` label for changes that should wait,
+with the development host, use a draft or the `hold` label for changes that should wait,
 and never register this runner for forks or other repositories. This runner is
 not registered for other repositories or for the GitHub repository.
 

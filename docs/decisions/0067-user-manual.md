@@ -14,7 +14,7 @@ aliases: [ADR 0067, Manual]
 Accepted 2026-11-07: "do the same as Omarchy, on the device and in the
 repository".
 
-## How Omarchy does it (4.5, read on `sputnik`)
+## How Omarchy does it (4.5, read on the Linux workstation)
 
 - The menu's **Learn** section opens the online manual
   (`https://omarchy.org/manual/`) as a web app, plus the keybinding cheat

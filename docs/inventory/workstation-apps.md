@@ -1,16 +1,16 @@
 ---
-title: "Apps on sputnik"
+title: "Apps on the Linux workstation"
 type: inventory
 status: active
-host: sputnik
+host: linux-workstation
 observed: 2026-11-06
 created: 2026-11-06
 updated: 2026-11-06
 tags: [inventory, local, apps]
-aliases: [App list, sputnik apps]
+aliases: [App list, workstation apps]
 ---
 
-# Apps on sputnik
+# Apps on the Linux workstation
 
 Grouped from the 113 visible desktop launchers in [[local-apps]] (generated).
 **(O)** marks apps Omarchy installs. Input for the default app set

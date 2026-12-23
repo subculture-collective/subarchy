@@ -60,7 +60,7 @@ be drawn by the lock screen, which hyprlock cannot do.
 
 ## Borrowed
 
-- `sputnik` already runs hypridle (`~/.config/hypr/hypridle.conf`):
+- The Linux workstation already runs hypridle (`~/.config/hypr/hypridle.conf`):
   display off at seven minutes, suspend at fifteen, lock before display off,
   with AC docking exceptions.
 - Omarchy's notification, OSD and clipboard plugins as references for the
@@ -119,7 +119,7 @@ be drawn by the lock screen, which hyprlock cannot do.
   at once, and one that asks for a password, never unlock. Not yet tested:
   a real reader, and fprintd after suspend.
 
-- 2026-11-15 UTC, Kvant: #211 reproduced with Quickshell 0.3.2 and a
+- 2026-11-15 UTC, the development host: #211 reproduced with Quickshell 0.3.2 and a
   playing video. A minimal concurrent-PAM probe hung at attempt 309; both
   workers were alive in `futex_wait_queue`, with stacks through
   `__lll_lock_wait_private`, `__syslog_chk` and `pam_syslog`. The UI's
@@ -134,7 +134,7 @@ be drawn by the lock screen, which hyprlock cannot do.
   responses, missing/crashed helpers, cancellation and immediate retry.
   Physical fingerprint acceptance remains pending on #93.
 
-- 2026-11-15 UTC, Kvant: an offline-installed, encrypted Subarchy VM with
+- 2026-11-15 UTC, the development host: an offline-installed, encrypted Subarchy VM with
   Linux-PAM 1.7.3 and Quickshell 0.3.2 passed 21 assertions against the
   candidate lock. The helper ran as the installed user (uid 1000), without
   setuid, and the password PAM policy matched the shipped file. A wrong
@@ -149,7 +149,7 @@ be drawn by the lock screen, which hyprlock cannot do.
   refusing, and checks the retry message.
 
 - 2026-11-20, from the record, nothing retested: #93 closed on 2026-11-15
-  on a real-reader pass on `sputnik` (core `0.0.0-616`, Goodix reader
+  on a real-reader pass on the Linux workstation (core `0.0.0-616`, Goodix reader
   `27c6:63ac`, `fprintd 1.94.5-2`). The owner enrolled a finger; a touch
   unlocked the real lock without a password; on a second lock a wrong then
   a correct password unlocked. This replaces "Physical fingerprint

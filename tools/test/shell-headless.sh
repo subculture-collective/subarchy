@@ -215,7 +215,7 @@ status)
   if [ -f "$HOME/tailscale-up" ]; then cat <<'JSON'
 {"BackendState": "Running", "AuthURL": "", "Self": {"HostName": "headless", "DNSName": "headless.tail1.ts.net.", "TailscaleIPs": ["100.64.0.1"]},
  "CurrentTailnet": {"Name": "test.example"},
- "Peer": {"k1": {"HostName": "kvant", "DNSName": "kvant.tail1.ts.net.", "TailscaleIPs": ["100.64.0.2"], "Online": true, "TaildropTarget": 1}}}
+ "Peer": {"k1": {"HostName": "kilo", "DNSName": "kilo.tail1.ts.net.", "TailscaleIPs": ["100.64.0.2"], "Online": true, "TaildropTarget": 1}}}
 JSON
   else echo '{"BackendState": "NeedsLogin", "AuthURL": "", "Self": {"HostName": "headless"}}'; fi;;
 switch)

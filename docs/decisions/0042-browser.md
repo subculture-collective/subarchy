@@ -59,7 +59,7 @@ make it optional. Checked on addons.mozilla.org 2026-11-07:
 
 Threads Video Controls has no Firefox version and is dropped.
 
-**Baseline: the owner's Zen profile on `sputnik`** (2026-11-07, profile
+**Baseline: the owner's Zen profile on the Linux workstation** (2026-11-07, profile
 `9ysr1yvg.Default (release)`, 48 add-ons). Windowed, Song Identifier and
 SoundFixer above come from it, and so do these, accepted by the owner
 2026-11-07:
@@ -130,7 +130,7 @@ or `normal_installed`), and unpacked extensions loaded with
 | Chromium only (second version) | Chrome-family browsers lost the full uBlock Origin; YouTube ads get through MV3 blockers. |
 | Helium (ungoogled-chromium base, keeps Manifest V2, bundles full uBlock Origin) | Considered 2026-11-07; young project with MV2 support "as long as possible". The owner chose Zen. |
 | Brave | Strong built-in blocker, but extra features to switch off; not chosen. |
-| Vivaldi (the owner's other browser on `sputnik`) | Heaviest of the Chromium family; its extensions were reviewed instead. |
+| Vivaldi (the owner's other browser on the Linux workstation) | Heaviest of the Chromium family; its extensions were reviewed instead. |
 
 ## Consequences
 
@@ -146,7 +146,7 @@ or `normal_installed`), and unpacked extensions loaded with
   bundled extensions from `default/chromium/extensions/` (Copy URL, a yt-dlp
   video download button with a native messaging host, and WhatsApp Slim).
   These are the starting point to borrow.
-- Chromium (155 on `sputnik`) is a large package; it counts against the
+- Chromium (155 on the Linux workstation) is a large package; it counts against the
   package budget ([[0054-lightweight-battery-first|ADR 0054]]).
 - Chromium has phased out Manifest V2 extensions, so MV2-only extensions such
   as the original uBlock Origin may not run; uBlock Origin Lite is the MV3

@@ -10,7 +10,7 @@ aliases: [Guided installer scope]
 
 # Guided installer: first-release scope and acceptance
 
-Reconciled on Kvant on 2026-11-16 against main `16475c8` for
+Reconciled on the development host on 2026-11-16 against main `16475c8` for
 [#124](https://github.com/subculture-collective/subarchy/issues/124) under
 [roadmap #230](https://github.com/subculture-collective/subarchy/issues/230).
 The original issue's description of plain prompts as the only interface
@@ -80,7 +80,7 @@ a small extension to the current step.
 For the first release, another OS can remain on a **different disk** and
 be selected in firmware. Automatic Limine chainloading of that disk's
 bootloader is still absent, as recorded in `install/README.md`; it is not
-evidence of same-disk support. The recorded Sputnik installation used a
+evidence of same-disk support. The recorded Linux workstation installation used a
 separate disk.
 
 Before any later alongside implementation, record an approved extension
@@ -124,7 +124,7 @@ layout decision, and does not add a blocker to #84.
   zone guess, but the current CI wrapper runs `--guided --offline`, so a
   passing CI install does not prove a real geo-IP lookup.
 - [[first-install#Artifact and recovery receipts|The first-install guide]]
-  records the November 8 image, VM checks and separate-disk Sputnik
+  records the November 8 image, VM checks and separate-disk Linux workstation
   installation. That image predates the guided-screen work above; it
   cannot qualify #155 or same-disk installation.
 

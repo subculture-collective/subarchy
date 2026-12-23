@@ -112,7 +112,7 @@ for n in 1 2; do
 done
 ```
 
-On 2026-12-19, on `kvant`, commit `6ec2345` gave the same image each time:
+On 2026-12-19, on the development host, commit `6ec2345` gave the same image each time:
 `net` in three containers (SHA-256 `a978493f…`) and `full` in two
 (`14c579eb…`). One image of each passed the encrypted install test. Two
 different machines have not been compared yet.
@@ -145,7 +145,7 @@ The boot test passes when the image reaches a root shell, `/etc/os-release`
 says Subarchy, the kernel is the snapshot's `linux-zen` (build.sh writes its version beside the image as `<image>.kernel`, and the live package list as `<image>.pkglist.txt`), systemd reports `running` or
 `degraded`, and the screen is `/dev/console`. The systemd greeting now
 shows on the screen, not the serial log, so the test no longer times it.
-The first passing run (2026-11-07, `sputnik` with KVM): systemd
+The first passing run (2026-11-07, the Linux workstation with KVM): systemd
 greeting after 12 s, shell after 34 s, state `running`, no failed units.
 The image was 1.6 GB then.
 

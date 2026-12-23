@@ -36,7 +36,7 @@ TestCase {
     compare(Model.captures([{ id: 70, mediaClass: "Stream/Output/Video" }, { id: 81, mediaClass: "Stream/Input/Video" }]), [81])
   }
 
-  // Links as pw-dump showed them on sputnik (2026-11-07): the device is the
+  // Links as pw-dump showed them on the Linux workstation (2026-11-07): the device is the
   // link's source, the client stream its target.
   readonly property var micLink: ({ sourceType: 9, targetId: 81 })       // Audio/Source -> Stream/Input/Audio
   readonly property var duplexLink: ({ sourceType: 25, targetId: 81 })   // an audio duplex device read by a client

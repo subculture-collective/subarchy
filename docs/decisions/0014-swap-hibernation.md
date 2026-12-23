@@ -24,13 +24,13 @@ Decision map item B8. Accepted 2026-11-06.
 
 | Option | Why not chosen |
 |---|---|
-| Hibernation on every install | Costs disk space equal to RAM (31 GB on `sputnik`) on machines that never hibernate. |
+| Hibernation on every install | Costs disk space equal to RAM (31 GB on the Linux workstation) on machines that never hibernate. |
 | No hibernation | Laptops drain the battery over long suspends. |
 
 ## Borrowed from Omarchy
 
 `omarchy hibernation available|setup|remove` and its swapfile and resume
-handling. `sputnik` already runs this way: a 31 GB `/swap/swapfile` next to
+handling. The Linux workstation already runs this way: a 31 GB `/swap/swapfile` next to
 31 GB of zram.
 
 ## Consequences

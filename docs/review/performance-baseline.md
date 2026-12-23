@@ -12,7 +12,7 @@ aliases: [Startup and memory baseline, Laptop measurement steps]
 # Performance baseline
 
 Issue #392, the virtual machine half. Measured on 2026-12-19 in an 8 GiB
-guest on `kvant`. No setting or budget was changed. The laptop half still
+guest on the development host. No setting or budget was changed. The laptop half still
 needs [[#Laptop steps|a run by the owner]].
 
 ## Result
@@ -34,7 +34,7 @@ needs [[#Laptop steps|a run by the owner]].
 | | |
 |---|---|
 | Guest | QEMU Q35 with KVM, 4 CPUs, 8 GiB RAM, 3.8 GiB zram, no GPU or battery |
-| Host | `kvant`, Ryzen 9 9900X; container limited to 4 CPUs and 10 GiB |
+| Host | The development host, Ryzen 9 9900X; container limited to 4 CPUs and 10 GiB |
 | Build | `subarchy` 0.0.0-708: `main` at `cd43955` plus the measuring scripts |
 | Kernel | 7.3.4-zen2-2-zen |
 | Host load | 3.5 to 8.4 on 24 threads; no ISO build or CI job during the run |
@@ -110,7 +110,7 @@ Quickshell would go first; that case was not measured.
 - The shell and session started normally on every later cold start. An extra
   start after the last run had no failed units.
 - All starts used a throwaway overlay. The installed disk's SHA-256 was the
-  same before and after. The container, disks and state on `kvant` were then
+  same before and after. The container, disks and state on the development host were then
   removed.
 
 ## A busier host
@@ -147,7 +147,7 @@ One at a time, against these numbers. None is proposed here.
 
 ## Laptop steps
 
-For `sputnik` or another installed laptop. Takes about 30 minutes plus one
+For the Linux workstation or another installed laptop. Takes about 30 minutes plus one
 night. It sends nothing, installs nothing and changes no setting. A record
 holds the laptop's model but no host name, user name or serial number.
 

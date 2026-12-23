@@ -10,7 +10,7 @@ tags: [review, omarchy]
 
 # Omarchy 4.6.1 desktop and application assessment
 
-Review on buran, 2026-12-18. Subarchy at `a96ba65` compared with
+Review on the CI runner, 2026-12-18. Subarchy at `a96ba65` compared with
 [4.5.0](https://github.com/omacom/omarchy/tree/v4.5.0) and
 [4.6.1](https://github.com/omacom/omarchy/tree/v4.6.1). Paths beginning
 with `omarchy-` refer to upstream `bin/`. Findings describe source behavior.
@@ -117,7 +117,7 @@ Command metadata lists fixed values and `subcult complete` prints them.
 
 ## Evidence boundary
 
-On buran the existing tests passed with
+On the CI runner the existing tests passed with
 `go test ./internal/{display,apps,agentusage,clipboard,dispatch}`.
 They exercise current behavior only. No live display, charger, GPU, game,
 agent endpoint or external model runtime was exercised. No packages,

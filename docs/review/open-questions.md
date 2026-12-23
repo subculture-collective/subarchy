@@ -39,7 +39,7 @@ Answer inline and move answered items to the bottom with the date.
 
 ## Scope
 
-11. Which machines are targets? `sputnik` (x86_64 laptop with dock) is the
+11. Which machines are targets? The Linux workstation (x86_64 laptop with dock) is the
     reference. Omarchy also supports aarch64 (Apple Silicon, Qualcomm, NVIDIA
     GB10/N1X); supporting them multiplies testing.
 12. Is the first deliverable an ISO, or a conversion of an existing Omarchy
@@ -53,9 +53,9 @@ Answer inline and move answered items to the bottom with the date.
 
 15. The old `PatrickFanella/omarchy-subcult-theme` also installs as `subcult`.
     Retire or rename it?
-16. `sputnik` has many `.bak` files in `~/.config/hypr` and
+16. The Linux workstation has many `.bak` files in `~/.config/hypr` and
     `~/.config/omarchy`. Clean up before capturing a reference configuration?
-17. The Machinum host briefing lists OmaSSH and Fleetbar plugins as installed
+17. The private operations notes list OmaSSH and Fleetbar plugins as installed
     on 2026-10-06; neither is in `~/.config/omarchy/plugins` now. Were they
     removed on purpose?
 
@@ -84,12 +84,12 @@ Answer inline and move answered items to the bottom with the date.
 - **2. Publisher**: `subculture-collective` (2026-11-07).
 - **5. Assets**: the owner holds the rights to all SUBCULT assets.
 - **6. Licences**: not a concern while private; checked before going public.
-- **8. Signing key**: held by the owner, on `soyuz`.
+- **8. Signing key**: held by the owner, on the Mac workstation.
 - **15. Old theme repository**: left as it is.
 
 - **16. `.bak` files**: 17 backup files and folders from `~/.config/hypr`
   and `~/.config/omarchy` moved to
-  `~/.local/state/omarchy/bak-cleanup-20261107/` on `sputnik` (2026-11-07).
+  `~/.local/state/omarchy/bak-cleanup-20261107/` on the Linux workstation (2026-11-07).
 - **17. OmaSSH and Fleetbar**: removed on purpose.
 
 All open questions are answered.

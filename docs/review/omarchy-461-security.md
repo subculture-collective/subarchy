@@ -10,7 +10,7 @@ tags: [review, security, omarchy]
 
 # Omarchy 4.6.1 boot, security and recovery assessment
 
-Review on buran, 2026-12-18, against Subarchy `a96ba65`. Names beginning
+Review on the CI runner, 2026-12-18, against Subarchy `a96ba65`. Names beginning
 with `omarchy-` refer to [4.6.1 commands](https://github.com/omacom/omarchy/tree/v4.6.1/bin).
 Migration numbers refer to [4.6.1 migrations](https://github.com/omacom/omarchy/tree/v4.6.1/migrations).
 Compared these with the [4.5.0 tree](https://github.com/omacom/omarchy/tree/v4.5.0).
@@ -84,7 +84,7 @@ package refresh. No persistent timer change or keyring migration. Roll
 back the updater package independently.
 
 Result, 2026-12-19 (#380), with pacman 7.1.0 and GnuPG 2.4.9 in a disposable
-Arch container on Kvant:
+Arch container on the development host:
 
 - A lock left under another host name does not stop pacman's signature
   checks, but `pacman-key --populate`, which keyring packages run when they
@@ -146,7 +146,7 @@ The fresh ISO and an installed target were not tested separately.
 
 ## Evidence limits
 
-Passed on buran during this assessment — `go test ./internal/idle
+Passed on the CI runner during this assessment — `go test ./internal/idle
 ./internal/update ./internal/dns ./cmd/subcult-update`,
 `bash tools/test/secureboot-test.sh` and
 `bash tools/test/migration-faillock-test.sh`. These use host tests or

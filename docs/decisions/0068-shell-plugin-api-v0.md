@@ -70,7 +70,7 @@ carries them and keeps the battery rules machine-readable
   returns the AC or battery value from the manifest. No hard-coded intervals.
 - **Settings writes**: `shell.config.set(key, value)` writes only under the
   widget's own id in `~/.config/subcult/shell/bar.json`. This keeps the scoped
-  write that fixed `sputnik`'s monitor-bar save bug.
+  write that fixed the Linux workstation's monitor-bar save bug.
 - **IPC**: a widget that needs outside calls registers a Quickshell
   `IpcHandler` with target `subcult.<name>`; `qs ipc call` reaches it.
 - **Versioning**: the shell loads only manifests whose `api` matches its own.

@@ -17,7 +17,7 @@ that systemd restarts if it dies.
 
 ## Context
 
-On Sputnik on November 9, 2026 the lock program stalled and was replaced by
+On the Linux workstation on November 9, 2026 the lock program stalled and was replaced by
 hand. Hyprland 0.57.1 refused every replacement: its
 `misc:allow_session_lock_restore` setting defaults to off, and a new lock
 client then gets a fatal protocol error. `subcult-lock.service` used up its

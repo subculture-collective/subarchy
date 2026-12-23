@@ -25,7 +25,7 @@ Decision map item F5. Accepted 2026-11-06.
 - **Hybrid laptops**: the integrated GPU draws the desktop by default (Intel
   mode below). The NVIDIA GPU powers off when idle (runtime D3, fine-grained)
   and runs apps on request:
-  - a per-app launcher (from `~/.local/bin/gpu-run` on `sputnik`) that sets
+  - a per-app launcher (from `~/.local/bin/gpu-run` on the Linux workstation) that sets
     PRIME render offload variables;
   - a session-wide toggle (from `~/.local/bin/gpu-mode`) that writes the same
     variables into the compositor environment for newly launched apps.
@@ -69,7 +69,7 @@ Implementation notes:
 - Omarchy's `default/hypr/nvidia.lua` (`NVD_BACKEND`, `LIBVA_DRIVER_NAME`,
   `__GLX_VENDOR_LIBRARY_NAME` by GSP and display role) applies in NVIDIA mode.
 
-### Evidence from `sputnik` (2026-11-07)
+### Evidence from the Linux workstation (2026-11-07)
 
 - Every display connector (`eDP-1`, `DP-1` to `DP-4`, `HDMI-A-1`) belongs
   to the Intel GPU (`card2`, `i915`). The NVIDIA GPU (`card1`) has none; it
@@ -82,7 +82,7 @@ Implementation notes:
   apps open the NVIDIA device even when they draw on Intel.
 - Intel mode is meant to fix this. Not yet verified: that NVIDIA reaches D3
   in Intel mode, and that NVIDIA mode drives the Intel outputs smoothly
-  (Hyprland multi-GPU copy). Both need a test session on `sputnik`.
+  (Hyprland multi-GPU copy). Both need a test session on the Linux workstation.
 
 ## Options considered
 
@@ -100,7 +100,7 @@ Implementation notes:
 
 - Omarchy 4.5 `install/hardware/nvidia.sh`: detection of the GPU generation
   and the open versus 580xx package choice.
-- Owner scripts on `sputnik`: `gpu-run`, `gpu-mode`. Their Hyprland-specific
+- Owner scripts on the Linux workstation: `gpu-run`, `gpu-mode`. Their Hyprland-specific
   toggle file (`~/.local/state/omarchy/toggles/hypr/gpu-everything.conf`)
   changes with the compositor decision (L4).
 
@@ -109,7 +109,7 @@ Implementation notes:
 - DKMS builds both NVIDIA modules for `linux-zen` and `linux-lts` on each
   kernel update ([[0004-kernel|ADR 0004]]). A failed build must block the
   update or keep the previous kernel bootable (P3, B5).
-- Runtime D3 is on by default with the open driver on `sputnik`'s Ampere GPU
+- Runtime D3 is on by default with the open driver on the Linux workstation's Ampere GPU
   (`Runtime D3 status: Enabled (fine-grained)`); the only NVIDIA module option
   set there is `nvidia_drm modeset=1`. Older GPUs may need
   `NVreg_DynamicPowerManagement`; check per generation when implementing.
@@ -126,7 +126,7 @@ Implementation notes:
   info` reports hybrid machines.
 - 2026-11-07, later: GPU modes. A udev rule names the DRM device nodes
   `/dev/dri/subcult-igpu` and `/dev/dri/subcult-dgpu` (checked against
-  `sputnik`'s `card2` Intel and `card1` NVIDIA). uwsm sources
+  the Linux workstation's `card2` Intel and `card1` NVIDIA). uwsm sources
   `/usr/share/uwsm/env-hyprland.d/50-subarchy-gpu` before Hyprland starts,
   which runs `subcult-gpu-env`: Intel mode pins `AQ_DRM_DEVICES`, Mesa EGL
   and the Intel Vulkan driver; NVIDIA mode applies only if chosen with
@@ -135,7 +135,7 @@ Implementation notes:
   Intel mode. `subcult gpu run` offloads one app and drops the Intel pins
   for it. `tools/test/gpu-test.sh` covers the cases; on real hybrid hardware
   this is untested. The dock prompt waits for the shell's notifications.
-- 2026-11-14: on the reinstalled `sputnik` (driver 620.70.06, linux-zen
+- 2026-11-14: on the reinstalled Linux workstation (driver 620.70.06, linux-zen
   7.3.4) the card stayed `runtime_status=active` with `Runtime D3 status:
   Disabled by default` under the default `NVreg_DynamicPowerManagement=3`,
   so the Consequences note above no longer holds for that driver (#195).
@@ -144,7 +144,7 @@ Implementation notes:
   hardware: P9 decides.
 
 - 2026-11-14, evening: the owner booted the installed LTS kernel on
-  `sputnik`, closed btop and unplugged charger and powered dock. Passive
+  the Linux workstation, closed btop and unplugged charger and powered dock. Passive
   readings on November 15 at 03:36–03:37 UTC confirmed `6.18.63-3-lts`,
   the same open NVIDIA driver `620.70.06`, `DynamicPowerManagement=2`,
   `power/control=auto`, battery discharging and the Intel-only
@@ -156,12 +156,12 @@ Implementation notes:
   fails and #195 stays open. This matches the symptoms in
   [NVIDIA issue #1507](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1507)
   and its still-open [fix #1512](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1512),
-  but that source fix has not been tested on Sputnik. Use the installed
+  but that source fix has not been tested on the Linux workstation. Use the installed
   LTS boot entry as the tested workaround; no driver patch or boot-default
   change was made. See [[first-install]] for the dated comparison.
 
 - 2026-11-20, from the comments on #195 and #51, nothing retested: the
-  RTD3 result is unchanged. After the owner reinstalled `sputnik` on
+  RTD3 result is unchanged. After the owner reinstalled Linux workstation on
   2026-11-16 (core `0.0.0-638`), a battery test on 2026-11-17 at 02:28 UTC
   with every USB-C port empty failed again on Zen `7.3.4-zen2-2-zen`: four
   passive samples showed `runtime_status=active`, suspended time zero and
@@ -173,7 +173,7 @@ Implementation notes:
   reported external power while on battery (#249); no common cause is
   established. A context-only backport of upstream #1512 was built for
   both kernels on 2026-11-16 and booted in a VM without an NVIDIA device;
-  it has not been installed on `sputnik`. #1512 has a newer head since
+  it has not been installed on the Linux workstation. #1512 has a newer head since
   2026-11-17; a comparison recorded on #195 on 2026-11-20 found it makes
   the same change as the candidate's patch, and no NVIDIA release carries
   it. Details: [[nvidia-rtd3-source-qualification]]. #195 stays

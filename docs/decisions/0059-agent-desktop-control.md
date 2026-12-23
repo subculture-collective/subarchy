@@ -69,7 +69,7 @@ Browser control is covered by the Chromium extensions in
   dialogs. Agent permission prompts (Claude Code and Codex approval modes)
   are the remaining guard.
 - `ydotoold` runs all the time and needs write access to `/dev/uinput`
-  (root-owned, mode `0660` with ACLs on `sputnik`). Whatever can reach its
+  (root-owned, mode `0660` with ACLs on the Linux workstation). Whatever can reach its
   socket can inject keyboard and mouse input as the user; the socket is
   restricted to the user.
 - Mouse actions move the real cursor and share focus with the user while an

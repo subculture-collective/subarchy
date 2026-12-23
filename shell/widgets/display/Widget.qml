@@ -5,7 +5,7 @@ import "Model.js" as Model
 import "../../Commons/Glyphs.js" as Glyphs
 
 // A monitor glyph naming this output; shown on Minimal bars too, as on
-// sputnik. A click opens the arrangement panel.
+// the Linux workstation. A click opens the arrangement panel.
 BarWidget {
   id: root
 

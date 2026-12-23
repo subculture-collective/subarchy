@@ -1,5 +1,5 @@
 ---
-title: "First install on sputnik"
+title: "First install on the Linux workstation"
 type: review
 status: draft
 review: pending
@@ -9,10 +9,10 @@ tags: [review, installer]
 aliases: [First install, Install runbook]
 ---
 
-# First install on sputnik
+# First install on the Linux workstation
 
-Subarchy was installed on Sputnik's SPCC second drive on November 8–9,
-2026 CST, coordinated from Kvant. **Both Subarchy and the existing Omarchy
+Subarchy was installed on the Linux workstation's SPCC second drive on November 8–9,
+2026 CST, coordinated from the development host. **Both Subarchy and the existing Omarchy
 booted and accepted their separately trusted SSH connections.** The owner
 logged into both systems. The installer retained Omarchy as the firmware
 default; the owner later selected Subarchy first on November 9, as recorded
@@ -88,7 +88,7 @@ Observed on November 9 at 00:03–00:05 CST:
   restriction was removed to tolerate live `wlan0` versus installed
   `wlp0s20f3`. It is root-owned mode 600; credentials are not in this repo.
 - ufw denies incoming connections by default; its SSH exception allows
-  only Kvant's verified LAN address.
+  only the development host's verified LAN address.
 - NVIDIA `615.78.08` and evdi `1.15.1` DKMS modules are installed for
   `7.2.11-zen1-1-zen` and `6.18.57-2-lts`. `nvidia-smi` sees the
   RTX 3050 Ti Laptop GPU. This does not establish GPU modes or rendering.
@@ -163,7 +163,7 @@ must be recreated.
 
 ## Artifact and recovery receipts
 
-The installed artifact was built on Sputnik from source
+The installed artifact was built on the Linux workstation from source
 `144cdf27ff561b18d6187606fecbc61406d5910c` (#207). Main advanced to #208
 during the build; that diff changed only CI/docs. The changed core package
 was rebuilt. Reused non-core package recipes matched cache source
@@ -175,7 +175,7 @@ was rebuilt. Reused non-core package recipes matched cache source
 - Core package SHA-256:
   `f69eba323240ae3b6e4bec4ced369fac6849f07969bb91faedd1204a0bd0396c`.
 - Fresh live boot: **PASS**, five checks.
-- Strict key-only SSH from Kvant to the live VM: **PASS**.
+- Strict key-only SSH from the development host to the live VM: **PASS**.
 - Guided offline install from that exact image: **PASS**, 262 seconds
   with the VM network disabled.
 - Complete VM run: **78 checks passed, 0 failed, exit 0**, including
@@ -185,7 +185,7 @@ was rebuilt. Reused non-core package recipes matched cache source
   Direct probing showed `SUBARCHY_202611`; the earlier Debian label in
   `lsblk` was stale cached metadata.
 
-Kvant's private `~/.local/state/subarchy-install-75/` holds the independent
+The development host's private `~/.local/state/subarchy-install-75/` holds the independent
 ISO copy, manifests, logs, live guards and actual boot proofs. Its
 `recovery/` holds Omarchy's ESP archive, LUKS header and partition/firmware
 evidence; `real-install/` includes the new LUKS header and install/boot
@@ -204,7 +204,7 @@ These are boot-recovery copies, not a full Omarchy user-data backup. Keep
 archives, encrypted-volume headers, network credentials and the personalized
 access-enabled ISO private. Real account/disk secrets came through separate
 secure cards and were used from owner-only RAM files, never VM credentials.
-The live files were removed before reboot; Kvant's temporary password files
+The live files were removed before reboot; the development host's temporary password files
 were removed after the final checks. The dedicated SSH key remains private.
 
 ## Install findings and repairs
@@ -235,7 +235,7 @@ the CLI without a battery. Physical unplug/replug remains untested.
 
 The ufw exception was written before its chroot command tried to reload the
 live firewall and returned an error. Its on-disk rule was checked, and the
-real installed boot subsequently loaded ufw with the intended Kvant-only
+real installed boot subsequently loaded ufw with the intended development-host-only
 exception. This was access-provisioning recovery, not a claimed clean
 installer exit.
 
@@ -250,7 +250,7 @@ installer exit.
    same approved identities merely because device numbers changed.
 3. Preserve private boot-recovery copies and existing firmware trust.
    Prepare distinct live/installed SSH identities and network continuity.
-   Notify the parent before reboot; keep its work durable on Kvant.
+   Notify the parent before reboot; keep its work durable on the development host.
 4. Write only the approved USB, flush and read back all ISO bytes. Boot it,
    connect Wi-Fi locally if needed and establish trusted live SSH.
 5. Obtain real passwords through secure cards and keep files mode 600 in
@@ -308,7 +308,7 @@ the cause of the black display is not established. The machine exposes
 only s2idle. No remote suspend/reboot or driver-setting experiment was
 performed during this investigation.
 
-Kvant reconnected through dock Ethernet `10.0.0.64` using the installed
+The development host reconnected through dock Ethernet `192.0.2.64` using the installed
 OS's pinned SSH key. Its separate coordinator config was updated; the
 global Omarchy alias and the owner's Wi-Fi connection were left alone.
 
@@ -340,14 +340,14 @@ Gitea PRs #219–#223 merged after exact-head CI on November 9:
   provides native device search, pairing prompts and cancellation. Thirteen
   Gio tests use a private D-Bus daemon; the native panel fixture checks
   search ownership, PIN clearing and graceful helper shutdown. The staged
-  helper also registered on Sputnik's real BlueZ and exited normally without
+  helper also registered on the Linux workstation's real BlueZ and exited normally without
   pairing or discovery. Pairing/use/reconnection of an actual peripheral
   remains on #217.
 
 The scoped code/testing review covered installer mount isolation, display
 state/persistence, lock/greeter, Dell refresh, Bluetooth input/lifecycle and
 the touched package/CI paths. `make verify`, focused Go race checks, QML
-models/lint/index and the native tests passed. Kvant skips missing graphics
+models/lint/index and the native tests passed. The development host skips missing graphics
 and font tools; hosted Arch checks supply separate package and shell proof.
 No suspend, reboot, GPU-mode switch or desktop restart was performed during
 the unattended investigation.
@@ -360,7 +360,7 @@ sampling does not establish the cause or resolution of the owner's visual
 report; full GPU-mode acceptance remains pending.
 
 Core package `0.0.0-418`, built from merged source `609b5d7`, is staged on
-Kvant and Sputnik. Its SHA-256 is
+the development host and the Linux workstation. Its SHA-256 is
 `222f4d8f941e855b1c45da9e9b976c76acd1034d096b5f08ad4b2cc6036d627d`.
 Package and database signatures validate against the shipped registry key
 `CCE8B0F3BCDD601D909773E4466AA6E8241453D2`. The recipe hash, compiled binary's
@@ -393,7 +393,7 @@ but only three emergency bindings were registered. The configuration passed
 parser validation. A user-session `hyprctl reload` returned `ok` and restored
 52 normal bindings, including both scale shortcuts; the configuration-error
 query was empty. No compositor restart, logout or reboot was performed.
-Kvant reconnected at Wi-Fi `10.0.0.63` using the installed OS's pinned key.
+The development host reconnected at Wi-Fi `192.0.2.63` using the installed OS's pinned key.
 
 The updater restarted the shell but had no final Hyprland reload after core
 file replacement. The source fix reloads the caller's configuration after
@@ -412,7 +412,7 @@ on #75; this recovery does not qualify them.
 
 ### Reboot and stale update indicator
 
-The owner rebooted on November 9. Sputnik returned over Wi-Fi with kernel
+The owner rebooted on November 9. The Linux workstation returned over Wi-Fi with kernel
 `7.2.14-zen1-1-zen`, core `0.0.0-421` and a new boot ID. The bar still showed
 the count `80` saved at 02:02. Its scheduled check had not run yet: startup
 checks wait 15 minutes and can add up to an hour of randomized delay.
@@ -469,7 +469,7 @@ surface. Neither message establishes the cause. #213 remains open.
 ### Standalone suspend, November 9 evening
 
 The owner ran `systemctl suspend` from a terminal on core 448 and reports
-that it worked as expected. Read-only readback from Kvant, boot
+that it worked as expected. Read-only readback from the development host, boot
 `b0b0f47cad0341fe9a6bcada4224895e`, kernel 7.2.14-zen1-1-zen: s2idle entry
 at 19:57:30 CST and exit at 19:57:37 with no lid event; the lock unit ended
 with `Result=success` and no restarts; no failed system or user units. The
@@ -487,7 +487,7 @@ installer finished at 12:23 CST with core `0.0.0-588` and 1,038 packages
 `0.0.0-590`. The Crucial disk still holds Omarchy's ESP and closed LUKS
 partition, and its firmware entry `0002` remains.
 
-The results below were read from Kvant over SSH at 13:37 CST, 69 minutes
+The results below were read from the development host over SSH at 13:37 CST, 69 minutes
 after boot, while the owner was using the laptop. Only read-only commands
 ran: no sudo, no setting changed, no process stopped. Anything that needs
 root (`ufw status`, LUKS tokens, the contents of `/boot`) was not read. The
@@ -681,7 +681,7 @@ Matching #51's list, with the [[test-checklist|checklist]] items:
 
 ## November 14 evening: LTS battery and HT3 controls
 
-Observed on Sputnik from Kvant, November 15 at 03:36–03:37 UTC
+Observed on the Linux workstation from the development host, November 15 at 03:36–03:37 UTC
 (November 14 CST), after the owner selected **Subarchy → linux-lts**,
 unlocked the disk and signed in. The owner closed btop and disconnected
 the charger and powered dock. This is a later checkpoint than the earlier
@@ -709,7 +709,7 @@ reading after the other checks still showed suspension.
 
 **P9 passes on LTS; it still fails on Zen.** This narrows the remaining
 issue to the kernel/driver interaction and supplies a tested fallback,
-without establishing the exact failing kernel operation on Sputnik. The
+without establishing the exact failing kernel operation on the Linux workstation. The
 upstream [NVIDIA #1507](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1507)
 report and [PR #1512](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1512)
 describe matching Linux 7.3 symptoms and a source fix. The fix was still
@@ -721,7 +721,7 @@ not changed.
 The November 16 [[nvidia-rtd3-source-qualification|source qualification]]
 records the exact upstream patch, its 620.70.06 context conflict, reproducible
 preflight checks and the build/hardware gates for a candidate. It adds no
-new Sputnik battery result.
+new Linux workstation battery result.
 
 SSH was not running after this reboot. The owner enabled and started
 `sshd`; key authentication then reconnected at the existing MAC-reserved
@@ -740,8 +740,8 @@ are closed; the widget epic still waits on the Google account sync in #89.
 
 ## November 15: fingerprint unlock and NVIDIA terminal startup
 
-Owner-assisted checks on the newly installed Sputnik desktop, observed
-from Kvant on November 15 UTC. The installed core was `0.0.0-616`, kernel
+Owner-assisted checks on the newly installed Linux workstation desktop, observed
+from the development host on November 15 UTC. The installed core was `0.0.0-616`, kernel
 `7.3.4-zen2-2-zen`, and open NVIDIA driver `620.70.06`. The owner saved
 their work before the controlled lock and application checks. No GPU
 session mode, compositor, driver or boot setting changed.
@@ -781,7 +781,7 @@ by the owner and is not the visual acceptance result.
 This qualifies repeated offloaded terminal startup on this installation;
 it does not qualify a GPU session-mode switch or resolve the separate
 Zen runtime-D3 failure in #195. Raw renderer/exit logs and sample records
-are retained privately on Kvant and Sputnik under the dated release-check
+are retained privately on the development host and the Linux workstation under the dated release-check
 evidence directories. The historical November 9 inconclusive result above
 is retained as history.
 
@@ -827,7 +827,7 @@ that report was recorded at 20:11 UTC
 ([#51 comment](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6927921652)).
 
 Everything in this section is copied from dated comments on #51, #195 and
-#249. Nothing was retested to write it. The readbacks ran from Kvant over
+#249. Nothing was retested to write it. The readbacks ran from the development host over
 SSH after the owner checked the new host key at the laptop.
 
 ### What the reinstall reset
@@ -861,7 +861,7 @@ anyone checking for them afterwards.
 
 | When (UTC) | Source | Result |
 |---|---|---|
-| Nov 16, 20:11 | [#51](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6927921652) | Owner reports the install finished and the desktop came up. SSH from Kvant timed out, so nothing was read back yet |
+| Nov 16, 20:11 | [#51](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6927921652) | Owner reports the install finished and the desktop came up. SSH from the development host timed out, so nothing was read back yet |
 | Nov 16, 20:38 | [#51](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6928690350) | Installed-system readback, below |
 | Nov 16, 21:07 | [#51](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6929359466), [#195](https://github.com/subculture-collective/subarchy/issues/195#issuecomment-6929383535) | Extended checks, below. GPU sampled on AC only |
 | Nov 17, 00:31 | [#51](https://github.com/subculture-collective/subarchy/issues/51#issuecomment-6933854721) | Owner: lid closed about 10 s, reopened, unlocked. "Passed: woke, unlocked, desktop returned." No suspend markers were captured for this cycle |

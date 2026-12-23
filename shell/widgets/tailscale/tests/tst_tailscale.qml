@@ -11,12 +11,12 @@ TestCase {
     BackendState: "Running",
     AuthURL: "",
     TailscaleIPs: ["100.64.0.1", "fd7a:115c:a1e0::1"],
-    Self: { ID: "n1", HostName: "sputnik", DNSName: "sputnik.tail1234.ts.net.", OS: "linux", TailscaleIPs: ["100.64.0.1", "fd7a:115c:a1e0::1"], Online: true },
+    Self: { ID: "n1", HostName: "sierra", DNSName: "sierra.tail1234.ts.net.", OS: "linux", TailscaleIPs: ["100.64.0.1", "fd7a:115c:a1e0::1"], Online: true },
     CurrentTailnet: { Name: "subcult.example", MagicDNSSuffix: "tail1234.ts.net" },
     Peer: {
-      "nodekey:a": { ID: "n2", HostName: "kvant", DNSName: "kvant.tail1234.ts.net.", OS: "linux", TailscaleIPs: ["100.64.0.2"], Online: true, ExitNodeOption: true, ExitNode: true, TaildropTarget: 1 },
+      "nodekey:a": { ID: "n2", HostName: "kilo", DNSName: "kilo.tail1234.ts.net.", OS: "linux", TailscaleIPs: ["100.64.0.2"], Online: true, ExitNodeOption: true, ExitNode: true, TaildropTarget: 1 },
       "nodekey:b": { ID: "n3", HostName: "Phone", DNSName: "", OS: "iOS", TailscaleIPs: ["fd7a:115c:a1e0::3", "100.64.0.3"], Online: false, TaildropTarget: 5 },
-      "nodekey:c": { ID: "n4", HostName: "almaz", DNSName: "almaz.tail1234.ts.net.", OS: "linux", TailscaleIPs: ["100.64.0.4"], Online: true, TaildropTarget: 9 }
+      "nodekey:c": { ID: "n4", HostName: "alpha", DNSName: "alpha.tail1234.ts.net.", OS: "linux", TailscaleIPs: ["100.64.0.4"], Online: true, TaildropTarget: 9 }
     }
   })
 
@@ -32,16 +32,16 @@ TestCase {
     verify(s.running)
     verify(!s.needsLogin)
     compare(s.tailnet, "subcult.example")
-    compare(s.self.name, "sputnik")
+    compare(s.self.name, "sierra")
     compare(s.self.ip, "100.64.0.1")
     compare(s.self.ipv6, "fd7a:115c:a1e0::1")
-    compare(s.self.dnsName, "sputnik.tail1234.ts.net")
-    compare(s.exitNode.name, "kvant")
+    compare(s.self.dnsName, "sierra.tail1234.ts.net")
+    compare(s.exitNode.name, "kilo")
   }
 
   function test_peersOnlineFirstThenByName() {
     const s = Model.parse(signedIn)
-    compare(s.peers.map(p => p.name), ["almaz", "kvant", "Phone"])
+    compare(s.peers.map(p => p.name), ["alpha", "kilo", "Phone"])
     compare(Model.online(s).length, 2)
     compare(Model.online(null), [])
   }
@@ -110,7 +110,7 @@ TestCase {
     compare(Model.stateText(s, false), "Connected")
     compare(Model.stateText(null, true), "The Tailscale service is not running")
     compare(Model.stateText(Model.parse('{"BackendState": "Stopped"}'), false), "Off")
-    compare(Model.tooltip(s, false), "Tailscale: Connected\nsputnik 100.64.0.1\n2 machines online\nExit node: kvant")
+    compare(Model.tooltip(s, false), "Tailscale: Connected\nsierra 100.64.0.1\n2 machines online\nExit node: kilo")
     compare(Model.tooltip(null, false), "Tailscale: unknown")
   }
 
@@ -139,7 +139,7 @@ TestCase {
     compare(Model.exitNodeCommand(null), ["pkexec", helper, "exit-node", ""])
     compare(Model.exitNodeCommand({ ip: "", ipv6: "fd7a:115c:a1e0::9", dnsName: "v6only.tail1234.ts.net" }),
       ["pkexec", helper, "exit-node", "fd7a:115c:a1e0::9"], "no IPv4: the IPv6 address, never an empty one")
-    compare(Model.sendCommand(s.peers[0]), ["subcult-tailscale-send", "--name", "almaz", "100.64.0.4"])
+    compare(Model.sendCommand(s.peers[0]), ["subcult-tailscale-send", "--name", "alpha", "100.64.0.4"])
     compare(Model.sendCommand(s.peers[2]), ["subcult-tailscale-send", "--name", "Phone", "100.64.0.3"], "by address, whatever the peer is called")
     compare(Model.sendCommand({ name: "", ip: "", ipv6: "", dnsName: "x.tail1234.ts.net" }),
       ["subcult-tailscale-send", "--name", "x.tail1234.ts.net", "x.tail1234.ts.net"])

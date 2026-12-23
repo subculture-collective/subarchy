@@ -43,6 +43,6 @@ and shows the password prompt while remaining locked. On battery or with
 motion off it uses the still. Keyboard, pointer movement, buttons and scroll
 open the prompt. The motion setting is shared with the shell and Hyprland.
 
-The original spike on Sputnik, 2026-11-08, decoded a 9.8 s matrix capture
+The original spike on the Linux workstation, 2026-11-08, decoded a 9.8 s matrix capture
 in software using 0.09 s CPU at 800×480 and 0.49 s at 1920×1152. These are
 spike measurements, not a budget claim for the shipped captures.

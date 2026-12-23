@@ -26,7 +26,7 @@ Decision map item F4. Accepted 2026-11-06.
 
 | Option | Why not chosen |
 |---|---|
-| Full firmware set | All `linux-firmware-*` packages total about 813 MB installed (2026-11-06); `sputnik` needs about 413 MB of them. Docks and swapped hardware would work without action, but the smaller install was preferred. |
+| Full firmware set | All `linux-firmware-*` packages total about 813 MB installed (2026-11-06); the Linux workstation needs about 413 MB of them. Docks and swapped hardware would work without action, but the smaller install was preferred. |
 
 ## Consequences
 
@@ -49,6 +49,6 @@ Decision map item F4. Accepted 2026-11-06.
   (ACPI `CSC3551`) add `linux-firmware-cirrus`. An unrecognised network or
   display vendor falls back to the whole `linux-firmware`. The installer
   adds the result to the base packages; `fwupd` is in the base set. On
-  `sputnik` it picks the Intel and NVIDIA firmware it actually uses.
+  the Linux workstation it picks the Intel and NVIDIA firmware it actually uses.
 
 Related: [[decision-map|Decision map]] · [[0004-kernel|ADR 0004]]

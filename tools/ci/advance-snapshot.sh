@@ -3,7 +3,7 @@
 # forward to yesterday, but only after an ISO built on that day installs and
 # passes every check of the VM install test.
 #
-# Runs on Kvant from the user timer in tools/ci/systemd/. Needs Docker with
+# Runs on the development host from the user timer in tools/ci/systemd/. Needs Docker with
 # /dev/kvm, a `gh` login that may push branches and open pull requests on
 # GitHub, and a `tea` login that may start Gitea workflows. First it starts
 # the week's promotion to stable on Gitea (below). On success it pushes a
@@ -41,7 +41,7 @@ if [[ ${SUBARCHY_SNAPSHOT_DRY:-0} != 1 ]]; then
     echo "advance-snapshot: could not start promote.yml on Gitea (${answer:-no answer}); start it by hand (docs/package-publishing.md)" >&2
     # Stable stops moving without it, Arch security fixes included, so say so
     # where the owner looks, as a failed snapshot test does below.
-    note="\`tools/ci/advance-snapshot.sh\` could not start \`promote.yml\` on Gitea ($(date -u +%Y-%m-%dT%H:%MZ)): \`${answer:-no answer}\`. Stable is not promoted this week. Start it by hand (docs/package-publishing.md) and check the \`subcult-agent\` tea login on Kvant."
+    note="\`tools/ci/advance-snapshot.sh\` could not start \`promote.yml\` on Gitea ($(date -u +%Y-%m-%dT%H:%MZ)): \`${answer:-no answer}\`. Stable is not promoted this week. Start it by hand (docs/package-publishing.md) and check the \`subcult-agent\` tea login on the development host."
     open=$(gh issue list --repo "$repo" --state open --search '"Stable promotion did not start" in:title' --json number --jq '.[0].number // empty' || true)
     if [[ -n $open ]]; then
       gh issue comment "$open" --repo "$repo" --body "$note" >/dev/null || true
@@ -119,7 +119,7 @@ if ((status == 0)); then
     --body "$(printf '%s\n' \
       "Moves the stable channel's Arch snapshot from \`$current\` to \`$candidate\` (ADR 0026)." \
       "" \
-      "Before opening this, \`tools/ci/advance-snapshot.sh\` on Kvant built the ISO against that day of the Arch Linux Archive and ran the guided offline VM install test: $checks checks passed (run started $started)." \
+      "Before opening this, \`tools/ci/advance-snapshot.sh\` on the development host built the ISO against that day of the Arch Linux Archive and ran the guided offline VM install test: $checks checks passed (run started $started)." \
       "" \
       "Once merged, stable receives this date with the weekly promotion a week later, after this commit's build has passed its own ISO and install test on main (#350)." \
       "" \
@@ -131,7 +131,7 @@ title="Stable snapshot $candidate failed the install test"
 body="$(printf '%s\n' \
   "\`tools/ci/advance-snapshot.sh\` tried to move the stable channel from \`$current\` to \`$candidate\`; the ISO build or VM install test failed (exit $status, run started $started). The snapshot stays at \`$current\`." \
   "" \
-  "Last lines of the log (full log on Kvant: \`$log\`):" \
+  "Last lines of the log (full log on the development host: \`$log\`):" \
   "" \
   '```' \
   "$(tail -n 60 "$log")" \

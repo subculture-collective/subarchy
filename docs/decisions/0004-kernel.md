@@ -28,7 +28,7 @@ Decision map item F3. Accepted 2026-11-06.
 | Own kernel from `linux-omarchy`'s BORE and ADIOS config | Full control, but a rebuild and signing on every kernel release, and every kernel regression becomes ours. |
 | `linux` (Arch stock) | Most tested and has a prebuilt `nvidia-open` module, but no desktop tuning. |
 | `linux-cachyos` | Adds a third-party repository to trust and track. |
-| No fallback (Omarchy's choice) | `sputnik` has run without one since 2026-11-02; a bad kernel then needs a snapshot entry or a live USB. |
+| No fallback (Omarchy's choice) | The Linux workstation has run without one since 2026-11-02; a bad kernel then needs a snapshot entry or a live USB. |
 
 ## Consequences
 

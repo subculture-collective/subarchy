@@ -37,13 +37,13 @@ not build its own palette format, template renderer or theme switcher.
 - **Catalog**: Theme Tender's catalog (iTerm2 Color Schemes, Tinted Theming,
   Catppuccin, Dracula, Gogh), with its licence rules. This replaces the
   earlier "SUBCULT plus a few classics" list.
-- **Default theme: `subcult-minimal`**, the theme `sputnik` runs today,
+- **Default theme: `subcult-minimal`**, the theme the Linux workstation runs today,
   converted to Theme Tender's format and used as the base for Subarchy's look
   (owner, 2026-11-07). Revised from an earlier plan to design a new palette;
   the rest of the SUBCULT rice's theme (the gradient `subcult` variant,
   affinity palettes, scenes) stays out.
 
-  What `subcult-minimal` is (read on `sputnik` 2026-11-07): the SUBCULT
+  What `subcult-minimal` is (read on the Linux workstation 2026-11-07): the SUBCULT
   palette from the rice's `colors.toml` (ink `#100B19`, paper `#F0ECE4`, acid
   accent `#00FF88`, violet selection `#3B2470`) with solid 1 px violet borders
   (`rgb(8F4BC8)` active, `rgb(1F1830)` inactive); a `hyprland.lua` that turns
@@ -276,13 +276,13 @@ which Subarchy does not use.
   separate work on #78.
 
 - 2026-11-15: the owner reported nearly invisible Dolphin checkboxes.
-  On Sputnik, the installed Qt Fusion style rendered an unchecked box
+  On the Linux workstation, the installed Qt Fusion style rendered an unchecked box
   against the default window at about 1.03:1 contrast. Breeze alone was
   also too faint. Subarchy now installs Breeze, selects it as the Qt
   widget style, and sets KDE's `frameContrast` to `0.65`; the GTK platform
   theme still supplies non-KDE applications' colours and Pult still owns
   the KDE scheme. A native widget probe and an isolated real Dolphin
-  preferences window on Sputnik confirmed visible checkbox and radio
+  preferences window on the Linux workstation confirmed visible checkbox and radio
   outlines with the default dark palette and lavender text. These checks
   used a private configuration and extracted, signature-verified Breeze
   packages; the installed release image still needs its full theme test.
@@ -292,7 +292,7 @@ which Subarchy does not use.
   hover/active controls, keeping blue links and purple selection. Subarchy
   vendors that published recipe and regenerates its fallback with the
   released binary, so an initial install and a later `pult apply` use the
-  same role mappings. A fresh Dolphin preview on Sputnik confirmed the
+  same role mappings. A fresh Dolphin preview on the Linux workstation confirmed the
   focus accent with the dark default palette.
 
 - 2026-11-16: #78's remaining upstream features are merged: Pult PR #37

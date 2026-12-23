@@ -41,7 +41,7 @@ btrfs subvolumes, mounted with `compress=zstd:3`:
 
 ## Borrowed from Omarchy
 
-The subvolume names and mount options match Omarchy on `sputnik`.
+The subvolume names and mount options match Omarchy on the Linux workstation.
 
 ## Consequences
 

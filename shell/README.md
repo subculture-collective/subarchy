@@ -30,7 +30,7 @@ contract: [ADR 0068](../docs/decisions/0068-shell-plugin-api-v0.md).
 | `tests/` | `qmltestrunner` tests for the models |
 
 Nothing here is copied from Omarchy's shell or from community plugins; the
-widgets reproduce the features of `sputnik`'s bar and are written for
+widgets reproduce the features of the Linux workstation's bar and are written for
 Subarchy.
 
 ## Checks

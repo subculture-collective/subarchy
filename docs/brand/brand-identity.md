@@ -69,7 +69,7 @@ Each replaces an Omarchy surface listed in
 
 | Asset | Format | Exists? |
 |---|---|---|
-| Wordmark for terminals (`logo.txt`) and About screen | ASCII/Unicode block text | No; `sputnik` has a custom `about.txt` that could be the start |
+| Wordmark for terminals (`logo.txt`) and About screen | ASCII/Unicode block text | No; the Linux workstation has a custom `about.txt` that could be the start |
 | Logo (`logo.svg`) and icon (`icon.png`, `icon.txt`) | SVG, PNG, ASCII | Marks exist; sized icon variants do not |
 | Plymouth boot splash | PNG logo, progress art, script | No |
 | SDDM login theme | QML and images | No |

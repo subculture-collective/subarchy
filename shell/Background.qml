@@ -27,7 +27,7 @@ PanelWindow { // qmllint disable uncreatable-type
   color: Theme.base
 
   // Decoded at device pixels: the screen's logical size times its scale,
-  // so it is sharp at a fractional scale (1.6 on sputnik). Not cached: the
+  // so it is sharp at a fractional scale (1.6 on the Linux workstation). Not cached: the
   // decode is per output and a cached logical-size copy would be reused.
   Image {
     anchors.fill: parent

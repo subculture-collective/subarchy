@@ -105,13 +105,13 @@ func TestParseServers(t *testing.T) {
 		wantInvalid bool
 	}{
 		{"none", nil, "", "", "0", false},
-		{"plain LAN", []string{"10.0.0.200", "10.0.0.57"}, "10.0.0.200,10.0.0.57", "", "0", false},
-		{"named", []string{"10.0.0.200#dns.home.example"}, "10.0.0.200#dns.home.example", "", "2", false},
+		{"plain LAN", []string{"192.0.2.200", "192.0.2.57"}, "192.0.2.200,192.0.2.57", "", "0", false},
+		{"named", []string{"192.0.2.200#dns.home.example"}, "192.0.2.200#dns.home.example", "", "2", false},
 		{"named v6", []string{"2620:fe::9#dns.quad9.net"}, "", "2620:fe::9#dns.quad9.net", "2", false},
-		{"mixed names stay plaintext", []string{"10.0.0.200#dns.home.example", "10.0.0.57"}, "10.0.0.200#dns.home.example,10.0.0.57", "", "0", false},
-		{"both families", []string{"10.0.0.200", "fd00::1"}, "10.0.0.200", "fd00::1", "0", false},
+		{"mixed names stay plaintext", []string{"192.0.2.200#dns.home.example", "192.0.2.57"}, "192.0.2.200#dns.home.example,192.0.2.57", "", "0", false},
+		{"both families", []string{"192.0.2.200", "fd00::1"}, "192.0.2.200", "fd00::1", "0", false},
 		{"not an address", []string{"dns.example"}, "", "", "", true},
-		{"empty TLS name", []string{"10.0.0.200#"}, "", "", "", true},
+		{"empty TLS name", []string{"192.0.2.200#"}, "", "", "", true},
 		{"empty entry", []string{""}, "", "", "", true},
 	}
 	for _, tt := range tests {
@@ -199,13 +199,13 @@ func TestSwitchUntrustedFailsWhileTheLinkKeepsServers(t *testing.T) {
 }
 
 func TestSwitchTrustedWithServers(t *testing.T) {
-	f := checked(untrustedProfile, " 10.0.0.200 10.0.0.57")
-	err := Switch(context.Background(), f, []string{"Home"}, Trusted, []string{"10.0.0.200", "10.0.0.57"}, true)
+	f := checked(untrustedProfile, " 192.0.2.200 192.0.2.57")
+	err := Switch(context.Background(), f, []string{"Home"}, Trusted, []string{"192.0.2.200", "192.0.2.57"}, true)
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := []string{
-		"nmcli connection modify Home ipv4.ignore-auto-dns yes ipv6.ignore-auto-dns yes ipv4.dns 10.0.0.200,10.0.0.57 ipv6.dns  connection.dns-over-tls 0 ipv4.dns-search ~. ipv6.dns-search ~.",
+		"nmcli connection modify Home ipv4.ignore-auto-dns yes ipv6.ignore-auto-dns yes ipv4.dns 192.0.2.200,192.0.2.57 ipv6.dns  connection.dns-over-tls 0 ipv4.dns-search ~. ipv6.dns-search ~.",
 		"nmcli connection up Home",
 		// The lookup is restricted to the link, so only its servers answer.
 		"resolvectl query --cache=no -i wlan0 dns.quad9.net",
@@ -231,7 +231,7 @@ func TestSwitchTrustedNetworkDNS(t *testing.T) {
 func TestSwitchTrustedFailsWhenTheLinkDoesNotAnswer(t *testing.T) {
 	f := checked(untrustedProfile, "")
 	f.fail = map[string]error{"resolvectl query --cache=no -i wlan0": errors.New("no appropriate name servers")}
-	err := Switch(context.Background(), f, []string{"Home"}, Trusted, []string{"10.0.0.200"}, true)
+	err := Switch(context.Background(), f, []string{"Home"}, Trusted, []string{"192.0.2.200"}, true)
 	if err == nil || !strings.Contains(err.Error(), "wlan0's own DNS servers") || !strings.Contains(err.Error(), "restored") {
 		t.Fatalf("error = %v, want a failed link lookup and a restore", err)
 	}
@@ -250,7 +250,7 @@ func TestSwitchRejectsBadInputBeforeAnyCall(t *testing.T) {
 	}{
 		{"unknown mode", []string{"Home"}, Mode("opportunistic"), nil},
 		{"empty mode", []string{"Home"}, Mode(""), nil},
-		{"servers on untrusted", []string{"Home"}, Untrusted, []string{"10.0.0.200"}},
+		{"servers on untrusted", []string{"Home"}, Untrusted, []string{"192.0.2.200"}},
 		{"bad server", []string{"Home"}, Trusted, []string{"nope"}},
 		{"no connections", nil, Untrusted, nil},
 	}

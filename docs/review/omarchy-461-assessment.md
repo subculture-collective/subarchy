@@ -21,7 +21,7 @@ were recommendations at review time. The owner subsequently approved
 [[0071-omarchy-reviews]] and the [[roadmap#Omarchy 4.6.1 follow-up|expanded roadmap]]
 (#370), including an optional dock and opt-in inference hosting. Those
 choices supersede the deferrals in this assessment and its desktop note.
-On 2026-12-18 on buran, the comparison used Subarchy `a96ba65` and the
+On 2026-12-18 on the CI runner, the comparison used Subarchy `a96ba65` and the
 [4.5.0 to 4.6.1 range](https://github.com/omacom/omarchy/compare/v4.5.0...v4.6.1).
 Evidence comes from source, package metadata and host tests. No live
 installation, firmware enrollment, desktop trial or hardware qualification
@@ -199,7 +199,7 @@ Additional dispositions for the announcement and release candidates follow.
 
 ## Checks and remaining decisions
 
-On buran, `make verify` passed with the installed Neovim binary ahead of
+On the CI runner, `make verify` passed with the installed Neovim binary ahead of
 the mise shim. The shim failed when the theme test isolated HOME. The
 suite skipped checks requiring Hyprland, Lua, rsvg-convert and missing
 fonts. A separate comparison matched the path and status of every hardware

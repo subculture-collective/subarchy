@@ -99,9 +99,9 @@ func TestRefusals(t *testing.T) {
 		{"unknown command", []string{"reset"}},
 		{"unknown flag", []string{"set", "trusted", "--nope"}},
 		{"extra argument", []string{"set", "trusted", "Home"}},
-		{"servers on untrusted", []string{"set", "untrusted", "--dns", "10.0.0.200"}},
+		{"servers on untrusted", []string{"set", "untrusted", "--dns", "192.0.2.200"}},
 		{"bad server", []string{"set", "trusted", "--dns", "dns.example"}},
-		{"empty TLS name", []string{"set", "trusted", "--dns", "10.0.0.200#"}},
+		{"empty TLS name", []string{"set", "trusted", "--dns", "192.0.2.200#"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

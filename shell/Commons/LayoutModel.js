@@ -1,5 +1,5 @@
 .pragma library
-// Per-monitor bar layout, as sputnik's monitor-bar does it: Full on the
+// Per-monitor bar layout, as the Linux workstation's monitor-bar does it: Full on the
 // primary output and the laptop panel, Minimal elsewhere. When no primary
 // is connected and there is no laptop panel, the first output is Full, so
 // a desktop always has one full bar.

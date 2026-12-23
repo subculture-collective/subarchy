@@ -3,7 +3,7 @@
 Subarchy is a SUBCULT-branded Arch distribution, built from scratch and
 borrowing from Omarchy. It is in development with no release: the live ISO
 builds in CI, boots in a VM and installs from that image into an encrypted VM
-disk, and it runs on one laptop (`sputnik`).
+disk, and it runs on one laptop (the Linux workstation).
 
 GitHub `subculture-collective/subarchy` is the source: branches, pull
 requests and issues live there. Gitea (`git.subcult.tv`) is a fast-forward
@@ -47,7 +47,7 @@ mirror of `main` that runs the main-branch CI (ADR 0051,
   before restating them as current.
 - Related sources: `~/Work/Forks/subcult-omarchy-rice` (SUBCULT rice),
   `~/Work/Tools/omarchy-*` (own plugins), the SUBCULT vault for brand voice,
-  and Machinum's `10-inventory/Host Briefings/sputnik.md` for host history.
+  and the private operations notes for host history.
 
 ## Check
 

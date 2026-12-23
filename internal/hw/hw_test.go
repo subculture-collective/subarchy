@@ -55,8 +55,8 @@ func (f fixture) write(t *testing.T) string {
 	return root
 }
 
-// sputnik: Intel Alder Lake laptop with RTX 3050 Ti, read 2026-11-07.
-var sputnik = fixture{
+// xps15: Intel Alder Lake laptop with RTX 3050 Ti, read 2026-11-07.
+var xps15 = fixture{
 	cpu: "GenuineIntel",
 	pci: [][3]uint32{
 		{0x8086, 0x4641, 0x060000}, {0x8086, 0x46a6, 0x030000}, {0x8086, 0x461d, 0x118000},
@@ -135,7 +135,7 @@ func TestSelect(t *testing.T) {
 		note   string
 	}{
 		{
-			name: "sputnik", f: sputnik, hybrid: true, note: "hybrid graphics",
+			name: "xps15", f: xps15, hybrid: true, note: "hybrid graphics",
 			want: []string{"intel-media-driver", "intel-ucode", "libva-nvidia-driver", "libvpl", "linux-firmware-intel",
 				"linux-firmware-nvidia", "linux-lts-headers", "linux-zen-headers", "nvidia-open-dkms", "nvidia-utils",
 				"sof-firmware", "thermald", "vpl-gpu-rt", "vulkan-intel"},

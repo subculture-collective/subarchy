@@ -24,7 +24,7 @@ Revised 2026-11-06 under [[0054-lightweight-battery-first|ADR 0054]].
 ## Wallpapers that ship
 
 The owner's own wallpapers (the owner holds the rights), starting with the 109
-images in the `subcult-minimal` theme on `sputnik`
+images in the `subcult-minimal` theme on the Linux workstation
 (`~/.config/omarchy/themes/subcult-minimal/backgrounds/`, 254 MB, read
 2026-11-07):
 
@@ -32,7 +32,7 @@ images in the `subcult-minimal` theme on `sputnik`
   riso, midnight, botanical, noir, cosmic, y2k, punk, broadcast, gouache);
 - the seven SUBCULT poster wallpapers from the rice at 2560×1440.
 
-The 1586×992 images look soft on `sputnik`'s 3456×2160 panel and the
+The 1586×992 images look soft on the Linux workstation's 3456×2160 panel and the
 2560×1440 monitor, so they are upscaled before shipping. They ship as a
 separate `subarchy-wallpapers` package built from an assets store (Git LFS
 or release files), not from this Git repository.
@@ -40,7 +40,7 @@ or release files), not from this Git repository.
 ### First set: 25 at 4K (2026-11-07)
 
 On the owner's request, 25 images were picked across the series and upscaled
-on `sputnik`; the other 84 wait:
+on the Linux workstation; the other 84 wait:
 Real-ESRGAN `realesrgan-x4plus` (ncnn-vulkan, Intel Iris Xe) at 4×, then
 ImageMagick Lanczos to exactly 3840×2400 (16:10, the illustrations' own
 ratio), 8-bit PNG, metadata stripped. Output: 262 MB in

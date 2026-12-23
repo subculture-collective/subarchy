@@ -49,7 +49,7 @@ Built into the base system, lighter than Omarchy:
   those change; each reader needs a test fixture.
 - Agent CLIs install through mise or the app installer, not as system
   packages ([[0028-developer-toolchains|ADR 0028]]).
-- Dictation (voxtype on `sputnik`) is a separate app-list role.
+- Dictation (voxtype on the Linux workstation) is a separate app-list role.
 - Browser control comes from the Chromium extensions in
   [[0042-browser|ADR 0042]]; desktop control from Subarchy's MCP server in
   [[0059-agent-desktop-control|ADR 0059]].
@@ -62,7 +62,7 @@ Built into the base system, lighter than Omarchy:
   pace over the last hour and the rate limits Codex writes to disk; Claude
   Code keeps none locally, so the widget shows its tokens instead. A cache
   keyed by file size and modification time keeps a refresh to the sessions
-  still running (about 0.2 s warm on `sputnik`, 2 s cold). Two providers
+  still running (about 0.2 s warm on the Linux workstation, 2 s cold). Two providers
   for now; the Omarchy readers that call provider APIs were not ported.
 - 2026-12-19: the panel starts and resumes agents (issue #384). `subcult
   agent launch <agent> [--resume]` replaces itself with the tool, so

@@ -143,7 +143,7 @@ TestCase {
   }
 
   function test_modeForDescription() {
-    // sputnik's dock: the LG moves between connectors, so the config names
+    // the Linux workstation's dock: the LG moves between connectors, so the config names
     // the monitor, not the connector. Outputs carry their description.
     const outs = [{ name: "DP-3", description: "LG Electronics LG ULTRAGEAR 0x0001" },
                   { name: "DP-2", description: "ONN 100002487 0x0002" }]

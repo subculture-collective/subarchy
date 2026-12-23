@@ -23,7 +23,7 @@ Decision map item P1. Accepted 2026-11-06.
   (`packaging/`) and signed with a Subarchy key.
 
 AUR packages the decisions so far need, all currently served only by
-`[omarchy]` on `sputnik` (2026-11-06):
+`[omarchy]` on the Linux workstation (2026-11-06):
 
 | Package | Needed by |
 |---|---|
@@ -63,7 +63,7 @@ keyring release.
   `omarchy-keyring` does for Omarchy's.
 - CI must rebuild DKMS and AUR packages when their upstream changes, and
   rebuild against the staged Arch snapshot ([[0026-update-model|ADR 0026]]).
-- The owner holds the signing key; it is on `soyuz` (2026-11-07), and the
+- The owner holds the signing key; it is on the Mac workstation (2026-11-07), and the
   owner will copy it to a second place. A rotation plan is still needed.
 
 ## Progress
@@ -93,7 +93,7 @@ keyring release.
   has been run, and it lists what must be learned about Gitea's key
   storage first. The owner's confirmation that a second copy of the
   signing key exists is **still pending on #263**; until it is given, the
-  record stays as in Consequences (one copy, on `soyuz`, stated
+  record stays as in Consequences (one copy, on the Mac workstation, stated
   2026-11-07). A weekly GitHub workflow now opens an issue ahead of the
   package token's 2027-02-06 rotation date
   ([[package-publishing#Credential custody and rotation|Package publishing]]).
@@ -112,13 +112,13 @@ keyring release.
   retained image is renamed `subarchy-0.0.0-x86_64.iso` without changing
   its bytes or hash (b1). A detached signature covers
   `SHA256SUMS` (c1), and both go on the GitHub release. The owner makes
-  the signature by hand on `soyuz` with the release-image key, after
+  the signature by hand on the Mac workstation with the release-image key, after
   confirming the second copy of that key (#263); the public key goes on
   the site, the release and this repository, and its fingerprint in the
   release notes (d1). The release steps are #351.
 - 2026-12-01: the signing key in Consequences, stated on 2026-11-07 to be
-  on `soyuz`, was not there: `gpg` on `soyuz` found no keyring in the
-  owner's account. The owner made a new key on `soyuz` for release signing
+  on the Mac workstation, was not there: `gpg` on the Mac workstation found no keyring in the
+  owner's account. The owner made a new key on the Mac workstation for release signing
   only (ed25519, no expiry, fingerprint
   `A5B3 6401 CB08 2011 5C02 DA44 CE72 0056 3E13 ADA0`). Its public half is
   `packaging/release-key/subarchy-release.asc`, recorded in

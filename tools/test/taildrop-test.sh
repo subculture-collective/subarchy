@@ -48,7 +48,7 @@ case "$1 $2" in
   printf 'img' >"$dest/photo.png"
   echo "wrote photo.png as $dest/photo.png (3 bytes)"
   echo "moved 2/2 files";;
-"ip -1") [[ $3 == kvant* ]] && echo 100.64.0.2 || { echo "no such peer" >&2; exit 1; };;
+"ip -1") [[ $3 == kilo* ]] && echo 100.64.0.2 || { echo "no such peer" >&2; exit 1; };;
 esac
 exit 0
 STUB
@@ -189,12 +189,12 @@ rm -rf "${dl:?}"/* "$dl"/.taildrop-* 2>/dev/null || true
 # Send through the picker, to a machine by name.
 export SUBCULT_FILE_CHOOSER=$work/chooser SUBCULT_TAILSCALE_HELPER=/usr/lib/subcult/tailscale-helper
 : >"$work/notes"
-"$root/bin/subcult-tailscale-send" kvant.tail1.ts.net || fail "send failed"
+"$root/bin/subcult-tailscale-send" kilo.tail1.ts.net || fail "send failed"
 [[ $(cat "$work/pkexec-log") == "pkexec /usr/lib/subcult/tailscale-helper send 100.64.0.2 a file.pdf
 pkexec /usr/lib/subcult/tailscale-helper send 100.64.0.2 b.txt" ]] || fail "pkexec calls: $(cat "$work/pkexec-log")"
 [[ $(<"$work/sent") == AB ]] || fail "the files did not go as standard input: $(<"$work/sent")"
-grep -qx -- '--title Send to kvant --multiple' "$work/chooser-log" || fail "picker title: $(cat "$work/chooser-log")"
-grep -qx 'Sent to kvant | 2 files' "$work/notes" || fail "send announcement: $(cat "$work/notes")"
+grep -qx -- '--title Send to kilo --multiple' "$work/chooser-log" || fail "picker title: $(cat "$work/chooser-log")"
+grep -qx 'Sent to kilo | 2 files' "$work/notes" || fail "send announcement: $(cat "$work/notes")"
 
 # An unknown machine: nothing sent, the picker not even opened.
 rm -f "$work/pkexec-log" "$work/chooser-log"

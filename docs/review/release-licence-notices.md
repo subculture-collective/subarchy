@@ -10,7 +10,7 @@ tags: [review, release, legal]
 
 # Release licence notice audit
 
-Observed on Kvant, 2026-11-16, against main
+Observed on the development host, 2026-11-16, against main
 `702f9e0ac9a75e5fc57a5f71a566c954003ffb94`. This advances the existing
 licence criterion in #84 under #230; it does not record release approval.
 #241 tracks the focused notice repair.
@@ -118,7 +118,7 @@ owns its notice files (`pacman -Qqo`, non-empty) and prints a failure naming
 the package and path. It checks 24 paths over the 11 packages with
 notices that the install lists name, and prints the gaps it did not check. The helpers have unit tests in
 `tools/test/test_install_checks.py`. The check runs only in the VM install
-test, on main or a manual Gitea run; it was not run on Kvant, so no readback
+test, on main or a manual Gitea run; it was not run on the development host, so no readback
 result is recorded here. Record the first run's output under this heading.
 
 DisplayLink: until 2026-11-28 its recipe used makepkg's defaults, so the
@@ -138,7 +138,7 @@ unlisted file or a missing pointer. Eight files carry the pointer to
 name Omarchy, MIT and the copyright holder in their own comments. The rest are
 behaviour-only ports, ports from the owner's own SUBCULT rice, the owner's
 ht3 plugin protocol, or plain references. The behaviour-only claim is each
-file's own statement; Omarchy is not installed on Kvant, so the files were not
+file's own statement; Omarchy is not installed on the development host, so the files were not
 diffed against it.
 
 The existing asset provenance and owner rights assertion remain recorded

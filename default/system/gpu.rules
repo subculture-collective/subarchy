@@ -2,7 +2,7 @@
 # AQ_DRM_DEVICES separates devices with colons, so the colon-laden
 # /dev/dri/by-path names cannot be used, and cardN numbers can change.
 # All ATTRS keys in a rule must match on the same parent, so the class key
-# pins the vendor to the display controller itself: on sputnik the NVIDIA
+# pins the vendor to the display controller itself: on the Linux workstation the NVIDIA
 # card sits behind an Intel PCIe root port (class 0x0604), which would
 # otherwise match the Intel rule too (#194).
 # Installed to /usr/lib/udev/rules.d/70-subarchy-gpu.rules.

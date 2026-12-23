@@ -15,7 +15,7 @@ Decision map item L4. Accepted 2026-11-06.
 
 ## Decision
 
-**Hyprland**, configured in **Lua** (Hyprland 0.56.2 on `sputnik`,
+**Hyprland**, configured in **Lua** (Hyprland 0.56.2 on the Linux workstation,
 2026-11-06). Subarchy ships defaults under its own system path and the user
 overrides them in `~/.config/hypr/` (R1 decides the split).
 
@@ -31,7 +31,7 @@ overrides them in `~/.config/hypr/` (R1 decides the split).
 `default/hypr/`: `bootstrap.lua`, `omarchy.lua`, `bindings/`, `looknfeel.lua`,
 `windows.lua`, `input.lua`, `envs.lua`, `nvidia.lua`, `monitor-workspaces.lua`,
 `workspace-layouts.lua`, `toggles/` and helpers. Also the owner's
-`~/.config/hypr` work on `sputnik`: per-monitor workspace assignment,
+`~/.config/hypr` work on the Linux workstation: per-monitor workspace assignment,
 topology-aware `monitors.lua`, and the dock workspace watcher.
 
 ## Consequences

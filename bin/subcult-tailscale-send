@@ -3,7 +3,7 @@
 # subcult:args=[--name NAME] <machine> [file...]
 # subcult:values=--name
 # subcult:values --name=
-# subcult:examples=subcult tailscale send kvant | subcult tailscale send kvant ~/notes.pdf
+# subcult:examples=subcult tailscale send kilo | subcult tailscale send kilo ~/notes.pdf
 #
 # ADR 0058. Without files a file picker opens (the desktop portal's). The
 # result is a notification, so the bar's Tailscale panel can start this and

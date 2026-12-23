@@ -14,7 +14,7 @@ What the owner does at tag time to turn the retained, qualified ISO builds
 into the release files, sign them and publish them. Written 2026-11-28 for
 issue #351, from the owner's #259 decision of that day: a2 (object storage),
 b1 (rename the retained bytes), c1 (sign `SHA256SUMS`), d1 (the owner signs
-by hand on `soyuz`, after #263).
+by hand on the Mac workstation, after #263).
 
 **Nothing here has been run on a real release.** The script is tested on
 fake images only (`tools/test/prepare-release-test.sh`). The release key's
@@ -55,7 +55,7 @@ and the public key; object storage carries the full image with
    install tests passed. If the full image's artifact upload fails (it hit
    Cloudflare's 524 before the runners moved to the LAN path on 2026-12-07,
    #287; not retried since), the full image can instead come from a
-   `tools/ci/build-iso.sh full` run on Kvant at the release commit, but
+   `tools/ci/build-iso.sh full` run on the development host at the release commit, but
    only one whose `tools/ci/install-test.sh full` passed on those bytes.
 3. **Prepare the files** on any machine that holds the images. This copies,
    checks and writes; it signs nothing and uses no network:
@@ -78,7 +78,7 @@ and the public key; object storage carries the full image with
      before the script ends.
    - Without `--key` the printed command has `<RELEASE-KEY-FINGERPRINT>`
      in it; fill it from [[key-rotation]].
-4. **Sign on `soyuz`.** Copy `SHA256SUMS` (the ISOs need not travel) and run
+4. **Sign on the Mac workstation.** Copy `SHA256SUMS` (the ISOs need not travel) and run
    the command the script printed:
 
    ```sh

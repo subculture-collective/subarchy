@@ -130,19 +130,21 @@ smoke: build
 shellcheck:
 	@if [ -n "$(SHELL_SCRIPTS)" ]; then shellcheck -x $(SHELL_SCRIPTS); fi
 
-# Refresh the command list on the docs' commands page from the built commands.
 # The manual's list of keys, from the bindings themselves (needs lua).
 site-keys:
 	SUBCULT_PATH=$(CURDIR) lua tools/hypr/keymap.lua >tools/site/keys.json.new && mv tools/site/keys.json.new tools/site/keys.json
-	python3 tools/site/build.py tools/agent/skill.py
+	python3 tools/site/build.py
 
 # The manual's command tables against every command's metadata (#277).
 manual-check: build
 	PATH="$(abspath $(BUILD)):$(CURDIR)/bin:$$PATH" $(BUILD)/subcult commands --json | python3 tools/site/build.py --check-commands -
 
+# Refresh the command list on the docs' commands page, and the agent skill,
+# from the built commands.
 site-commands: build
 	PATH="$(abspath $(BUILD)):$(CURDIR)/bin:$$PATH" $(BUILD)/subcult commands --json | python3 tools/site/build.py --commands -
-	python3 tools/site/build.py tools/agent/skill.py
+	python3 tools/site/build.py
+	python3 tools/agent/skill.py
 
 hw-fix-table:
 	python3 tools/test/hw-fix-table-test.py --write

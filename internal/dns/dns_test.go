@@ -141,9 +141,9 @@ func TestModeOf(t *testing.T) {
 		{"never switched", homeProfile, Unset},
 		{"never switched, DHCP search domain", "no\nno\n\n\n-1\nlan\n\n", Unset},
 		{"network DNS, trusted", "no\nno\n\n\n0\n~.\n~.\n", Trusted},
-		{"own servers, trusted", "yes\nyes\n10.0.0.200\n\n0\n~.\n~.\n", Trusted},
+		{"own servers, trusted", "yes\nyes\n192.0.2.53\n\n0\n~.\n~.\n", Trusted},
 		{"~. among other domains", "no\nno\n\n\n0\nlan,~.\n\n", Trusted},
-		{"own servers without ~.", "yes\nyes\n10.0.0.200\n\n0\n\n\n", Unset},
+		{"own servers without ~.", "yes\nyes\n192.0.2.53\n\n0\n\n\n", Unset},
 		{"only IPv4 ignored", "yes\nno\n\n\n-1\n\n\n", Unset},
 	}
 	for _, tt := range tests {
@@ -384,8 +384,8 @@ func TestApplyDefault(t *testing.T) {
 		{"only IPv4 ignored", "802-11-wireless", "yes\nno\n\n\n-1\n\n\n", true},
 		{"already untrusted", "802-11-wireless", untrustedProfile, false},
 		{"trusted, network DNS", "802-11-wireless", "no\nno\n\n\n0\n~.\n~.\n", false},
-		{"trusted, own servers", "802-3-ethernet", "yes\nyes\n10.0.0.200\n\n0\n~.\n~.\n", false},
-		{"own servers set by hand", "802-3-ethernet", "yes\nyes\n10.0.0.200\n\n0\n\n\n", false},
+		{"trusted, own servers", "802-3-ethernet", "yes\nyes\n192.0.2.53\n\n0\n~.\n~.\n", false},
+		{"own servers set by hand", "802-3-ethernet", "yes\nyes\n192.0.2.53\n\n0\n\n\n", false},
 		{"WireGuard", "wireguard", homeProfile, false},
 		{"VPN", "vpn", homeProfile, false},
 		{"Tailscale", "tun", homeProfile, false},

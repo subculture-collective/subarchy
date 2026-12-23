@@ -35,6 +35,9 @@ for name in "$@"; do
       # targets, which it refuses.
       [ -z "$makedeps" ] || pacman -S --noconfirm --needed $makedeps >/dev/null
       useradd -m builder
+      # The mounts below made /home/builder as root; tools such as cargo
+      # write their caches there.
+      chown builder: /home/builder
       # Keep repository-relative check() inputs available, read-only, without
       # exposing the rest of the host checkout to the package build.
       mkdir -p /home/builder/packaging

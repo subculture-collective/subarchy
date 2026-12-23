@@ -18,13 +18,13 @@ sha256 in the PKGBUILD.
 | `lib32-nvidia-580xx-utils` | 580.196.07-3 (AUR: -1) | `489271ac` | the 32-bit libraries of the same branch (Steam, Wine): `lib32-nvidia-580xx-utils` and `lib32-opencl-nvidia-580xx`; each split package carries the vendor licence independently; `-3` avoids the registry's filename collision with the 64-bit `-2` packages |
 | `claude-code` | 2.1.323-1 | `e04b815a` | the default coding agent (app list, ADR 0047): Anthropic's binary from downloads.claude.ai, sha256 as in its release manifest. Proprietary; the terms page is kept here as `legal-and-compliance.md` (the AUR fetches it unpinned). 154 MB, uploaded through the origin |
 | `cliamp` | 2.4.1-1 | `544da13c` | the terminal music player (app list); Go build from the GitHub tag |
-| `localsend-bin` | 1.18.2-2 | `f35ec0d6` | LocalSend file sharing (ADR 0056); upstream's `.deb`, Apache-2.0. `fuse2` dropped from depends: it is for the AppImage |
+| `localsend-bin` | 1.19.1-1 | `f86a6e2f` | LocalSend file sharing (ADR 0056); upstream's `.deb`, Apache-2.0. `fuse2` dropped from depends: it is for the AppImage |
 | `voxtype-bin` | 1.2.1-1 | `eb385fd6` | dictation (ADR 0056); upstream's binaries, MIT. Built with the baseline, avx2, avx512 and vulkan variants whatever the build machine; no ONNX or CUDA variants (see the PKGBUILD) |
 | `ttfx` | 0.5.1-1 | `67da1790` | terminal text effects, the source of the screensaver loops (ADR 0036; the package plays recorded loops and never runs ttfx); Rust build from the GitHub tag, MIT |
-| `proton-mail-bin` | 1.16.1-1 | `14d40f78` | Proton Mail and Calendar (app list); Proton's `.deb` run on Arch's `electron43`, GPL-3.0-or-later |
+| `proton-mail-bin` | 1.17.0-1 | `c83289e6` | Proton Mail and Calendar (app list); Proton's `.deb` run on Arch's `electron43`, GPL-3.0-or-later |
 | `proton-pass-bin` | 1.43.1-1 | `2a471ebe` | Proton Pass desktop; Proton's `.deb` with its own Electron, GPL-3.0-or-later. 145 MB, uploaded through the origin |
-| `proton-pass-cli` | 2.7.0-1 | `124cbe9a` | the Proton Pass command line (`pass-cli`); Rust build from the Git tag, b2sum-pinned, GPL-3.0-or-later. No debug package: with the AUR's debug info it is 145 MB |
-| `proton-authenticator-bin` | 1.1.6-1 | `560b882a` | Proton Authenticator; Proton's `.deb`, GPL-3.0-or-later |
+| `proton-pass-cli` | 2.8.2-1 | `d569741c` | the Proton Pass command line (`pass-cli`); Rust build from the Git tag, b2sum-pinned, GPL-3.0-or-later. No debug package: with the AUR's debug info it is 145 MB |
+| `proton-authenticator-bin` | 1.1.7-1 | `026a6978` | Proton Authenticator; Proton's `.deb`, GPL-3.0-or-later |
 | `proton-drive-cli-bin` | 0.9.0-2 | `ad340ebd` | the Proton Drive command line (`proton-drive`); Proton's binary, MIT |
 
 The Limine tools build a native binary with GraalVM (downloaded by the

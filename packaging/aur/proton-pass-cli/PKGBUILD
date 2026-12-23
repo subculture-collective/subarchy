@@ -1,7 +1,7 @@
 # Maintainer: AlphaLynx <alphalynx at alphalynx dot dev>
 
 pkgname=proton-pass-cli
-pkgver=2.7.0
+pkgver=2.8.2
 pkgrel=1
 pkgdesc='A command-line interface for Proton Pass'
 arch=(aarch64 x86_64)
@@ -15,7 +15,7 @@ makedepends=(cargo git sqlcipher)
 # the registry's 100 MB upload limit (docs/package-publishing.md).
 options=(!debug)
 source=($pkgname::git+https://github.com/protonpass/pass-cli.git#tag=$pkgver)
-b2sums=('cc769a5d03112610686af8b32a8deaa0bb5bcedf2df53ebf39d60e579a0001b4a5e9535ca40b2174f9d955d23af9ce2c63cf79630f92f524909a48460c30c796')
+b2sums=('3929d1313a2c9c72a22907ef8453b6217d9cfd9e136ec28564aed7cf3e80c0358d80dfaf2fd427d027ff7cbe4935970cfcec119343db975b30d196528ace86b0')
 
 prepare() {
     cd $pkgname

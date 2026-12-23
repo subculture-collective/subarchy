@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 67
 created: 2026-11-07
-updated: 2026-12-21
+updated: 2026-12-23
 tags: [decision, adr, delivery, docs]
 aliases: [ADR 0067, Manual]
 ---
@@ -68,6 +68,10 @@ a command in `subcult commands --json` has no manual entry.
   that. `make manual-check`, part of `make verify`, fails when the
   manual's command tables differ from `subcult commands --json`, so a
   command without a manual entry fails CI. Not built: the Learn menu's
-  Hyprland, Arch and LazyVim links, and the agent skill (d2).
+  Hyprland, Arch and LazyVim links, and the agent skill (d2; built
+  2026-12-23, below).
+- 2026-12-23: the agent skill (d2) is built from the same
+  `commands.json` as the manual's command tables
+  ([[0047-ai-agents|ADR 0047]], #324).
 
 Related: [[decision-map|Decision map]] · [[0046-distribution-cli|ADR 0046]] · [[0047-ai-agents|ADR 0047]]

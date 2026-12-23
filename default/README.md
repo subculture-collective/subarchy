@@ -7,6 +7,7 @@ this directory to `/usr/share/subcult/default/`. Omarchy counterpart:
 
 | Path | What |
 |---|---|
+| `agents/skills/subarchy/SKILL.md` | The agent skill for `subcult`'s commands, generated from `tools/site/commands.json` by `tools/agent/skill.py`; never edit it by hand. Codex reads it through `/etc/codex/skills/subarchy`, Claude Code through a link in `~/.claude/skills` (ADR 0047, #324) |
 | `apps.toml` | App catalogue read by `subcult app` (ADR 0044) |
 | `model/` | Settings `subcult model install` copies into place for Ollama and llama.cpp, and the chat template llama.cpp uses (ADR 0072) |
 | `mimeapps.list` | Default apps by MIME type (→ `/etc/xdg/mimeapps.list`), generated from `apps.toml` by `SUBARCHY_UPDATE=1 go test ./internal/apps`; a user's `~/.config/mimeapps.list`, which `subcult app default` writes, overrides it (#353) |

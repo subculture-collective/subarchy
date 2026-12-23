@@ -4,7 +4,7 @@ type: decision
 status: accepted
 adr: 47
 created: 2026-11-06
-updated: 2026-12-19
+updated: 2026-12-23
 tags: [decision, adr, apps, ai]
 aliases: [ADR 0047, A8, AI agents]
 ---
@@ -79,5 +79,17 @@ Built into the base system, lighter than Omarchy:
   by variables could keep the user's gateway or token, and `--settings`,
   which outranks that, would need the key in an argument or a file. The key
   stays in the keyring and nothing falls back to a cloud model.
+- 2026-12-23: the agent skill for Subarchy's commands is built (#324).
+  `tools/agent/skill.py` writes `default/agents/skills/subarchy/SKILL.md`
+  from `tools/site/commands.json`, the file the manual's command tables
+  come from, so `make manual-check` and the skill's `--check` (both in
+  `make verify`) fail when a command is missing from either. The skill
+  marks commands that need sudo and those marked dangerous, and tells the
+  agent to ask before a dangerous one. The metadata has no read-only
+  field, so the skill does not say which commands only read. Codex loads
+  it from `/etc/codex/skills/subarchy`, a link the package installs;
+  Claude Code reads skills only from the user's `~/.claude/skills`, where
+  the installer and a migration add a link. The Omarchy skills for apps
+  and crash diagnosis were not ported.
 
 Related: [[decision-map|Decision map]] · [[0046-distribution-cli|ADR 0046]] · [[0044-default-apps|ADR 0044]]

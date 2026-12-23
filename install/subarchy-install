@@ -622,6 +622,11 @@ EOF
   # (ADR 0048). Written once; updates never touch it.
   arch-chroot "$target" runuser -u "$user" -- install -Dm644 \
     /usr/share/subcult/default/hypr/user-hyprland.lua "/home/$user/.config/hypr/hyprland.lua"
+  # Claude Code reads skills only from ~/.claude/skills; link Subarchy's
+  # (ADR 0047, #324). Codex finds it in /etc/codex/skills.
+  arch-chroot "$target" runuser -u "$user" -- mkdir -p "/home/$user/.claude/skills"
+  arch-chroot "$target" runuser -u "$user" -- ln -sfn \
+    /usr/share/subcult/default/agents/skills/subarchy "/home/$user/.claude/skills/subarchy"
   echo kitty.desktop >"$target/home/$user/.config/xdg-terminals.list"
   arch-chroot "$target" chown "$user:$user" "/home/$user/.config/xdg-terminals.list"
 }

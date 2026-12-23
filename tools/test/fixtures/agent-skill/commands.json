@@ -1,0 +1,5 @@
+{"commands": [
+ {"route": "subcult theme set", "group": "theme", "args": "<name>", "summary": "Apply a theme", "examples": ["subcult theme set subcult-minimal"], "requires_sudo": false, "dangerous": false},
+ {"route": "subcult disk wipe", "group": "disk", "args": "<a | b>", "summary": "Wipe a | b", "examples": [], "requires_sudo": true, "dangerous": true},
+ {"route": "subcult theme list", "group": "theme", "args": null, "summary": "List themes", "examples": null, "requires_sudo": false, "dangerous": false}
+]}

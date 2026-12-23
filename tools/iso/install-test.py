@@ -1113,6 +1113,10 @@ finally:
             "env -u WAYLAND_DISPLAY -u DISPLAY subcult help manual;"
             " m=/usr/share/doc/subarchy/manual; test -s $m/docs/commands/index.html && echo MANUAL_PAGES;"
             " grep -l 'href=\"/[^/]' -r $m | wc -l; ls /usr/share/applications/subarchy-manual.desktop")
+        # The agent skill (ADR 0047, #324): Claude Code's link in the user's
+        # home and Codex's system copy both reach the packaged SKILL.md.
+        results["skill"] = serial.run(
+            "head -2 ~/.claude/skills/subarchy/SKILL.md | tail -1; head -2 /etc/codex/skills/subarchy/SKILL.md | tail -1")
         pkgs = serial.run("pacman -Qq | wc -l").strip()
         results["packages"] = int(pkgs) if pkgs.isdigit() else -1
         # A catalog theme recolours the bar through Pult alone (issue #76);
@@ -1377,6 +1381,7 @@ finally:
         "Alt-Tab switches back (IPC)": "SWITCHED_IPC" in r["altswitch"].splitlines(),
         "shell idle within budget": idle_ok(r["idle"]),
         "CUPS waits on its socket": r["cups_idle"].split() == ["enabled", "active", "inactive"],
+        "the agent skill is linked for Claude Code and Codex": r["skill"].split().count("subarchy") == 2,
         "the offline manual is installed and opens from subcult help": {
             "file:///usr/share/doc/subarchy/manual/docs/index.html", "MANUAL_PAGES", "0",
             "/usr/share/applications/subarchy-manual.desktop"} <= {line.strip() for line in r["manual"].splitlines()},

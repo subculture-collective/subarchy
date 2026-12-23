@@ -193,6 +193,12 @@ package() {
   install -Dm644 "$sys/displaylink.rules" "$pkgdir/usr/lib/udev/rules.d/90-subarchy-displaylink.rules"
   install -Dm644 "$sys/subcult-displaylink-offer.service" "$pkgdir/usr/lib/systemd/user/subcult-displaylink-offer.service"
 
+  # The agent skill for subcult's commands (ADR 0047, #324), installed with
+  # default/ above: Codex reads /etc/codex/skills for every user; Claude Code
+  # reads only ~/.claude/skills, which the installer and a migration link.
+  install -dm755 "$pkgdir/etc/codex/skills"
+  ln -s /usr/share/subcult/default/agents/skills/subarchy "$pkgdir/etc/codex/skills/subarchy"
+
   # The offline manual (ADR 0067, #277): the site's pages, with links that
   # work from disk. `subcult help manual` and its launcher entry open it.
   python3 "$root/tools/site/offline.py" "$root/site" "$pkgdir/usr/share/doc/subarchy/manual" >/dev/null

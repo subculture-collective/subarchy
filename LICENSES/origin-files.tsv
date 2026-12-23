@@ -21,6 +21,7 @@ cmd/subcult-display/main.go	rice-port	Ported from the owner's SUBCULT rice (MIT,
 cmd/subcult-thermal/main.go	rice-port	Ported from the owner's SUBCULT rice (MIT, same holder); its notice is LICENSES/SUBCULT-rice-MIT.txt
 cmd/subcult-update/main.go	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on the development host
 config/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
+default/agents/skills/subarchy/SKILL.md	reference	Generated from command summaries; one names Omarchy's display-scale presets; no borrowed text
 default/README.md	reference	Names Omarchy as inspiration, counterpart or test subject; no borrowed text
 default/hypr/bindings.lua	header	Full Omarchy MIT notice in the first lines; shape or text follows Omarchy
 default/hypr/envs.lua	behaviour	The file says it follows Omarchy's behaviour and copies no code; not diffed against Omarchy, which is not on the development host

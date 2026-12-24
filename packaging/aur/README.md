@@ -22,7 +22,7 @@ sha256 in the PKGBUILD.
 | `voxtype-bin` | 1.2.1-1 | `eb385fd6` | dictation (ADR 0056); upstream's binaries, MIT. Built with the baseline, avx2, avx512 and vulkan variants whatever the build machine; no ONNX or CUDA variants (see the PKGBUILD) |
 | `ttfx` | 0.5.1-1 | `67da1790` | terminal text effects, the source of the screensaver loops (ADR 0036; the package plays recorded loops and never runs ttfx); Rust build from the GitHub tag, MIT |
 | `proton-mail-bin` | 1.17.0-1 | `c83289e6` | Proton Mail and Calendar (app list); Proton's `.deb` run on Arch's `electron43`, GPL-3.0-or-later |
-| `proton-pass-bin` | 1.43.1-1 | `2a471ebe` | Proton Pass desktop; Proton's `.deb` with its own Electron, GPL-3.0-or-later. 145 MB, uploaded through the origin |
+| `proton-pass-bin` | 1.46.0-1 | `54c2081f` | Proton Pass desktop; Proton's `.deb` with its own Electron, GPL-3.0-or-later. 145 MB, uploaded through the origin |
 | `proton-pass-cli` | 2.8.2-1 | `d569741c` | the Proton Pass command line (`pass-cli`); Rust build from the Git tag, b2sum-pinned, GPL-3.0-or-later. No debug package: with the AUR's debug info it is 145 MB |
 | `proton-authenticator-bin` | 1.1.7-1 | `026a6978` | Proton Authenticator; Proton's `.deb`, GPL-3.0-or-later |
 | `proton-drive-cli-bin` | 0.9.0-2 | `ad340ebd` | the Proton Drive command line (`proton-drive`); Proton's binary, MIT |

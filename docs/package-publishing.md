@@ -3,7 +3,7 @@ title: "Package publishing"
 type: guide
 status: active
 created: 2026-11-08
-updated: 2026-12-21
+updated: 2026-12-24
 tags: [guide, ci, packages]
 ---
 
@@ -158,8 +158,15 @@ ssh -O cancel -L 127.0.0.1:43833:"$ip":3000 main-server
 ```
 
 The next run on `main` then finds the version in the registry, skips it and
-uploads the rest. Runs for commits before the PKGBUILD change still find the
-older version, although the database now lists the new one. Downloads are not limited.
+uploads the rest. Downloads are not limited.
+
+Between the upload and the merge of the PKGBUILD change, main cannot build
+its image. The older file is still served, but the database lists only the
+new version, and the ISO build asks for each pin's exact version, so it
+stops with `target not found` (seen 2026-12-24, after claude-code 2.1.357
+and proton-pass-bin 1.46.0 went up ahead of their pull requests). Open the
+pull request as soon as the file is up, and do not rerun an earlier
+commit's image job meanwhile: it fails the same way.
 
 ## Signing and client verification
 
